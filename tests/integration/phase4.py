@@ -12,7 +12,7 @@ from app.modules.address_intelligence.importer import import_csv
 from tests.conftest import ROOT
 
 FIXTURE = ROOT / "tests" / "fixtures" / "postal" / "synthetic_pin_directory.csv"
-FIXTURE_VERSION = "synthetic-fixture-v1"
+FIXTURE_VERSION = "synthetic-fixture-v2"
 FIXTURE_BYTES = Path(FIXTURE).read_bytes()  # read once at import time (not inside async code)
 
 

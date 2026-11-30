@@ -96,8 +96,8 @@ Baseline check before Phase 4 (run fresh on 2026-11-30):
 |---|---|---|---|
 | 4A Shared address domain | `app/shared/address/`. Typed interfaces (structured, normalized, context, reference evidence, check result, assessment, correction, provider capability). Normalisation moved from Address Fill, with no duplicated logic. Deterministic parser (house, building, street, locality, village, landmark, commercial unit), address type and placeholder detection | ✅ | `test_phase4_address_domain.py` |
 | 4B PIN directory | Versioned datasets (staged/active/retired/failed), atomic activation, rollback, data.gov.in CSV importer (both layouts, schema and row validation, duplicate merge, reject threshold, checksum idempotency), indexed lookup with a bounded cache, health, read-only RLS for the runtime role. **No official dataset is bundled.** A synthetic fixture is provided for tests | ✅ (🔒 official dataset: Q8) | migration `0006`; `test_phase4_pin_directory.py` |
-| 4C Validation engine | | ⏳ | |
-| 4D Scoring engine | | ⏳ | |
+| 4C Validation engine | Deterministic, no I/O. Checks: structure, PIN format, country, state, city/district against every post office of the PIN, locality, house/building, street, context, placeholders and contradictions. Evidence states: VALID, INVALID, MISSING, AMBIGUOUS, REFERENCE_UNAVAILABLE, UNSUPPORTED_COUNTRY, NOT_APPLICABLE. Rural, urban, apartment and commercial applicability. The original address is never modified | ✅ | `engine.py`; `test_phase4_engine.py` |
+| 4D Scoring engine | Rule set `1.0.0` (weights 20/20/20/20/10/10, configurable, not calibrated). Unavailable evidence is excluded from the denominator. A critical inconsistency caps the score at 59 and the category at NEEDS_ATTENTION. Separate completeness, consistency and confidence. Categories HIGH_QUALITY, NEEDS_ATTENTION, INCOMPLETE and UNABLE_TO_ASSESS. Deterministic | ✅ | `rules.py`, `engine.py`; same tests |
 | 4E Provider integration | | ⏳ | |
 | 4F Assessments and review | | ⏳ | |
 | 4G APIs, entitlement, metering | | ⏳ | |
