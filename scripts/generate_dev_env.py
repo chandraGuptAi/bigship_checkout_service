@@ -59,6 +59,8 @@ def render() -> str:
             f"BSC_VAAS_WEBHOOK_SECRETS={json.dumps([secrets.token_urlsafe(48)])}",
             "# Local WordPress runs on http://localhost:18180, so plain-http store URLs are allowed locally only:",
             "BSC_ALLOW_HTTP_STORE_URLS=true",
+            "# Mock OTP provider (development only; codes go to a local dev inbox, never to logs):",
+            "BSC_OTP_PROVIDER=mock",
             "BSC_PLUGIN_SIGNING_KEY_ID=local-dev-1",
             f'BSC_PLUGIN_SIGNING_PRIVATE_KEY="{_ed25519_pem_one_line()}"',
             "",

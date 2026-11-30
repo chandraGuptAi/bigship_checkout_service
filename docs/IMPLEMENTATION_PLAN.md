@@ -59,9 +59,24 @@ and `connectors/woocommerce/README.md`. The prototype was copied to `docs/refere
 | Usage metering (`usage_records`) | ⏳ Phase 3 |
 | Durable job worker + outbox (ADR-004 / D9) | ⏳ Phase 5 (first consumer: order events) |
 
-## Phase 3: Address Fill ⏳
-OTP (mock sender 🔒 Q4), customer identities, trusted sessions, consent and grants, vault CRUD, eligible retrieval, confirm,
-basic assistance. Tests: OTP limits, enumeration resistance, saved-address ownership, cross-store consent, session revocation.
+## Phase 3: Address Fill 🟡 (in progress, started 2026-11-30)
+
+Baseline check before Phase 3 (2026-11-30, run fresh, not taken from the Phase 2 report):
+- 155/155 Python tests passed and 39/39 real WordPress steps passed; `ruff` clean; `/health/ready` ready; migration head `0002`.
+- Commit `c8c85cf` is the Phase 0–2 baseline.
+- One environment fix was needed: after a reboot, Windows (WinNAT) had reserved host port 55432, so the local Compose
+  ports moved to 45432 (PostgreSQL) and 46379 (Redis). Both are below the Windows dynamic range and can be overridden.
+
+| Sub-phase | Scope | Status | Evidence |
+|---|---|---|---|
+| 3A Customer identity | Merchant-scoped customers (ADR-010), E.164, encrypted phone, merchant-keyed blind index with lazy key-version upgrade, RLS, DTO interfaces | ✅ | migration `0003`; `test_phase3_identity.py`, `test_phase3_identity_logic.py` |
+| 3B OTP authentication | 6-digit CSPRNG codes, keyed hash only, TTL, attempts, cooldown and supersede, per phone/store/checkout/IP limits, atomic consumption, store + checkout binding, provider port, mock provider + dev inbox (🔒 Q4) | ✅ | same |
+| 3C Trusted sessions | Store-bound, ≤ 30 days, rotation without extension, reuse detection, logout, merchant revoke-all, disconnect revokes, fixation defence, step-up re-authentication | ✅ | same; `docs/CUSTOMER_AUTHENTICATION.md` |
+| 3D Consent + address vault | | ⏳ | |
+| 3E Address Fill APIs | | ⏳ | |
+| 3F Usage metering | | ⏳ | |
+| 3G WooCommerce Address Fill | | ⏳ | |
+| 3H Release v0.2.0 + verification | | ⏳ | |
 
 ## Phase 4: Address Intelligence ⏳
 PIN directory import (source 🔒 Q8), deterministic rules, scoring with reasons, review workflow, provider adapter for

@@ -69,6 +69,12 @@ def create_app(settings: Settings | None = None, *, container: Container | None 
         from app.integrations.bigship_vaas.mock_ui import router as mock_vaas_router
 
         app.include_router(mock_vaas_router)
+    mock_otp = settings.otp_provider == "mock" and not settings.is_production_like
+    if mock_otp:
+        # Development-only inbox for the mock OTP provider (never mounted in staging/production).
+        from app.integrations.otp_provider.mock_inbox import router as mock_otp_router
+
+        app.include_router(mock_otp_router)
 
     # Added innermost-first: request context is the outermost layer.
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)

@@ -25,6 +25,7 @@ from app.modules.audit.interfaces import AuditEntry
 from app.modules.audit.service import AuditService
 from app.modules.authentication.dependencies import ACCESS_TOKEN_TYPE, CONNECTOR_AUDIENCE, deny_key
 from app.modules.authentication.models import AuthorizationCode, AuthorizationRequest, RefreshTokenFamily, StoreCredential
+from app.modules.customer_identity.sessions import SessionService
 from app.modules.entitlement.service import EntitlementService
 from app.modules.plugin_management.models import PluginInstallation
 from app.modules.plugin_management.service import InstallationService
@@ -300,9 +301,11 @@ class ConnectService:
                 if inst is not None and inst.status != "DISCONNECTED":
                     InstallationService.apply(inst, Event.DISCONNECTED)
             await StoreService(self._s, self._c.redis).mark_disconnected(store)
+            # Customer trusted sessions die with the store connection, so a later reconnect never revives them.
+            sessions_revoked = await SessionService(self._s, pepper=self._c.pepper).revoke_all_for_store(store.id, reason="store_disconnected")
         await self._audit(AuditEntry(actor_type=actor_type, actor_id=actor_id, merchant_id=store.merchant_id, store_id=store.id,  # type: ignore[arg-type]
                                      action="store.disconnect", resource_type="store", resource_id=str(store.id), outcome="success",
-                                     metadata={"reason": reason}))
+                                     metadata={"reason": reason, "customer_sessions_revoked": sessions_revoked}))
 
     async def revoke_for_principal(self, principal: StorePrincipal) -> None:
         store = await self._s.get(Store, principal.store_id, with_for_update=True)

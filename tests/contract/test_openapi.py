@@ -32,6 +32,13 @@ EXPECTED_ROUTES = {
     ("POST", f"{V1}/connect/refresh"),
     ("POST", f"{V1}/connect/revoke"),
     ("POST", f"{V1}/webhooks/vaas"),
+    # Phase 3A-3C: customer identity, OTP, trusted sessions
+    ("POST", f"{V1}/customers/otp/send"),
+    ("POST", f"{V1}/customers/otp/verify"),
+    ("GET", f"{V1}/customers/session"),
+    ("POST", f"{V1}/customers/session/refresh"),
+    ("POST", f"{V1}/customers/session/revoke"),
+    ("POST", f"{V1}/stores/{{store_id}}/customer-sessions/revoke"),
 }
 
 

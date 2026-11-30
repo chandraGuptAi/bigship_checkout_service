@@ -65,6 +65,17 @@ class EntitlementRequired(Forbidden):
     fallback = True
 
 
+class FeatureDisabled(Forbidden):
+    code = "feature_disabled"
+    message = "The merchant has switched this feature off for this store."
+    fallback = True
+
+
+class ReauthenticationRequired(Forbidden):
+    code = "reauthentication_required"
+    message = "Verify the phone number again to make this change."
+
+
 class NotFound(AppError):
     status_code = 404
     code = "not_found"

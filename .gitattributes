@@ -1,0 +1,5 @@
+# Keep LF in the repository and in working copies. Shell scripts are mounted into Linux containers
+# (docker/postgres-init), where CRLF line endings break them.
+* text=auto eol=lf
+*.png binary
+*.zip binary

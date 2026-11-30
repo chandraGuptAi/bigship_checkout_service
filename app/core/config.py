@@ -91,10 +91,37 @@ class Settings(BaseSettings):
     blind_index_keys: SecretStr  # JSON {"1": "<base64 32 bytes>"}
     active_blind_index_version: str = "1"
 
-    # --- customer identity (used from Phase 3) ------------------------------------------------------------
-    trusted_session_max_days: int = Field(default=30, ge=1, le=365)
-    trusted_session_default_days: int = Field(default=30, ge=1, le=365)
+    # --- customer identity (Phase 3) ---------------------------------------------------------------------
+    trusted_session_max_days: int = Field(default=30, ge=1, le=30)  # D6: platform maximum is 30 days
+    trusted_session_default_days: int = Field(default=30, ge=1, le=30)
+    customer_reauth_window_s: int = Field(default=900, ge=60, le=3_600)  # fresh OTP needed for vault edits
     otp_dev_fixed_code: SecretStr | None = None
+    # "mock" = development-only provider (codes go to a local dev inbox, never to logs). "disabled" = no provider
+    # configured: OTP send answers 503 with fallback, so checkout continues normally. A real provider is Q4.
+    otp_provider: Literal["mock", "disabled"] = "disabled"
+    otp_length: int = Field(default=6, ge=6, le=8)  # D5
+    otp_ttl_s: int = Field(default=300, ge=60, le=900)
+    otp_max_attempts: int = Field(default=5, ge=1, le=10)
+    otp_resend_cooldown_s: int = Field(default=30, ge=10, le=300)
+    otp_send_per_phone_hour: int = Field(default=5, ge=1)
+    otp_send_per_phone_day: int = Field(default=10, ge=1)
+    otp_send_per_store_minute: int = Field(default=300, ge=1)
+    otp_send_per_ip_hour: int = Field(default=10, ge=1)
+    otp_send_per_checkout_10min: int = Field(default=5, ge=1)
+    otp_verify_per_ip_10min: int = Field(default=30, ge=1)
+    otp_allowed_country_codes: str = "91"  # comma-separated E.164 country codes (DLT registration is India-only, Q4)
+
+    # --- address fill (Phase 3) ---------------------------------------------------------------------------
+    address_save_notice_version: str = Field(default="2026-11-v1", pattern=r"^[A-Za-z0-9._-]{1,32}$")
+    max_saved_addresses: int = Field(default=10, ge=1, le=50)
+    address_retention_days: int = Field(default=365, ge=30)  # unused saved addresses; provisional until Q13
+    # Address_Subscription_api adapter. Off by default: that service forwards address text to external AI/map
+    # providers (Gemini, Ola, Photon) and needs a seller BigShip token (see docs/ADDRESS_VAULT_SECURITY.md, Q9).
+    address_provider: Literal["none", "address_subscription_api"] = "none"
+    address_provider_base_url: str | None = None
+    address_provider_token: SecretStr | None = None
+    address_provider_timeout_s: float = Field(default=1.5, gt=0, le=5)
+    address_provider_external_ai_approved: bool = False  # must be set deliberately once Q9 (DPA) is resolved
 
     # --- outbound ------------------------------------------------------------------------------------------
     outbound_allow_private_hosts: bool = False
@@ -147,6 +174,12 @@ class Settings(BaseSettings):
             raise ValueError("BSC_VAAS_WEBHOOK_SECRETS must be a JSON list of secrets of at least 32 bytes")
         return [s.encode() for s in data]
 
+    def otp_country_codes(self) -> frozenset[str]:
+        codes = frozenset(c.strip() for c in self.otp_allowed_country_codes.split(",") if c.strip())
+        if not codes or not all(c.isdigit() and 1 <= len(c) <= 3 and c[0] != "0" for c in codes):
+            raise ValueError("BSC_OTP_ALLOWED_COUNTRY_CODES must list E.164 country codes, e.g. '91'")
+        return codes
+
     def blind_index_key_map(self) -> dict[str, bytes]:
         return _decode_key_map(
             self.blind_index_keys.get_secret_value(), setting="BSC_BLIND_INDEX_KEYS", expected_len=32
@@ -192,6 +225,19 @@ class Settings(BaseSettings):
         except (ValueError, json.JSONDecodeError) as exc:
             problems.append(str(exc) if isinstance(exc, ValueError) and "BSC_" in str(exc) else "BSC_VAAS_WEBHOOK_SECRETS is invalid")
 
+        try:
+            self.otp_country_codes()
+        except ValueError as exc:
+            problems.append(str(exc))
+        if self.address_provider == "address_subscription_api":
+            if not self.address_provider_base_url or not self.address_provider_token:
+                problems.append("BSC_ADDRESS_PROVIDER_BASE_URL and BSC_ADDRESS_PROVIDER_TOKEN are required for address_subscription_api")
+            if not self.address_provider_external_ai_approved:
+                problems.append(
+                    "address_subscription_api forwards addresses to external AI/map providers; "
+                    "set BSC_ADDRESS_PROVIDER_EXTERNAL_AI_APPROVED=true only after legal approval (Q9)"
+                )
+
         if self.identity_provider == "bigship" and not self.bigship_identity_base_url:
             problems.append("BSC_BIGSHIP_IDENTITY_BASE_URL is required when BSC_IDENTITY_PROVIDER=bigship")
 
@@ -208,6 +254,10 @@ class Settings(BaseSettings):
                 problems.append("debug must be off outside local/test")
             if self.otp_dev_fixed_code is not None:
                 problems.append("BSC_OTP_DEV_FIXED_CODE is forbidden outside local/test")
+            if self.otp_provider == "mock":
+                problems.append("the mock OTP provider is forbidden outside local/test")
+            if self.address_provider_base_url and not self.address_provider_base_url.startswith("https://"):
+                problems.append("BSC_ADDRESS_PROVIDER_BASE_URL must be https outside local/test")
             if self.outbound_allow_private_hosts:
                 problems.append("BSC_OUTBOUND_ALLOW_PRIVATE_HOSTS is forbidden outside local/test")
             if not self.public_base_url.startswith("https://"):

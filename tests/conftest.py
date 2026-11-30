@@ -60,6 +60,7 @@ def build_settings(**overrides: Any) -> Settings:
         "active_kek_id": "kek-1",
         "blind_index_keys": json.dumps({"1": b64key()}),
         "log_json": True,
+        "otp_provider": "mock",
     }
     base.update(overrides)
     return Settings(_env_file=None, **base)  # type: ignore[call-arg]
@@ -73,6 +74,7 @@ def staging_overrides(**extra: Any) -> dict[str, Any]:
         "identity_provider": "bigship",
         "bigship_identity_base_url": "https://identity.example.com",
         "vaas_connect_url": "https://vaas.example.com/checkout/connect",
+        "otp_provider": "disabled",
         **extra,
     }
 

@@ -33,6 +33,8 @@ class Container:
     tokens: AccessTokenService
     identity_provider: Any = None  # merchant.interfaces.IdentityProvider
     artifact_store: Any = None  # plugin_management.artifacts.ArtifactStore
+    otp_sender: Any = None  # customer_identity.interfaces.OtpSender, or None when no provider is configured
+    address_provider: Any = None  # address_fill.interfaces.AddressProvider
     rate_limiter: RateLimiter = field(init=False)
 
     def __post_init__(self) -> None:
@@ -44,15 +46,20 @@ class Container:
 
     @classmethod
     def build(cls, settings: Settings) -> Container:
+        from app.integrations.address_provider import build_address_provider
         from app.integrations.bigship_vaas.identity import build_identity_provider
+        from app.integrations.otp_provider import build_otp_sender
         from app.modules.plugin_management.artifacts import LocalArtifactStore
 
         engine = create_engine(settings)
+        redis = create_redis(settings)
         return cls(
             settings=settings,
             engine=engine,
             session_factory=create_session_factory(engine),
-            redis=create_redis(settings),
+            redis=redis,
+            otp_sender=build_otp_sender(settings, redis),
+            address_provider=build_address_provider(settings),
             cipher=EnvelopeCipher(build_key_provider(settings)),
             blind_indexer=BlindIndexer(settings.blind_index_key_map(), settings.active_blind_index_version),
             tokens=build_access_token_service(settings),

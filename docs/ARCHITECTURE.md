@@ -197,3 +197,37 @@ use double-submit CSRF, and carry a "MOCK" banner. Mock-identity webhook events 
 Modules call each other's `service.py` classes, which return ORM objects. They do not yet go through DTO-only
 `interfaces.py` (ADR-001 rule 2). The cross-module calls are few and listed in MODULE_BOUNDARIES §Phase 2. They must be
 converted to DTO interfaces before any module is extracted.
+
+## 12. Phase 3 decisions (2026-11-30)
+
+### ADR-010: customer identity is merchant-scoped while cross-merchant sharing is disabled
+§5 originally described customer identity as global. As long as D8 keeps cross-merchant sharing disabled, a global
+identity would only add risk. Phase 3 therefore scopes **every** customer table (`customers`, `customer_identities`,
+`otp_challenges`, `trusted_sessions`, `customer_consents`, `customer_addresses`, `address_grants`,
+`address_confirmations`) by `merchant_id`, with forced RLS like the Phase 2 tables:
+
+- The same phone at two merchants is two unrelated customers.
+- The blind-index purpose includes the merchant id (`customer-phone|<merchant_id>`), so even a full database dump cannot
+  join two merchants' customers on the index.
+- No customer flow needs `system_context`.
+
+A future cross-merchant identity (SSO, C7) would need legal approval and a separate, explicitly consented linking
+layer. It must not be added by relaxing these tables.
+
+### ADR-011: OTP challenges in PostgreSQL, Redis only for rate limits
+SECURITY_MODEL §3 first placed OTP hashes in Redis. Phase 3 stores challenges in PostgreSQL instead, for the same reasons as
+ADR-006:
+- A single conditional `UPDATE … RETURNING` counts the attempt and consumes the challenge atomically.
+- Failed attempts are committed before the error response.
+- Losing Redis cannot reset an attempt counter.
+
+Redis keeps the rate-limit counters (cooldown, per phone, per store, per checkout session, per shopper IP) and the
+dev-only mock inbox. When Redis is unavailable, OTP **fails closed** with `fallback: true`.
+
+### ADR-012: trusted sessions rotate inside a fixed family lifetime
+Each OTP login creates a session family with one absolute expiry: the store's `trusted_session_days`, capped by the
+30-day platform maximum (D6). Two hours if the merchant switched trusted sessions off. Refresh rotates the token
+and never extends that expiry. A rotated token presented more than 60 s after rotation revokes the family. Inside
+those 60 s it is only rejected, which covers two tabs racing. A login always replaces any session the browser
+carried, which defends against session fixation. Store disconnect and the merchant's "revoke all" end every
+family of the store.

@@ -4,6 +4,8 @@ from fastapi import APIRouter
 
 from app.modules.authentication.router import router as connect_router
 from app.modules.configuration.router import router as configuration_router
+from app.modules.customer_identity.router import merchant_router as customer_sessions_merchant_router
+from app.modules.customer_identity.router import router as customer_router
 from app.modules.entitlement.router import router as entitlement_router
 from app.modules.merchant.router import router as merchant_router
 from app.modules.plugin_management.router import router as plugin_router
@@ -18,3 +20,6 @@ api_router.include_router(entitlement_router)
 api_router.include_router(plugin_router)
 api_router.include_router(connect_router)
 api_router.include_router(webhooks_router)
+# Phase 3: Address Fill
+api_router.include_router(customer_router)
+api_router.include_router(customer_sessions_merchant_router)

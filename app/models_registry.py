@@ -3,6 +3,7 @@
 from app.modules.audit import models as audit_models  # noqa: F401
 from app.modules.authentication import models as auth_models  # noqa: F401
 from app.modules.configuration import models as configuration_models  # noqa: F401
+from app.modules.customer_identity import models as customer_identity_models  # noqa: F401
 from app.modules.entitlement import models as entitlement_models  # noqa: F401
 from app.modules.merchant import models as merchant_models  # noqa: F401
 from app.modules.plugin_management import models as plugin_models  # noqa: F401
