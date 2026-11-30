@@ -202,3 +202,33 @@ is guarded by `tests/contract/test_openapi.py`.
          "environment":"sandbox","status":"active","current_period_start":"…","current_period_end":"…","grace_until":null,
          "features":{},"quota":{},"version":1732597200000000}}
 ```
+
+## 5. Implemented in Phase 3 (2026-11-30)
+
+The authoritative contract is `docs/openapi.json` (46 operations). These 19 endpoints were added. All of them require an operational
+`ADDRESS_FILL` entitlement, except the merchant and usage routes.
+
+| Group | Endpoints | Credential |
+|---|---|---|
+| Customer auth | `POST /customers/otp/send`, `POST /customers/otp/verify`, `GET /customers/session`, `POST /customers/session/refresh`, `POST /customers/session/revoke` | store (+ `X-BigShip-Customer-Session`, optional `X-BigShip-Shopper-IP`) |
+| Address Fill | `GET/POST /address-fill/addresses`, `POST /address-fill/addresses/{id}/select`, `PATCH/DELETE /address-fill/addresses/{id}`, `POST /address-fill/addresses/{id}/default`, `POST /address-fill/assist`, `POST /address-fill/confirm` | store + customer (assist: store; confirm: customer optional) |
+| Consent | `POST/GET /consents`, `DELETE /consents/{id}` | store + customer |
+| Merchant | `POST /stores/{id}/customer-sessions/revoke`, `GET /usage` | merchant |
+| Usage | `GET /stores/{id}/usage` | merchant or own store |
+
+Refinements against §2:
+- `otp/send` takes `checkout_session` (an opaque connector value) and `purpose` (`login` | `reauth`), and returns `202`.
+- The address list is masked. The full address comes from `POST .../select` (Δ: replaces `?reveal=true`, because revealing is a state change that is metered and audited).
+- The save body is `{address, consent: {address_save, notice_version}, make_default}`. A duplicate save returns `200 created:false`, which makes the endpoint idempotent without an `Idempotency-Key`.
+
+New error codes:
+- `otp_invalid`, `otp_unavailable`, `otp_delivery_unavailable`
+- `customer_session_invalid`, `reauthentication_required`
+- `feature_disabled`, `consent_required`
+- `address_limit_reached`, `duplicate_address`
+- `quota_exceeded`
+
+New validation detail issues:
+- Phone: `invalid_format`, `not_a_mobile_number`, `country_not_supported`
+- Address: `required`, `too_short`, `unknown_state`, `pincode_state_mismatch`
+- Consent: `notice_outdated`

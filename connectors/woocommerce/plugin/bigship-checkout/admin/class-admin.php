@@ -168,7 +168,7 @@ final class BigShip_Checkout_Admin {
 			<?php if ( $mock ) : ?>
 				<div class="notice notice-warning"><p><strong><?php esc_html_e( 'Development mode:', 'bigship-checkout' ); ?></strong> <?php esc_html_e( 'VaaS login and subscriptions are MOCKED by the local BigShip service. Not real purchases.', 'bigship-checkout' ); ?></p></div>
 			<?php endif; ?>
-			<div class="bsc-banner"><?php esc_html_e( 'Phase 2 connector: connection, entitlements, configuration and health only. No OTP or address widgets are added and COD availability is not changed. Your normal WooCommerce checkout works exactly as before.', 'bigship-checkout' ); ?></div>
+			<div class="bsc-banner"><?php esc_html_e( 'Address Fill adds a phone-verification and saved-address widget to checkout only while it is purchased, enabled in BigShip and reachable. COD and payment availability are not changed. If BigShip is unavailable, your normal WooCommerce checkout works exactly as before.', 'bigship-checkout' ); ?></div>
 
 			<h2><?php esc_html_e( 'Setup', 'bigship-checkout' ); ?></h2>
 			<ol class="bsc-steps">
@@ -239,8 +239,8 @@ final class BigShip_Checkout_Admin {
 								echo $st['licensed'] ? self::badge( __( 'Licence valid', 'bigship-checkout' ), 'ok' ) : self::badge( __( 'Licence inactive', 'bigship-checkout' ), 'bad' );
 							}
 							echo $st['enabled'] ? self::badge( __( 'Enabled in BigShip', 'bigship-checkout' ), 'ok' ) : self::badge( __( 'Not enabled', 'bigship-checkout' ), 'muted' );
-							echo self::badge( __( 'Implementation pending', 'bigship-checkout' ), 'pending' );
-							echo self::badge( __( 'Not active on checkout', 'bigship-checkout' ), 'muted' );
+							echo $st['implementation_ready'] ? self::badge( __( 'Available', 'bigship-checkout' ), 'ok' ) : self::badge( __( 'Implementation pending', 'bigship-checkout' ), 'pending' );
+							echo $st['active'] ? self::badge( __( 'Active on checkout', 'bigship-checkout' ), 'ok' ) : self::badge( __( 'Not active on checkout', 'bigship-checkout' ), 'muted' );
 							// phpcs:enable
 							?>
 						</p>

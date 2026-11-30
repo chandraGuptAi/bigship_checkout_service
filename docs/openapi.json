@@ -64,6 +64,531 @@
         "title": "ActivationOut",
         "type": "object"
       },
+      "AddressFull": {
+        "properties": {
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "first_name": {
+            "title": "First Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_default": {
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "landmark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landmark"
+          },
+          "last_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Name"
+          },
+          "line1": {
+            "title": "Line1",
+            "type": "string"
+          },
+          "line2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line2"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "pincode": {
+            "title": "Pincode",
+            "type": "string"
+          },
+          "state_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Code"
+          },
+          "state_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Name"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "is_default",
+          "first_name",
+          "last_name",
+          "phone",
+          "company",
+          "line1",
+          "line2",
+          "landmark",
+          "city",
+          "state_code",
+          "state_name",
+          "pincode",
+          "country"
+        ],
+        "title": "AddressFull",
+        "type": "object"
+      },
+      "AddressIn": {
+        "additionalProperties": false,
+        "description": "Shopper-entered address. Lengths are generous; the stricter rules live in assist.assess (reported, not echoed).",
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "country": {
+            "const": "IN",
+            "default": "IN",
+            "title": "Country",
+            "type": "string"
+          },
+          "first_name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Name"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "pattern": "^[\\w .'-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "landmark": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landmark"
+          },
+          "last_name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Name"
+          },
+          "line1": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line1"
+          },
+          "line2": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line2"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "pincode": {
+            "anyOf": [
+              {
+                "maxLength": 12,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pincode"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          }
+        },
+        "title": "AddressIn",
+        "type": "object"
+      },
+      "AddressListOut": {
+        "properties": {
+          "consent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current_notice_version": {
+            "title": "Current Notice Version",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AddressPreview"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "max_addresses": {
+            "title": "Max Addresses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "max_addresses",
+          "consent",
+          "current_notice_version"
+        ],
+        "title": "AddressListOut",
+        "type": "object"
+      },
+      "AddressPreview": {
+        "description": "Masked view for listing. Full fields only through select (after the customer picks one).",
+        "properties": {
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_default": {
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "line1_preview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line1 Preview"
+          },
+          "name_preview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Preview"
+          },
+          "pincode": {
+            "title": "Pincode",
+            "type": "string"
+          },
+          "state_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Code"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "is_default",
+          "name_preview",
+          "line1_preview",
+          "city",
+          "state_code",
+          "pincode",
+          "country",
+          "last_used_at"
+        ],
+        "title": "AddressPreview",
+        "type": "object"
+      },
+      "AssistIn": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/AddressIn"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "title": "AssistIn",
+        "type": "object"
+      },
+      "AssistOut": {
+        "properties": {
+          "changed_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Changed Fields",
+            "type": "array"
+          },
+          "deliverability_guaranteed": {
+            "const": false,
+            "default": false,
+            "title": "Deliverability Guaranteed",
+            "type": "boolean"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "normalized": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Normalized",
+            "type": "object"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "provider_status": {
+            "title": "Provider Status",
+            "type": "string"
+          },
+          "state_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Name"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "needs_attention",
+              "incomplete"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "suggestion": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestion"
+          }
+        },
+        "required": [
+          "status",
+          "issues",
+          "normalized",
+          "changed_fields",
+          "state_name",
+          "provider",
+          "provider_status",
+          "suggestion"
+        ],
+        "title": "AssistOut",
+        "type": "object"
+      },
       "Capabilities": {
         "additionalProperties": false,
         "properties": {
@@ -155,6 +680,71 @@
         "title": "ConfigPatch",
         "type": "object"
       },
+      "ConfirmIn": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/AddressIn"
+          },
+          "address_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address Id"
+          },
+          "checkout_session": {
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9_-]{16,128}$",
+            "title": "Checkout Session",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "saved",
+              "edited",
+              "manual"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "checkout_session",
+          "source",
+          "address"
+        ],
+        "title": "ConfirmIn",
+        "type": "object"
+      },
+      "ConfirmOut": {
+        "properties": {
+          "confirmation_id": {
+            "format": "uuid",
+            "title": "Confirmation Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/AssistOut"
+          }
+        },
+        "required": [
+          "confirmation_id",
+          "source",
+          "validation"
+        ],
+        "title": "ConfirmOut",
+        "type": "object"
+      },
       "ConnectRequestOut": {
         "properties": {
           "connect_request_id": {
@@ -211,6 +801,97 @@
           "identity_is_mock"
         ],
         "title": "ConnectRequestOut",
+        "type": "object"
+      },
+      "ConsentCreateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "notice_version": {
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9._-]{1,32}$",
+            "title": "Notice Version",
+            "type": "string"
+          },
+          "purpose": {
+            "const": "address_save",
+            "title": "Purpose",
+            "type": "string"
+          }
+        },
+        "required": [
+          "purpose",
+          "notice_version"
+        ],
+        "title": "ConsentCreateIn",
+        "type": "object"
+      },
+      "ConsentIn": {
+        "additionalProperties": false,
+        "properties": {
+          "address_save": {
+            "title": "Address Save",
+            "type": "boolean"
+          },
+          "notice_version": {
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9._-]{1,32}$",
+            "title": "Notice Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address_save",
+          "notice_version"
+        ],
+        "title": "ConsentIn",
+        "type": "object"
+      },
+      "ConsentOut": {
+        "properties": {
+          "granted_at": {
+            "format": "date-time",
+            "title": "Granted At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "notice_version": {
+            "title": "Notice Version",
+            "type": "string"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "notice_version",
+          "status",
+          "granted_at",
+          "revoked_at"
+        ],
+        "title": "ConsentOut",
         "type": "object"
       },
       "DecisionIn": {
@@ -887,6 +1568,24 @@
         "title": "InstallationSummary",
         "type": "object"
       },
+      "Issue": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "code"
+        ],
+        "title": "Issue",
+        "type": "object"
+      },
       "LiveResponse": {
         "properties": {
           "status": {
@@ -1055,6 +1754,101 @@
           }
         },
         "title": "ModulePatch",
+        "type": "object"
+      },
+      "OtpSendIn": {
+        "additionalProperties": false,
+        "properties": {
+          "checkout_session": {
+            "pattern": "^[A-Za-z0-9_-]{16,128}$",
+            "title": "Checkout Session",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "minLength": 8,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "purpose": {
+            "default": "login",
+            "enum": [
+              "login",
+              "reauth"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          }
+        },
+        "required": [
+          "checkout_session"
+        ],
+        "title": "OtpSendIn",
+        "type": "object"
+      },
+      "OtpSendOut": {
+        "description": "Identical for known and unknown numbers (no enumeration).",
+        "properties": {
+          "challenge_id": {
+            "format": "uuid",
+            "title": "Challenge Id",
+            "type": "string"
+          },
+          "delivery": {
+            "const": "sent",
+            "default": "sent",
+            "title": "Delivery",
+            "type": "string"
+          },
+          "expires_in_s": {
+            "title": "Expires In S",
+            "type": "integer"
+          },
+          "resend_after_s": {
+            "title": "Resend After S",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "challenge_id",
+          "expires_in_s",
+          "resend_after_s"
+        ],
+        "title": "OtpSendOut",
+        "type": "object"
+      },
+      "OtpVerifyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "challenge_id": {
+            "format": "uuid",
+            "title": "Challenge Id",
+            "type": "string"
+          },
+          "checkout_session": {
+            "pattern": "^[A-Za-z0-9_-]{16,128}$",
+            "title": "Checkout Session",
+            "type": "string"
+          },
+          "code": {
+            "pattern": "^\\d{6,8}$",
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge_id",
+          "code",
+          "checkout_session"
+        ],
+        "title": "OtpVerifyIn",
         "type": "object"
       },
       "ReadyResponse": {
@@ -1249,6 +2043,181 @@
           "published_at"
         ],
         "title": "ReleaseOut",
+        "type": "object"
+      },
+      "RevokeConsentOut": {
+        "properties": {
+          "addresses_erased": {
+            "title": "Addresses Erased",
+            "type": "integer"
+          },
+          "consent_id": {
+            "format": "uuid",
+            "title": "Consent Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "consent_id",
+          "addresses_erased"
+        ],
+        "title": "RevokeConsentOut",
+        "type": "object"
+      },
+      "RevokedOut": {
+        "properties": {
+          "revoked_sessions": {
+            "title": "Revoked Sessions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revoked_sessions"
+        ],
+        "title": "RevokedOut",
+        "type": "object"
+      },
+      "SaveAddressIn": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/AddressIn"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/ConsentIn"
+          },
+          "make_default": {
+            "default": false,
+            "title": "Make Default",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "address",
+          "consent"
+        ],
+        "title": "SaveAddressIn",
+        "type": "object"
+      },
+      "SavedAddressOut": {
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/AddressPreview"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/ConsentOut"
+          },
+          "created": {
+            "title": "Created",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "address",
+          "created",
+          "consent"
+        ],
+        "title": "SavedAddressOut",
+        "type": "object"
+      },
+      "SelectIn": {
+        "additionalProperties": false,
+        "properties": {
+          "checkout_session": {
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9_-]{16,128}$",
+            "title": "Checkout Session",
+            "type": "string"
+          }
+        },
+        "required": [
+          "checkout_session"
+        ],
+        "title": "SelectIn",
+        "type": "object"
+      },
+      "SessionOut": {
+        "properties": {
+          "authenticated_at": {
+            "format": "date-time",
+            "title": "Authenticated At",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "returning_customer": {
+            "title": "Returning Customer",
+            "type": "boolean"
+          },
+          "session_token": {
+            "title": "Session Token",
+            "type": "string"
+          },
+          "trusted": {
+            "title": "Trusted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "session_token",
+          "expires_at",
+          "authenticated_at",
+          "returning_customer",
+          "trusted"
+        ],
+        "title": "SessionOut",
+        "type": "object"
+      },
+      "SessionRefreshOut": {
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "session_token": {
+            "title": "Session Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_token",
+          "expires_at"
+        ],
+        "title": "SessionRefreshOut",
+        "type": "object"
+      },
+      "SessionStatusOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "authenticated_at": {
+            "format": "date-time",
+            "title": "Authenticated At",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "reauthentication_required": {
+            "title": "Reauthentication Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "active",
+          "expires_at",
+          "authenticated_at",
+          "reauthentication_required"
+        ],
+        "title": "SessionStatusOut",
         "type": "object"
       },
       "StoreConfigOut": {
@@ -1610,6 +2579,30 @@
         "title": "TokenOut",
         "type": "object"
       },
+      "UpdateAddressIn": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/AddressIn"
+          },
+          "make_default": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Make Default"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "title": "UpdateAddressIn",
+        "type": "object"
+      },
       "UpdateCheckOut": {
         "properties": {
           "current_version": {
@@ -1788,6 +2781,56 @@
         "title": "UpdateInfo",
         "type": "object"
       },
+      "UsageOut": {
+        "properties": {
+          "billing_note": {
+            "default": "Usage counts only. Prices and charging are owned by VaaS (not computed here).",
+            "title": "Billing Note",
+            "type": "string"
+          },
+          "merchant_id": {
+            "title": "Merchant Id",
+            "type": "string"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "products": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "additionalProperties": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              "type": "object"
+            },
+            "title": "Products",
+            "type": "object"
+          },
+          "store_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Store Id"
+          }
+        },
+        "required": [
+          "period",
+          "merchant_id",
+          "store_id",
+          "products"
+        ],
+        "title": "UsageOut",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -1849,6 +2892,331 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/address-fill/addresses": {
+      "get": {
+        "operationId": "list_addresses_api_v1_address_fill_addresses_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddressListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Eligible saved addresses (masked) for this customer at this store",
+        "tags": [
+          "address-fill"
+        ]
+      },
+      "post": {
+        "operationId": "save_address_api_v1_address_fill_addresses_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAddressIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedAddressOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save an address (explicit consent required)",
+        "tags": [
+          "address-fill"
+        ]
+      }
+    },
+    "/api/v1/address-fill/addresses/{address_id}": {
+      "delete": {
+        "operationId": "delete_address_api_v1_address_fill_addresses__address_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "address_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Address Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete (erase) a saved address (fresh OTP required)",
+        "tags": [
+          "address-fill"
+        ]
+      },
+      "patch": {
+        "operationId": "update_address_api_v1_address_fill_addresses__address_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "address_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Address Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAddressIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddressPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit a saved address (fresh OTP required)",
+        "tags": [
+          "address-fill"
+        ]
+      }
+    },
+    "/api/v1/address-fill/addresses/{address_id}/default": {
+      "post": {
+        "operationId": "default_address_api_v1_address_fill_addresses__address_id__default_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "address_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Address Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddressPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Make an eligible address the default",
+        "tags": [
+          "address-fill"
+        ]
+      }
+    },
+    "/api/v1/address-fill/addresses/{address_id}/select": {
+      "post": {
+        "operationId": "select_address_api_v1_address_fill_addresses__address_id__select_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "address_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Address Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddressFull"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reveal one eligible address after the customer picks it",
+        "tags": [
+          "address-fill"
+        ]
+      }
+    },
+    "/api/v1/address-fill/assist": {
+      "post": {
+        "operationId": "assist_api_v1_address_fill_assist_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Basic normalisation and required-field validation (no scoring)",
+        "tags": [
+          "address-fill"
+        ]
+      }
+    },
+    "/api/v1/address-fill/confirm": {
+      "post": {
+        "operationId": "confirm_api_v1_address_fill_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record the customer-confirmed address source for this checkout",
+        "tags": [
+          "address-fill"
+        ]
+      }
+    },
     "/api/v1/connect/authorize": {
       "get": {
         "operationId": "authorize_view_api_v1_connect_authorize_get",
@@ -2067,6 +3435,251 @@
         "summary": "Exchange a single-use code (server-side only)",
         "tags": [
           "connector"
+        ]
+      }
+    },
+    "/api/v1/consents": {
+      "get": {
+        "operationId": "list_consents_api_v1_consents_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConsentOut"
+                  },
+                  "title": "Response List Consents Api V1 Consents Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "This customer's consents at this store",
+        "tags": [
+          "address-fill"
+        ]
+      },
+      "post": {
+        "operationId": "give_consent_api_v1_consents_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record address-save consent at this store",
+        "tags": [
+          "address-fill"
+        ]
+      }
+    },
+    "/api/v1/consents/{consent_id}": {
+      "delete": {
+        "operationId": "revoke_consent_api_v1_consents__consent_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "consent_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Consent Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokeConsentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke consent; addresses no longer granted anywhere are erased",
+        "tags": [
+          "address-fill"
+        ]
+      }
+    },
+    "/api/v1/customers/otp/send": {
+      "post": {
+        "operationId": "otp_send_api_v1_customers_otp_send_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpSendIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpSendOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send a one-time code (uniform response)",
+        "tags": [
+          "address-fill"
+        ]
+      }
+    },
+    "/api/v1/customers/otp/verify": {
+      "post": {
+        "operationId": "otp_verify_api_v1_customers_otp_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpVerifyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify the code and start a trusted session at this store",
+        "tags": [
+          "address-fill"
+        ]
+      }
+    },
+    "/api/v1/customers/session": {
+      "get": {
+        "operationId": "session_status_api_v1_customers_session_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Customer recognition: is this trusted session valid?",
+        "tags": [
+          "address-fill"
+        ]
+      }
+    },
+    "/api/v1/customers/session/refresh": {
+      "post": {
+        "operationId": "session_refresh_api_v1_customers_session_refresh_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionRefreshOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Rotate the session token (absolute expiry unchanged)",
+        "tags": [
+          "address-fill"
+        ]
+      }
+    },
+    "/api/v1/customers/session/revoke": {
+      "post": {
+        "operationId": "session_revoke_api_v1_customers_session_revoke_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sign the customer out at this store",
+        "tags": [
+          "address-fill"
         ]
       }
     },
@@ -2706,6 +4319,49 @@
         ]
       }
     },
+    "/api/v1/stores/{store_id}/customer-sessions/revoke": {
+      "post": {
+        "operationId": "revoke_store_sessions_api_v1_stores__store_id__customer_sessions_revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "store_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Store Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke every customer session of a store",
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
     "/api/v1/stores/{store_id}/disconnect": {
       "post": {
         "operationId": "disconnect_api_v1_stores__store_id__disconnect_post",
@@ -2809,6 +4465,118 @@
         "tags": [
           "connector",
           "merchant"
+        ]
+      }
+    },
+    "/api/v1/stores/{store_id}/usage": {
+      "get": {
+        "operationId": "store_usage_api_v1_stores__store_id__usage_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "store_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Store Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Usage for one store (merchant or that store)",
+        "tags": [
+          "merchant",
+          "connector"
+        ]
+      }
+    },
+    "/api/v1/usage": {
+      "get": {
+        "operationId": "merchant_usage_api_v1_usage_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Merchant-level usage with per-store breakdown",
+        "tags": [
+          "merchant",
+          "connector"
         ]
       }
     },

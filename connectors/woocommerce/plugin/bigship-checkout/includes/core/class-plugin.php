@@ -12,10 +12,12 @@ final class BigShip_Checkout_Plugin {
 	public static function boot() {
 		add_action( BigShip_Checkout_Heartbeat::HOOK, array( 'BigShip_Checkout_Heartbeat', 'run_cron' ) );
 		add_action( 'admin_init', array( 'BigShip_Checkout_Installation', 'detect_site_change' ) );
+		add_action( 'bigship_checkout_resync', array( 'BigShip_Checkout_Sync', 'sync' ) );
 		if ( is_admin() ) {
 			BigShip_Checkout_Admin::init();
 		}
-		// Intentionally nothing on the storefront or checkout in Phase 2 (see BigShip_Checkout_Modules).
+		// Checkout hooks only for modules that ship in this build AND that BigShip reports operational (fail-open).
+		BigShip_Checkout_Address_Fill::init();
 	}
 
 	public static function activate() {

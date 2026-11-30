@@ -1,0 +1,18 @@
+/* BigShip Address Fill widget. Inherits the theme's fonts and button styles; only spacing and states here. */
+.bigship-af { border: 1px solid rgba(0, 0, 0, .12); border-radius: 6px; padding: 14px 16px; margin: 0 0 20px; }
+.bigship-af[hidden] { display: none; }
+.bigship-af__title { font-weight: 600; margin: 0 0 8px; }
+.bigship-af__subtitle { margin: 4px 0 6px; }
+.bigship-af__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.bigship-af__row input[type="tel"], .bigship-af__row input[type="text"] { flex: 1 1 180px; min-width: 0; }
+.bigship-af__link { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: inherit; }
+.bigship-af__link:disabled { opacity: .5; cursor: default; }
+.bigship-af__list { display: grid; gap: 6px; margin: 6px 0; }
+.bigship-af__address { display: block; padding: 8px 10px; border: 1px solid rgba(0, 0, 0, .12); border-radius: 4px; cursor: pointer; }
+.bigship-af__default { opacity: .7; }
+.bigship-af__msg { margin: 6px 0; font-size: .95em; }
+.bigship-af__msg--error { color: #b32d2e; }
+.bigship-af__msg--success { color: #1e7e34; }
+.bigship-af__consent { margin: 8px 0 0; }
+.bigship-af__notice { font-size: .85em; opacity: .8; margin: 4px 0 0; }
+.bigship-af__footer { font-size: .9em; }

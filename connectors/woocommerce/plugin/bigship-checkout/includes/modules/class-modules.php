@@ -2,9 +2,9 @@
 /**
  * Product module registry.
  *
- * Phase 2 deliberately registers NO checkout, address, OTP or payment hooks. A module may only attach its hooks
- * when (a) the server reports it operational and (b) its implementation ships in this plugin. Neither holds for
- * any module in this release, so is_active() is always false here.
+ * A module may only attach checkout hooks when (a) the server reports it operational and (b) its implementation
+ * ships in this plugin. Since 0.2.0 only Address Fill ships; Address Intelligence and CX Risk stay pending and
+ * never register hooks, whatever the server says.
  *
  * @package BigShipCheckout
  */
@@ -13,8 +13,8 @@ defined( 'ABSPATH' ) || exit;
 
 final class BigShip_Checkout_Modules {
 
-	/** Implementations bundled in this plugin build. Empty until Phases 3-5. */
-	const IMPLEMENTED = array();
+	/** Implementations bundled in this plugin build. */
+	const IMPLEMENTED = array( 'ADDRESS_FILL' );
 
 	public static function definitions() {
 		return array(
@@ -50,7 +50,7 @@ final class BigShip_Checkout_Modules {
 		);
 	}
 
-	/** Never true in Phase 2: no module code ships, whatever the server says. */
+	/** True only for a bundled implementation that the server reports operational. */
 	public static function is_active( $code ) {
 		if ( ! in_array( $code, self::IMPLEMENTED, true ) ) {
 			return false;

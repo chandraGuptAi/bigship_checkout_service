@@ -3,10 +3,15 @@
 Backend for **BigShip Checkout Intelligence**: Address Fill, Address Intelligence and CX Risk, plus the lifecycle of the
 WooCommerce connector (download, installation, store authorisation, entitlements, updates).
 
-**Status:** Phases 0–2 are complete. Phase 2 covers platform and plugin management: merchants, stores, the connector
-lifecycle, store authorisation, entitlements, remote configuration, heartbeat and a real WooCommerce connector. The
-three product engines are **not** implemented yet. VaaS login and subscriptions are **mocked** locally. See
-[docs/PHASE_2_REPORT.md](docs/PHASE_2_REPORT.md) and [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+**Status:** Phases 0–3 are complete for local development (not production-ready).
+- **Phase 2** delivered platform and plugin management: merchants, stores, the connector lifecycle, store
+  authorisation, entitlements, remote configuration, heartbeat and a real WooCommerce connector.
+- **Phase 3** delivered **Address Fill**: customer identity, OTP, trusted sessions, consent, the encrypted address
+  vault, Address Fill APIs, usage metering, and connector v0.2.0 with Classic Checkout and Checkout Blocks.
+- **Address Intelligence and CX Risk are not implemented.**
+- **Mocked locally:** VaaS login and subscriptions, and the OTP provider.
+
+See [docs/PHASE_3_REPORT.md](docs/PHASE_3_REPORT.md) and [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Documentation
 
@@ -20,6 +25,11 @@ three product engines are **not** implemented yet. VaaS login and subscriptions 
 | [SECURITY_MODEL](docs/SECURITY_MODEL.md) | Threats, controls, tokens, encryption |
 | [GATEWAY_INTEGRATION](docs/GATEWAY_INTEGRATION.md) | Proposed Kong routes (not applied) |
 | [WOOCOMMERCE_INTEGRATION](docs/WOOCOMMERCE_INTEGRATION.md) | Connector design, connect flow, Classic, Blocks, HPOS |
+| [CUSTOMER_AUTHENTICATION](docs/CUSTOMER_AUTHENTICATION.md) | Phone identity, OTP, trusted sessions (Phase 3) |
+| [ADDRESS_VAULT_SECURITY](docs/ADDRESS_VAULT_SECURITY.md) | Encrypted vault, eligibility, erasure, key rotation, provider adapter |
+| [CONSENT_MANAGEMENT](docs/CONSENT_MANAGEMENT.md) | Purpose-specific, versioned, revocable consent |
+| [USAGE_METERING](docs/USAGE_METERING.md) | Idempotent usage, atomic quotas (no prices) |
+| [WOOCOMMERCE_ADDRESS_FILL](docs/WOOCOMMERCE_ADDRESS_FILL.md) | Address Fill in the plugin (Classic + Blocks) |
 
 ## Local development
 
@@ -48,10 +58,13 @@ API docs: `http://127.0.0.1:18100/docs`. Only in `local`/`test`; disabled in sta
 ## Local WooCommerce connector (real WordPress)
 
 ```bash
-python scripts/build_plugin_zip.py                                   # dist/bigship-checkout-v0.1.0.zip + .sha256
-python scripts/publish_release.py dist/bigship-checkout-v0.1.0.zip   # local release registry (signed, not production-ready)
+python scripts/build_plugin_zip.py                                   # dist/bigship-checkout-v<version>.zip + .sha256 (reproducible)
+python scripts/publish_release.py dist/bigship-checkout-v0.2.0.zip   # local release registry (signed, not production-ready)
 bash scripts/wp_local_setup.sh                                       # WordPress + WooCommerce on http://localhost:18180
-python scripts/wp_integration_test.py                                # 39-step real install/connect/checkout/disconnect test
+python scripts/wp_integration_test.py                                # Phase 2: 39-step install/connect/checkout/disconnect test
+python scripts/wp_address_fill_e2e.py                                # Phase 3: 36-step browser E2E (v0.1.0 -> v0.2.0, Classic + Blocks)
+python scripts/benchmark_phase3.py --wp                              # local Address Fill latency (not production numbers)
+python -m scripts.customer_data_maintenance purge|rewrap|count-old-kek  # retention purge and KEK re-wrap
 ```
 
 Manual run: log in to `http://localhost:18180/wp-admin` (password in `connectors/woocommerce/local/.env`). Then upload the
@@ -72,12 +85,25 @@ at `http://localhost:18100/dev/mock-vaas/`.
 | `BSC_AUTH_CODE_TTL_S` (60), `BSC_CONNECT_REQUEST_TTL_S` (600), `BSC_REFRESH_TOKEN_TTL_DAYS` (90), `BSC_DOWNLOAD_TOKEN_TTL_S` (300) | Connect and download lifetimes |
 | `BSC_ENTITLEMENT_CACHE_TTL_S`, `BSC_HEARTBEAT_INTERVAL_S`, `BSC_HEARTBEAT_STALE_AFTER_H` | Cache and health thresholds |
 
+## Environment variables (Phase 3 additions)
+
+| Variable | Purpose |
+|---|---|
+| `BSC_OTP_PROVIDER` | `mock` (local/test only; codes in the dev inbox `/dev/mock-otp/inbox`) or `disabled` (OTP answers 503 + fallback) |
+| `BSC_OTP_TTL_S` (300), `BSC_OTP_MAX_ATTEMPTS` (5), `BSC_OTP_RESEND_COOLDOWN_S` (30), `BSC_OTP_SEND_PER_*` | OTP lifetime and abuse limits |
+| `BSC_OTP_ALLOWED_COUNTRY_CODES` (`91`) | E.164 country codes accepted for OTP |
+| `BSC_TRUSTED_SESSION_MAX_DAYS` (30, hard cap 30), `BSC_CUSTOMER_REAUTH_WINDOW_S` (900) | Session lifetime and step-up window |
+| `BSC_ADDRESS_SAVE_NOTICE_VERSION`, `BSC_MAX_SAVED_ADDRESSES` (10), `BSC_ADDRESS_RETENTION_DAYS` (365) | Consent notice version, vault limit and retention |
+| `BSC_ADDRESS_PROVIDER` (`none`) | `address_subscription_api` requires base URL, token and `BSC_ADDRESS_PROVIDER_EXTERNAL_AI_APPROVED=true` (Q9) |
+| `BSC_LOCAL_PG_HOST_PORT` (45432), `BSC_LOCAL_REDIS_HOST_PORT` (46379) | Local Compose host ports (kept below the Windows dynamic port range) |
+
 ## Known limitations
 
-These are listed in full in `docs/PHASE_2_REPORT.md` §10–12:
-- VaaS is mocked.
-- The ZIP is a development pre-release.
+These are listed in full in `docs/PHASE_3_REPORT.md` §10–12:
+- VaaS and the OTP provider are mocked.
+- The ZIPs are development pre-releases.
 - The plugin-side updater hook is not implemented yet.
+- Address Intelligence and CX Risk are pending.
 - Only WP 7.1.5 / WC 11.3.1 / PHP 8.2 with HPOS on has been tested.
 - Benchmarks are local only.
 

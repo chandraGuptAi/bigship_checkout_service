@@ -193,7 +193,7 @@ def main() -> int:
     step("activate plugin (activation hook)", "Plugin activated" in r.text or "activate=true" in str(r.url))
     reg = sql("select status, plugin_version, supports_classic, supports_blocks, coalesce(hpos_enabled::text,'null') from plugin_installations "
               "where site_url = 'http://localhost:18180' order by created_at desc limit 1")
-    step("activation registered the installation (REGISTERED, unbound)", reg.startswith("REGISTERED|0.1.0"), row=reg)
+    step("activation registered the installation (REGISTERED, unbound)", reg.startswith(f"REGISTERED|{tok['version']}"), row=reg)
 
     page = admin_page(admin)
     compat_ok = all(m == "OK" for m in re.findall(r'data-check="[a-z_]+".*?bsc-badge bsc-(?:ok|bad)">([^<]+)<', page, re.S))
@@ -236,8 +236,12 @@ def main() -> int:
     step("credentials stored encrypted in wp_options", bool(stored) and "bscr_" not in stored and "access_token" not in stored)
     cards = re.findall(r'data-product="([A-Z_]+)">.*?<p class="bsc-badges">(.*?)</p>', page, re.S)
     card = {code: re.sub(r"<[^>]+>", "|", html) for code, html in cards}
-    step("product cards: Address Fill purchased + licence valid + implementation pending",
-         "Purchased" in card["ADDRESS_FILL"] and "Licence valid" in card["ADDRESS_FILL"] and "Implementation pending" in card["ADDRESS_FILL"])
+    # From v0.2.0 the plugin bundles Address Fill and the backend implements it ("Available"); it is not active on checkout
+    # here because the merchant has not enabled it. v0.1.0 bundled nothing ("Implementation pending").
+    expected_impl = "Implementation pending" if tok["version"] == "0.1.0" else "Available"
+    step(f"product cards: Address Fill purchased + licence valid + {expected_impl.lower()} + not active on checkout",
+         "Purchased" in card["ADDRESS_FILL"] and "Licence valid" in card["ADDRESS_FILL"] and expected_impl in card["ADDRESS_FILL"]
+         and "Not active on checkout" in card["ADDRESS_FILL"])
     step("product cards: Address Intelligence and CX Risk not purchased",
          "Not purchased" in card["ADDRESS_INTELLIGENCE"] and "Not purchased" in card["CX_RISK"])
 

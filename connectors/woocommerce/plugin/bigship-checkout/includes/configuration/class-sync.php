@@ -53,7 +53,11 @@ final class BigShip_Checkout_Sync {
 		return $out;
 	}
 
-	/** True when no BigShip callback is attached to any checkout or payment hook (Phase 2 guarantee). */
+	/**
+	 * True when every BigShip callback on a checkout or payment hook belongs to an active, bundled module. A module
+	 * that is not operational (or not bundled) must never touch checkout. Payment availability hooks stay forbidden
+	 * for every module in this release (CX Risk is not implemented).
+	 */
 	public static function checkout_unaffected() {
 		global $wp_filter;
 		$hooks = array(
@@ -72,7 +76,12 @@ final class BigShip_Checkout_Sync {
 				foreach ( $callbacks as $cb ) {
 					$fn = $cb['function'];
 					$id = is_array( $fn ) ? ( is_object( $fn[0] ) ? get_class( $fn[0] ) : (string) $fn[0] ) : ( is_string( $fn ) ? $fn : '' );
-					if ( 0 === stripos( $id, 'BigShip_Checkout' ) ) {
+					if ( 0 !== stripos( $id, 'BigShip_Checkout' ) ) {
+						continue;
+					}
+					$allowed = 'BigShip_Checkout_Address_Fill' === $id && BigShip_Checkout_Modules::is_active( 'ADDRESS_FILL' )
+						&& 'woocommerce_available_payment_gateways' !== $hook;
+					if ( ! $allowed ) {
 						return false;
 					}
 				}

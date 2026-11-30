@@ -3,7 +3,7 @@
     python scripts/publish_release.py dist/bigship-checkout-v0.1.0.zip [--channel dev]
 
 Releases are published with ``production_ready = false``. Marking a build production-ready is a human release
-decision and is not automated in Phase 2. The local Ed25519 signing key comes from .env
+decision and is not automated. The local Ed25519 signing key comes from .env
 (BSC_PLUGIN_SIGNING_PRIVATE_KEY). Production signing keys belong in an HSM/KMS (REQUIREMENTS Q10).
 """
 
@@ -31,6 +31,7 @@ async def main() -> None:
     ap.add_argument("zip", type=Path)
     ap.add_argument("--channel", default="dev", choices=["dev", "beta", "stable"])
     ap.add_argument("--min-supported", default="0.1.0")
+    ap.add_argument("--notes", default="Development pre-release. Not production-ready.")
     args = ap.parse_args()
 
     data = args.zip.read_bytes()
@@ -57,7 +58,7 @@ async def main() -> None:
                 ReleaseSpec(version=version, min_wp=field("Requires at least"), min_php=field("Requires PHP"),
                             min_wc=field("WC requires at least"), tested_wp="6.7", tested_wc=field("WC tested up to"),
                             min_supported_connector_version=args.min_supported, channel=args.channel,
-                            release_notes="Phase 2 development pre-release. Not production-ready."),
+                            release_notes=args.notes[:2000]),
                 data, signing_key_pem=pem, signing_key_id=settings.plugin_signing_key_id,
             )
         print(f"registered {r.plugin_slug} {r.version} channel={r.channel} production_ready={r.production_ready}")

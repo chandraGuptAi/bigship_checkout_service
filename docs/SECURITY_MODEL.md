@@ -136,3 +136,25 @@ and payload idempotency.
 3. HS256 JWTs share a secret between issuer and verifier. Production must use EdDSA so the gateway can verify with a
    public key (JWKS endpoint in Phase 2).
 4. Local Compose uses a PostgreSQL superuser, so RLS cannot be tested there until role separation is added (Phase 2).
+
+## 9. Phase 3 controls (2026-11-30)
+
+| Control | Status | Evidence |
+|---|---|---|
+| OTP abuse controls: cooldown 30 s, per phone 5/h and 10/day, per store 300/min, per checkout 5/10 min, per shopper IP 10/h; 5 attempts then burned; Redis down => fail closed | ✅ | `test_phase3_identity.py` |
+| OTP stored as `HMAC(pepper, challenge_id:code)` only; atomic single consumption; bound to store + checkout session; uniform send response | ✅ | same (6-way concurrency test) |
+| Customer identity merchant-scoped; phone encrypted; blind-index purpose includes merchant id; RLS on all 10 new tables | ✅ | ADR-010; RLS tests with the runtime role |
+| Trusted sessions: store-bound, ≤ 30 days, rotation without extension, reuse => family revoked, fixation defence, step-up re-auth for vault edits | ✅ | ADR-012; session tests |
+| Address vault: per-field envelope encryption with row-bound AAD; masked listing; IDOR-safe 404; CHECK-enforced erasure | ✅ | `test_phase3_address_fill.py` |
+| Consent: purpose-specific, versioned, revocable; revocation erases ungranted addresses | ✅ | consent tests; E2E "forget" |
+| Usage: idempotent ledger; atomic quota upsert; quota only from subscriptions | ✅ | `test_phase3_usage.py` |
+| Key rotation: KEK re-wrap job (skips and reports undecryptable tokens), blind-index lazy upgrade | ✅ | rotation test |
+| WordPress: BigShip session only in an encrypted HttpOnly SameSite=Lax cookie; CSRF token bound to an HttpOnly checkout cookie + Origin check; `textContent`-only UI; fail-open order hooks; circuit breaker | ✅ | `scripts/wp_address_fill_e2e.py` (36/36) |
+| Mock OTP provider and dev inbox impossible outside local/test | ✅ | config + contract tests |
+| `Address_Subscription_api` adapter disabled unless external-AI egress is explicitly approved (Q9) | ✅ | config tests; ADDRESS_VAULT_SECURITY §6 |
+
+Residual risks for Phase 3 are in PHASE_3_REPORT §10:
+- **F4**: shoppers behind a shared NAT share the per-IP OTP limit.
+- **F8**: a stolen session cookie works at that store until it is revoked or expires.
+
+Item 4 of §8 above has been resolved since Phase 2: local Compose uses the restricted runtime role.

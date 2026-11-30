@@ -162,3 +162,10 @@ HPOS off or sync mode, multisite, real VaaS, HTTPS stores behind real certificat
 **Known limitation:** `update-check` metadata is implemented server-side. The plugin does not yet hook WordPress's
 updater (`pre_set_site_transient_update_plugins` / signature check before install), which is deferred to the first
 real update (Phase 7).
+
+## 9. Phase 3 connector (v0.2.0, development pre-release)
+
+Address Fill for Classic Checkout and Checkout Blocks is documented in `WOOCOMMERCE_ADDRESS_FILL.md`. That document covers gates, hooks,
+cookies, the REST proxy, order hooks and failure behaviour. The connector still registers no payment-gateway hooks.
+Address Intelligence and CX Risk remain "implementation pending" in the plugin, and `IMPLEMENTED` contains only
+`ADDRESS_FILL`.

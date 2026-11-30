@@ -55,11 +55,11 @@ and `connectors/woocommerce/README.md`. The prototype was copied to `docs/refere
 | Real WooCommerce connector v0.1.0, reproducible ZIP, local release registration | ✅ (development pre-release) |
 | Real WordPress 7.1.5 + WooCommerce 11.3.1 integration (39 steps) | ✅ |
 | Local benchmarks of the store-to-backend path | ✅ (local only) |
-| Plugin-side WordPress updater hook + signature check before install | ⏳ Phase 7 |
+| Plugin-side WordPress updater hook + signature check before install | ⏳ Phase 7 (v0.1.0 → v0.2.0 upgrade verified manually via WP Admin) |
 | Usage metering (`usage_records`) | ✅ Phase 3F |
 | Durable job worker + outbox (ADR-004 / D9) | ⏳ Phase 5 (first consumer: order events) |
 
-## Phase 3: Address Fill 🟡 (in progress, started 2026-11-30)
+## Phase 3: Address Fill ✅ (2026-11-30), see `docs/PHASE_3_REPORT.md`
 
 Baseline check before Phase 3 (2026-11-30, run fresh, not taken from the Phase 2 report):
 - 155/155 Python tests passed and 39/39 real WordPress steps passed; `ruff` clean; `/health/ready` ready; migration head `0002`.
@@ -75,8 +75,8 @@ Baseline check before Phase 3 (2026-11-30, run fresh, not taken from the Phase 2
 | 3D Consent + address vault | Versioned, revocable `address_save` consent per (customer, store); grants per (address, store); encrypted vault (AAD per row/field); dedupe; default; limit; erasure on delete or revocation (CHECK-enforced); retention purge; KEK + blind-index rotation with re-wrap job | ✅ | migration `0004`; `test_phase3_address_fill.py`; `docs/ADDRESS_VAULT_SECURITY.md`, `docs/CONSENT_MANAGEMENT.md` |
 | 3E Address Fill APIs | Recognition (`GET /customers/session`), eligible retrieval (masked), select (reveal), save/edit/delete/default, basic normalisation + required-field validation (`/assist`), confirmation with manual fallback, entitlement + merchant feature toggles; `Address_Subscription_api` adapter (disabled by default: external AI, no service credential) | ✅ | same |
 | 3F Usage metering | Idempotent `usage_records`, atomic merchant-level `usage_counters` with quota from the subscription (hard stop, no prices), metrics `otp_send`/`customer_login`/`address_retrieval`/`address_confirmation`, merchant and store aggregation APIs, subscription enforcement; ADDRESS_FILL `implementation_status = available` | ✅ | migration `0005`; `test_phase3_usage.py`; `docs/USAGE_METERING.md` |
-| 3G WooCommerce Address Fill | | ⏳ | |
-| 3H Release v0.2.0 + verification | | ⏳ | |
+| 3G WooCommerce Address Fill | Same plugin, v0.2.0: Classic and Blocks implemented separately; server-to-server REST proxy; encrypted HttpOnly session cookie; CSRF bound to an HttpOnly checkout cookie; gating (entitlement, config, capability, backend health) + circuit breaker; unticked consent; fail-open order hooks; HPOS-safe PII-free order meta | ✅ | `docs/WOOCOMMERCE_ADDRESS_FILL.md` |
+| 3H Release v0.2.0 + verification | Reproducible signed `dist/bigship-checkout-v0.2.0.zip` (v0.1.0 preserved); install + upgrade in real WordPress; 36-step Chromium E2E; Phase 2 suite 39/39 on v0.2.0; 227 Python tests; local benchmarks | ✅ | `docs/phase3/*`, `docs/PHASE_3_REPORT.md` |
 
 ## Phase 4: Address Intelligence ⏳
 PIN directory import (source 🔒 Q8), deterministic rules, scoring with reasons, review workflow, provider adapter for

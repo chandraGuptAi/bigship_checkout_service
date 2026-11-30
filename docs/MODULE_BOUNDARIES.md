@@ -88,3 +88,29 @@ Cross-module calls currently made through service classes (debt, see ARCHITECTUR
 | webhooks | merchant, subscription, store, audit | VaaS event → subscription → config bump |
 
 The extra table `entitlements` (store assignment) is owned by `entitlement`, and `module_configurations` is owned by `configuration`.
+
+## Phase 3 status (2026-11-30)
+
+Implemented: `customer_identity`, `consent` and `address_fill`, plus usage metering inside `entitlement`.
+
+Public interfaces:
+- `customer_identity/interfaces.py`: `CustomerSession`, `OtpSender`, `SessionRevoker`
+- `configuration/interfaces.py`: `address_fill_settings`
+- `consent/interfaces.py`
+- `address_fill/interfaces.py`: the `AddressProvider` port
+
+New adapters:
+- `integrations/otp_provider`: development mock plus dev inbox.
+- `integrations/address_provider`: unavailable by default. It also contains the `Address_Subscription_api` adapter, which is disabled.
+
+New cross-module calls:
+
+| Caller | Callee | Why |
+|---|---|---|
+| authentication | customer_identity (`SessionService.revoke_all_for_store`) | store disconnect ends every customer session |
+| customer_identity, address_fill | entitlement (`require_product`, `UsageMeter`) | entitlement gate and metering |
+| customer_identity, address_fill | configuration (`address_fill_settings`) | merchant feature toggles |
+| address_fill | consent (`ConsentService`), customer_identity (DTO, phone normaliser) | grants decide eligibility; consent routes live in address_fill because revocation erases addresses |
+| workers.customer_data | customer_identity, address_fill, consent models | re-wrap and retention (named `system_context`) |
+
+Not implemented: `address_intelligence`, `cx_risk`, `order_events`, `analytics`.

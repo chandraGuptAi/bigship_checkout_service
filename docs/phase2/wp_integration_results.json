@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-11-30T05:19:56Z",
+  "run_at": "2026-11-30T06:10:39Z",
   "mocked": [
     "VaaS merchant login",
     "VaaS subscriptions"
@@ -17,7 +17,7 @@
     {
       "step": "uninstall of previous copy revokes its BigShip connection",
       "ok": true,
-      "connected_before": "0",
+      "connected_before": "1",
       "connected_after": "0"
     },
     {
@@ -31,8 +31,8 @@
     {
       "step": "download ZIP via single-use token; SHA-256 + Ed25519 signature verified",
       "ok": true,
-      "version": "0.1.0",
-      "bytes": 22391
+      "version": "0.2.0",
+      "bytes": 34614
     },
     {
       "step": "download token is single-use",
@@ -53,7 +53,7 @@
     {
       "step": "activation registered the installation (REGISTERED, unbound)",
       "ok": true,
-      "row": "REGISTERED|0.1.0|t|t|true"
+      "row": "REGISTERED|0.2.0|t|t|true"
     },
     {
       "step": "compatibility checks pass in WP Admin",
@@ -87,7 +87,7 @@
     {
       "step": "WP exchanged the code server-side and shows Connected + ACTIVE",
       "ok": true,
-      "connect_flow_ms": 2447
+      "connect_flow_ms": 2476
     },
     {
       "step": "integration checklist passed (client + server checks)",
@@ -102,7 +102,7 @@
       "ok": true
     },
     {
-      "step": "product cards: Address Fill purchased + licence valid + implementation pending",
+      "step": "product cards: Address Fill purchased + licence valid + available + not active on checkout",
       "ok": true
     },
     {
@@ -140,10 +140,10 @@
       "ok": true,
       "label": "connected/blocks-store-api",
       "status": 200,
-      "order_id": 34,
+      "order_id": 61,
       "order_status": "processing",
       "payment_method": "cod",
-      "checkout_ms": 277
+      "checkout_ms": 237
     },
     {
       "step": "checkout (Classic) works while connected; COD offered",
@@ -153,7 +153,7 @@
       "gateways_offered": [
         "cod"
       ],
-      "checkout_ms": 217,
+      "checkout_ms": 368,
       "order_received": true
     },
     {
@@ -161,10 +161,10 @@
       "ok": true,
       "label": "bigship-down/blocks-store-api",
       "status": 200,
-      "order_id": 36,
+      "order_id": 63,
       "order_status": "processing",
       "payment_method": "cod",
-      "checkout_ms": 268
+      "checkout_ms": 355
     },
     {
       "step": "BigShip API DOWN: Classic checkout still completes",
@@ -174,7 +174,7 @@
       "gateways_offered": [
         "cod"
       ],
-      "checkout_ms": 189,
+      "checkout_ms": 187,
       "order_received": true
     },
     {
@@ -207,10 +207,10 @@
       "ok": true,
       "label": "disconnected/blocks-store-api",
       "status": 200,
-      "order_id": 38,
+      "order_id": 65,
       "order_status": "processing",
       "payment_method": "cod",
-      "checkout_ms": 220
+      "checkout_ms": 224
     }
   ]
 }

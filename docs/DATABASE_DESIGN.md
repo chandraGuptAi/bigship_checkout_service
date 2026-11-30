@@ -211,3 +211,24 @@ Deferred from the original design: `usage_records` (Phase 3, with metering), `jo
 Provisioning is `scripts/sql/provision_roles.sql` (run by the local Postgres init script). RLS is verified with the
 runtime role in `tests/integration/test_rls.py`: no context means zero rows; a foreign tenant's write fails WITH CHECK;
 the setting does not leak across pooled transactions.
+
+## 9. As implemented in Phase 3 (migrations `0003`–`0005`)
+
+All tables below carry `merchant_id` with forced RLS (`tenant_isolation`), because the customer domain is
+merchant-scoped while cross-merchant sharing is disabled (ARCHITECTURE ADR-010). This supersedes §3's
+"customer-global" design for as long as D8 holds. Cross-module references (`customer_id`, `address_id`) are bare UUIDs.
+
+| Table | Owner | Key constraints / notes |
+|---|---|---|
+| `customers` | customer_identity | `status` active/locked/deleted |
+| `customer_identities` | customer_identity | `value_enc` (envelope), `value_bidx` (`bidx1:<v>:<hmac>`, merchant-scoped purpose), unique `(merchant_id, kind, value_bidx)` |
+| `otp_challenges` | customer_identity | `code_hash`, `phone_enc`, `checkout_binding`, `attempts <= max_attempts`, `purpose` login/reauth (reauth needs `session_family_id`) |
+| `trusted_sessions` | customer_identity | `token_hash` unique, `family_id`, one `active` per family, absolute `expires_at`, `authenticated_at` |
+| `customer_consents` | consent | one `active` per (customer, store, purpose); `notice_version`; PII-free `evidence` |
+| `address_grants` | consent | one `active` per (address, store); `consent_id` FK |
+| `customer_addresses` | address_fill | `*_enc` per field; plain city/state code/PIN; keyed `normalized_hash`; one default per customer; CHECK `deleted_is_erased` |
+| `address_confirmations` | address_fill | PII-free: source saved/edited/manual, validation status, issue codes; unique `(store_id, checkout_ref)` |
+| `usage_records` | entitlement | unique `(merchant_id, idempotency_key)`; `period_key` `YYYY-MM` |
+| `usage_counters` | entitlement | PK `(merchant_id, product_code, environment, metric, period_key)`; atomic conditional upsert |
+
+`products.ADDRESS_FILL.implementation_status` is `available` from `0005` onwards. Retention jobs: `app/workers/customer_data.py`.

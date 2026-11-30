@@ -1,0 +1,216 @@
+{
+  "run_at": "2026-11-30T06:14:31Z",
+  "mocked": [
+    "VaaS merchant login",
+    "VaaS subscriptions",
+    "OTP provider (dev inbox)"
+  ],
+  "real": [
+    "WordPress",
+    "WooCommerce",
+    "plugin ZIP install + upgrade",
+    "Chromium",
+    "PostgreSQL (RLS)",
+    "WooCommerce orders"
+  ],
+  "passed": true,
+  "steps": [
+    {
+      "step": "service ready",
+      "ok": true
+    },
+    {
+      "step": "wordpress reachable",
+      "ok": true
+    },
+    {
+      "step": "both release artifacts present (v0.1.0 preserved)",
+      "ok": true
+    },
+    {
+      "step": "MOCK VaaS: purchase ADDRESS_FILL",
+      "ok": true
+    },
+    {
+      "step": "v0.1.0 installed, connected and ACTIVE",
+      "ok": true,
+      "row": "ACTIVE|0.1.0"
+    },
+    {
+      "step": "update metadata endpoint requires the store credential",
+      "ok": true
+    },
+    {
+      "step": "WP Admin offers 'replace current with uploaded' for the upgrade",
+      "ok": true
+    },
+    {
+      "step": "upgrade applied in WordPress",
+      "ok": true
+    },
+    {
+      "step": "plugin now reports v0.2.0",
+      "ok": true
+    },
+    {
+      "step": "connection survived the upgrade; backend sees v0.2.0 and ACTIVE",
+      "ok": true,
+      "row": "ACTIVE|0.2.0"
+    },
+    {
+      "step": "merchant enables Address Fill (server-side config)",
+      "ok": true
+    },
+    {
+      "step": "admin: Address Fill Available + Active on checkout; Address Intelligence still pending",
+      "ok": true
+    },
+    {
+      "step": "activation checklist still passes with Address Fill hooks (checkout_unaffected semantics)",
+      "ok": true
+    },
+    {
+      "step": "Blocks: widget rendered; no BigShip token or session in page source or JS config",
+      "ok": true,
+      "config_keys": [
+        "hasSession",
+        "i18n",
+        "mode",
+        "rest",
+        "retrieval",
+        "store",
+        "token"
+      ]
+    },
+    {
+      "step": "Blocks: OTP verified via mock provider; new customer has no saved addresses",
+      "ok": true
+    },
+    {
+      "step": "session cookie is HttpOnly + SameSite=Lax and invisible to JavaScript",
+      "ok": true
+    },
+    {
+      "step": "save checkbox is unticked by default (explicit consent)",
+      "ok": true
+    },
+    {
+      "step": "Blocks: real order placed with manual address; saved with consent",
+      "ok": true,
+      "order_id": 68,
+      "meta": "manual+saved"
+    },
+    {
+      "step": "backend: address stored encrypted, consent recorded",
+      "ok": true
+    },
+    {
+      "step": "Blocks: trusted session recognised without OTP; saved address listed (masked)",
+      "ok": true
+    },
+    {
+      "step": "Blocks: form empty before autofill",
+      "ok": true
+    },
+    {
+      "step": "Blocks: billing fields autofilled from the vault via wc/store/cart",
+      "ok": true,
+      "filled": {
+        "first_name": "Meera",
+        "last_name": "Iyer",
+        "address_1": "Flat 21, Sea Breeze Apartments",
+        "city": "Mumbai",
+        "postcode": "400050",
+        "phone": "9959498071",
+        "state": "MH"
+      }
+    },
+    {
+      "step": "Blocks: real order placed with the autofilled saved address",
+      "ok": true,
+      "order_id": 69,
+      "meta": "saved"
+    },
+    {
+      "step": "Classic: billing fields autofilled (country + state select + text fields)",
+      "ok": true,
+      "filled": {
+        "first_name": "Meera",
+        "address_1": "Flat 21, Sea Breeze Apartments",
+        "city": "Mumbai",
+        "postcode": "400050",
+        "state": "MH",
+        "country": "IN"
+      }
+    },
+    {
+      "step": "Classic: real order with edited address; source 'edited', edited version saved as a second address",
+      "ok": true,
+      "order_id": 70,
+      "meta": "edited+saved",
+      "addresses": "2"
+    },
+    {
+      "step": "CSRF: REST proxy rejects missing or forged tokens",
+      "ok": true
+    },
+    {
+      "step": "CSRF: cross-origin request with a valid token is rejected",
+      "ok": true
+    },
+    {
+      "step": "isolation: a different verified phone sees none of this customer's addresses",
+      "ok": true
+    },
+    {
+      "step": "consent revocation erases the saved addresses (wiped tombstones)",
+      "ok": true,
+      "active": "0",
+      "wiped": "2"
+    },
+    {
+      "step": "usage metered: otp_send, customer_login, address_retrieval, address_confirmation",
+      "ok": true,
+      "counts": {
+        "address_confirmation": 3,
+        "address_retrieval": 2,
+        "customer_login": 3,
+        "otp_send": 3
+      }
+    },
+    {
+      "step": "subscription expired: no Address Fill widget on checkout",
+      "ok": true
+    },
+    {
+      "step": "subscription expired: normal order still completes",
+      "ok": true,
+      "order_id": 71
+    },
+    {
+      "step": "BigShip API DOWN: widget falls back, Blocks order completes",
+      "ok": true,
+      "order_id": 72
+    },
+    {
+      "step": "BigShip API DOWN: Classic order completes",
+      "ok": true,
+      "label": "af/bigship-down/classic",
+      "result": "success",
+      "gateways_offered": [
+        "cod"
+      ],
+      "checkout_ms": 183,
+      "order_received": true
+    },
+    {
+      "step": "circuit breaker set: widget hidden on following page loads while BigShip is down",
+      "ok": true
+    },
+    {
+      "step": "real WooCommerce orders exist",
+      "ok": true,
+      "orders": 42
+    }
+  ]
+}
