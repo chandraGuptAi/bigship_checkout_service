@@ -1,0 +1,2889 @@
+{
+  "components": {
+    "schemas": {
+      "ActivationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "checks": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "propertyNames": {
+              "enum": [
+                "php_compatible",
+                "wordpress_compatible",
+                "woocommerce_active",
+                "credentials_valid",
+                "entitlements_synced",
+                "configuration_synced",
+                "heartbeat_sent",
+                "checkout_unaffected"
+              ]
+            },
+            "title": "Checks",
+            "type": "object"
+          }
+        },
+        "required": [
+          "checks"
+        ],
+        "title": "ActivationIn",
+        "type": "object"
+      },
+      "ActivationOut": {
+        "properties": {
+          "activated": {
+            "title": "Activated",
+            "type": "boolean"
+          },
+          "failed_checks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Failed Checks",
+            "type": "array"
+          },
+          "installation_status": {
+            "title": "Installation Status",
+            "type": "string"
+          },
+          "server_checks": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Server Checks",
+            "type": "object"
+          }
+        },
+        "required": [
+          "installation_status",
+          "activated",
+          "failed_checks",
+          "server_checks"
+        ],
+        "title": "ActivationOut",
+        "type": "object"
+      },
+      "Capabilities": {
+        "additionalProperties": false,
+        "properties": {
+          "checkout_blocks": {
+            "title": "Checkout Blocks",
+            "type": "boolean"
+          },
+          "classic_checkout": {
+            "title": "Classic Checkout",
+            "type": "boolean"
+          },
+          "hpos": {
+            "title": "Hpos",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "classic_checkout",
+          "checkout_blocks",
+          "hpos"
+        ],
+        "title": "Capabilities",
+        "type": "object"
+      },
+      "ChecklistOut": {
+        "properties": {
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "items": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Items",
+            "type": "object"
+          },
+          "store_id": {
+            "format": "uuid",
+            "title": "Store Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "store_id",
+          "items",
+          "complete"
+        ],
+        "title": "ChecklistOut",
+        "type": "object"
+      },
+      "ConfigPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "fallback_policy": {
+            "anyOf": [
+              {
+                "const": "allow_all_methods",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Policy"
+          },
+          "modules": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ModulePatch"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "ADDRESS_FILL",
+                    "ADDRESS_INTELLIGENCE",
+                    "CX_RISK"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modules"
+          }
+        },
+        "title": "ConfigPatch",
+        "type": "object"
+      },
+      "ConnectRequestOut": {
+        "properties": {
+          "connect_request_id": {
+            "format": "uuid",
+            "title": "Connect Request Id",
+            "type": "string"
+          },
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "identity_is_mock": {
+            "title": "Identity Is Mock",
+            "type": "boolean"
+          },
+          "installation": {
+            "additionalProperties": true,
+            "title": "Installation",
+            "type": "object"
+          },
+          "merchant_products": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Merchant Products",
+            "type": "array"
+          },
+          "requested_scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Requested Scopes",
+            "type": "array"
+          },
+          "site_url": {
+            "title": "Site Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connect_request_id",
+          "site_url",
+          "environment",
+          "requested_scopes",
+          "installation",
+          "merchant_products",
+          "expires_at",
+          "identity_is_mock"
+        ],
+        "title": "ConnectRequestOut",
+        "type": "object"
+      },
+      "DecisionIn": {
+        "properties": {
+          "connect_request_id": {
+            "format": "uuid",
+            "title": "Connect Request Id",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approve",
+              "deny"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "store_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Store Name"
+          }
+        },
+        "required": [
+          "connect_request_id",
+          "decision"
+        ],
+        "title": "DecisionIn",
+        "type": "object"
+      },
+      "DecisionOut": {
+        "properties": {
+          "redirect_to": {
+            "title": "Redirect To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "redirect_to"
+        ],
+        "title": "DecisionOut",
+        "type": "object"
+      },
+      "DownloadTokenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9]\\d{0,3})\\.(0|[1-9]\\d{0,3})\\.(0|[1-9]\\d{0,3})(-[0-9A-Za-z.-]{1,32})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "title": "DownloadTokenIn",
+        "type": "object"
+      },
+      "DownloadTokenOut": {
+        "properties": {
+          "download_url": {
+            "title": "Download Url",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "signature": {
+            "title": "Signature",
+            "type": "string"
+          },
+          "signing_key_id": {
+            "title": "Signing Key Id",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "download_url",
+          "expires_at",
+          "version",
+          "file_name",
+          "sha256",
+          "signature",
+          "signing_key_id",
+          "size_bytes"
+        ],
+        "title": "DownloadTokenOut",
+        "type": "object"
+      },
+      "EntitlementsOut": {
+        "properties": {
+          "computed_at": {
+            "title": "Computed At",
+            "type": "string"
+          },
+          "connection_status": {
+            "title": "Connection Status",
+            "type": "string"
+          },
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "etag": {
+            "title": "Etag",
+            "type": "string"
+          },
+          "installation_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installation Status"
+          },
+          "products": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Products",
+            "type": "object"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "store_id": {
+            "title": "Store Id",
+            "type": "string"
+          },
+          "subscription_source_is_mock": {
+            "title": "Subscription Source Is Mock",
+            "type": "boolean"
+          },
+          "upgrade_required": {
+            "title": "Upgrade Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "store_id",
+          "environment",
+          "revision",
+          "etag",
+          "connection_status",
+          "installation_status",
+          "upgrade_required",
+          "subscription_source_is_mock",
+          "products",
+          "computed_at"
+        ],
+        "title": "EntitlementsOut",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HeartbeatIn": {
+        "additionalProperties": false,
+        "properties": {
+          "capabilities": {
+            "$ref": "#/components/schemas/Capabilities"
+          },
+          "config_revision": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Config Revision"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_.-]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "last_sync_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Sync At"
+          },
+          "operational_status": {
+            "enum": [
+              "ok",
+              "degraded",
+              "error"
+            ],
+            "title": "Operational Status",
+            "type": "string"
+          },
+          "php_version": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{1,4}(\\.[0-9]{1,4}){0,3}([-+][0-9A-Za-z.-]{1,32})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Php Version"
+          },
+          "plugin_version": {
+            "pattern": "^(0|[1-9]\\d{0,3})\\.(0|[1-9]\\d{0,3})\\.(0|[1-9]\\d{0,3})(-[0-9A-Za-z.-]{1,32})?$",
+            "title": "Plugin Version",
+            "type": "string"
+          },
+          "wc_version": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{1,4}(\\.[0-9]{1,4}){0,3}([-+][0-9A-Za-z.-]{1,32})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wc Version"
+          },
+          "wp_version": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{1,4}(\\.[0-9]{1,4}){0,3}([-+][0-9A-Za-z.-]{1,32})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wp Version"
+          }
+        },
+        "required": [
+          "plugin_version",
+          "capabilities",
+          "operational_status"
+        ],
+        "title": "HeartbeatIn",
+        "type": "object"
+      },
+      "HeartbeatOut": {
+        "properties": {
+          "config_revision": {
+            "title": "Config Revision",
+            "type": "integer"
+          },
+          "config_stale": {
+            "title": "Config Stale",
+            "type": "boolean"
+          },
+          "entitlements_etag": {
+            "title": "Entitlements Etag",
+            "type": "string"
+          },
+          "health": {
+            "title": "Health",
+            "type": "string"
+          },
+          "installation_status": {
+            "title": "Installation Status",
+            "type": "string"
+          },
+          "next_heartbeat_s": {
+            "title": "Next Heartbeat S",
+            "type": "integer"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "update": {
+            "$ref": "#/components/schemas/UpdateInfo"
+          }
+        },
+        "required": [
+          "received_at",
+          "installation_status",
+          "health",
+          "config_revision",
+          "config_stale",
+          "entitlements_etag",
+          "next_heartbeat_s",
+          "update"
+        ],
+        "title": "HeartbeatOut",
+        "type": "object"
+      },
+      "InitiateIn": {
+        "properties": {
+          "code_challenge": {
+            "maxLength": 43,
+            "minLength": 43,
+            "title": "Code Challenge",
+            "type": "string"
+          },
+          "code_challenge_method": {
+            "const": "S256",
+            "title": "Code Challenge Method",
+            "type": "string"
+          },
+          "environment": {
+            "default": "sandbox",
+            "enum": [
+              "sandbox",
+              "production"
+            ],
+            "title": "Environment",
+            "type": "string"
+          },
+          "installation_uid": {
+            "format": "uuid",
+            "title": "Installation Uid",
+            "type": "string"
+          },
+          "redirect_uri": {
+            "maxLength": 2048,
+            "title": "Redirect Uri",
+            "type": "string"
+          },
+          "site_url": {
+            "maxLength": 2048,
+            "title": "Site Url",
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 128,
+            "minLength": 16,
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "installation_uid",
+          "site_url",
+          "redirect_uri",
+          "code_challenge",
+          "code_challenge_method",
+          "state"
+        ],
+        "title": "InitiateIn",
+        "type": "object"
+      },
+      "InitiateOut": {
+        "properties": {
+          "authorize_url": {
+            "title": "Authorize Url",
+            "type": "string"
+          },
+          "connect_request_id": {
+            "format": "uuid",
+            "title": "Connect Request Id",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connect_request_id",
+          "authorize_url",
+          "expires_at"
+        ],
+        "title": "InitiateOut",
+        "type": "object"
+      },
+      "InstallationIn": {
+        "additionalProperties": false,
+        "description": "Only technical facts about the plugin runtime. No customer, order or unrelated site data.",
+        "properties": {
+          "capabilities": {
+            "$ref": "#/components/schemas/Capabilities"
+          },
+          "environment": {
+            "default": "sandbox",
+            "enum": [
+              "sandbox",
+              "production"
+            ],
+            "title": "Environment",
+            "type": "string"
+          },
+          "installation_uid": {
+            "format": "uuid",
+            "title": "Installation Uid",
+            "type": "string"
+          },
+          "php_version": {
+            "pattern": "^[0-9]{1,4}(\\.[0-9]{1,4}){0,3}([-+][0-9A-Za-z.-]{1,32})?$",
+            "title": "Php Version",
+            "type": "string"
+          },
+          "plugin_version": {
+            "pattern": "^(0|[1-9]\\d{0,3})\\.(0|[1-9]\\d{0,3})\\.(0|[1-9]\\d{0,3})(-[0-9A-Za-z.-]{1,32})?$",
+            "title": "Plugin Version",
+            "type": "string"
+          },
+          "site_url": {
+            "maxLength": 2048,
+            "title": "Site Url",
+            "type": "string"
+          },
+          "wc_version": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{1,4}(\\.[0-9]{1,4}){0,3}([-+][0-9A-Za-z.-]{1,32})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wc Version"
+          },
+          "wp_version": {
+            "pattern": "^[0-9]{1,4}(\\.[0-9]{1,4}){0,3}([-+][0-9A-Za-z.-]{1,32})?$",
+            "title": "Wp Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "installation_uid",
+          "site_url",
+          "plugin_version",
+          "wp_version",
+          "php_version",
+          "capabilities"
+        ],
+        "title": "InstallationIn",
+        "type": "object"
+      },
+      "InstallationListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InstallationSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "summary": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "title": "Summary",
+            "type": "object"
+          }
+        },
+        "required": [
+          "items",
+          "summary"
+        ],
+        "title": "InstallationListOut",
+        "type": "object"
+      },
+      "InstallationOut": {
+        "properties": {
+          "installation_uid": {
+            "format": "uuid",
+            "title": "Installation Uid",
+            "type": "string"
+          },
+          "min_supported_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Supported Version"
+          },
+          "registered_at": {
+            "format": "date-time",
+            "title": "Registered At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "installation_uid",
+          "status",
+          "registered_at",
+          "min_supported_version"
+        ],
+        "title": "InstallationOut",
+        "type": "object"
+      },
+      "InstallationSummary": {
+        "properties": {
+          "activated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activated At"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/Capabilities"
+          },
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "health": {
+            "title": "Health",
+            "type": "string"
+          },
+          "installation_uid": {
+            "format": "uuid",
+            "title": "Installation Uid",
+            "type": "string"
+          },
+          "last_heartbeat_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Heartbeat At"
+          },
+          "php_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Php Version"
+          },
+          "plugin_version": {
+            "title": "Plugin Version",
+            "type": "string"
+          },
+          "site_url": {
+            "title": "Site Url",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "store_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Store Id"
+          },
+          "wc_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wc Version"
+          },
+          "wp_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wp Version"
+          }
+        },
+        "required": [
+          "installation_uid",
+          "store_id",
+          "site_url",
+          "environment",
+          "status",
+          "health",
+          "plugin_version",
+          "wp_version",
+          "wc_version",
+          "php_version",
+          "capabilities",
+          "last_heartbeat_at",
+          "activated_at"
+        ],
+        "title": "InstallationSummary",
+        "type": "object"
+      },
+      "LiveResponse": {
+        "properties": {
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "LiveResponse",
+        "type": "object"
+      },
+      "MerchantOut": {
+        "properties": {
+          "bigship_merchant_ref": {
+            "title": "Bigship Merchant Ref",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identity_is_mock": {
+            "title": "Identity Is Mock",
+            "type": "boolean"
+          },
+          "identity_provider": {
+            "title": "Identity Provider",
+            "type": "string"
+          },
+          "kyc_status": {
+            "title": "Kyc Status",
+            "type": "string"
+          },
+          "profile_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Ref"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "bigship_merchant_ref",
+          "identity_provider",
+          "identity_is_mock",
+          "display_name",
+          "profile_ref",
+          "kyc_status",
+          "status",
+          "roles",
+          "created_at"
+        ],
+        "title": "MerchantOut",
+        "type": "object"
+      },
+      "ModuleConfigOut": {
+        "properties": {
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "implementation_status": {
+            "title": "Implementation Status",
+            "type": "string"
+          },
+          "licensed": {
+            "title": "Licensed",
+            "type": "boolean"
+          },
+          "operational": {
+            "title": "Operational",
+            "type": "boolean"
+          },
+          "product_code": {
+            "title": "Product Code",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "settings": {
+            "additionalProperties": true,
+            "title": "Settings",
+            "type": "object"
+          }
+        },
+        "required": [
+          "product_code",
+          "enabled",
+          "configured",
+          "settings",
+          "licensed",
+          "operational",
+          "implementation_status",
+          "reason"
+        ],
+        "title": "ModuleConfigOut",
+        "type": "object"
+      },
+      "ModulePatch": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settings"
+          }
+        },
+        "title": "ModulePatch",
+        "type": "object"
+      },
+      "ReadyResponse": {
+        "properties": {
+          "checks": {
+            "additionalProperties": {
+              "enum": [
+                "ok",
+                "fail"
+              ],
+              "type": "string"
+            },
+            "title": "Checks",
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "not_ready"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checks"
+        ],
+        "title": "ReadyResponse",
+        "type": "object"
+      },
+      "RefreshIn": {
+        "properties": {
+          "grant_type": {
+            "const": "refresh_token",
+            "title": "Grant Type",
+            "type": "string"
+          },
+          "installation_uid": {
+            "format": "uuid",
+            "title": "Installation Uid",
+            "type": "string"
+          },
+          "refresh_token": {
+            "maxLength": 128,
+            "minLength": 20,
+            "title": "Refresh Token",
+            "type": "string"
+          },
+          "site_url": {
+            "maxLength": 2048,
+            "title": "Site Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grant_type",
+          "refresh_token",
+          "installation_uid",
+          "site_url"
+        ],
+        "title": "RefreshIn",
+        "type": "object"
+      },
+      "ReleaseOut": {
+        "properties": {
+          "api_contract_version": {
+            "title": "Api Contract Version",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "min_php": {
+            "title": "Min Php",
+            "type": "string"
+          },
+          "min_supported_connector_version": {
+            "title": "Min Supported Connector Version",
+            "type": "string"
+          },
+          "min_wc": {
+            "title": "Min Wc",
+            "type": "string"
+          },
+          "min_wp": {
+            "title": "Min Wp",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "plugin_name": {
+            "title": "Plugin Name",
+            "type": "string"
+          },
+          "plugin_slug": {
+            "title": "Plugin Slug",
+            "type": "string"
+          },
+          "production_ready": {
+            "title": "Production Ready",
+            "type": "boolean"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "release_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Notes"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "signature": {
+            "title": "Signature",
+            "type": "string"
+          },
+          "signing_key_id": {
+            "title": "Signing Key Id",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "tested_wc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tested Wc"
+          },
+          "tested_wp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tested Wp"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "plugin_name",
+          "plugin_slug",
+          "platform",
+          "api_contract_version",
+          "channel",
+          "min_wp",
+          "min_php",
+          "min_wc",
+          "tested_wp",
+          "tested_wc",
+          "min_supported_connector_version",
+          "sha256",
+          "signature",
+          "signing_key_id",
+          "size_bytes",
+          "production_ready",
+          "release_notes",
+          "published_at"
+        ],
+        "title": "ReleaseOut",
+        "type": "object"
+      },
+      "StoreConfigOut": {
+        "properties": {
+          "checkout_hooks_active": {
+            "title": "Checkout Hooks Active",
+            "type": "boolean"
+          },
+          "connection_status": {
+            "title": "Connection Status",
+            "type": "string"
+          },
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "etag": {
+            "title": "Etag",
+            "type": "string"
+          },
+          "fallback_policy": {
+            "title": "Fallback Policy",
+            "type": "string"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "min_plugin_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Plugin Version"
+          },
+          "modules": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ModuleConfigOut"
+            },
+            "title": "Modules",
+            "type": "object"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "store_id": {
+            "title": "Store Id",
+            "type": "string"
+          },
+          "supported_capabilities": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Supported Capabilities",
+            "type": "object"
+          },
+          "upgrade_required": {
+            "title": "Upgrade Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "store_id",
+          "environment",
+          "revision",
+          "etag",
+          "connection_status",
+          "fallback_policy",
+          "min_plugin_version",
+          "upgrade_required",
+          "supported_capabilities",
+          "checkout_hooks_active",
+          "modules",
+          "generated_at"
+        ],
+        "title": "StoreConfigOut",
+        "type": "object"
+      },
+      "StoreListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StoreOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "StoreListOut",
+        "type": "object"
+      },
+      "StoreOut": {
+        "properties": {
+          "capabilities": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Capabilities",
+            "type": "object"
+          },
+          "config_version": {
+            "title": "Config Version",
+            "type": "integer"
+          },
+          "connected_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connected At"
+          },
+          "connection_status": {
+            "title": "Connection Status",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "credential_family_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Family Id"
+          },
+          "disconnected_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disconnected At"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "fallback_policy": {
+            "title": "Fallback Policy",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "installation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installation Id"
+          },
+          "last_heartbeat_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Heartbeat At"
+          },
+          "merchant_id": {
+            "format": "uuid",
+            "title": "Merchant Id",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "site_url": {
+            "title": "Site Url",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "merchant_id",
+          "platform",
+          "environment",
+          "site_url",
+          "display_name",
+          "connection_status",
+          "installation_id",
+          "credential_family_id",
+          "capabilities",
+          "config_version",
+          "fallback_policy",
+          "last_heartbeat_at",
+          "connected_at",
+          "disconnected_at",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "StoreOut",
+        "type": "object"
+      },
+      "TokenIn": {
+        "properties": {
+          "code": {
+            "maxLength": 128,
+            "minLength": 20,
+            "title": "Code",
+            "type": "string"
+          },
+          "code_verifier": {
+            "maxLength": 128,
+            "minLength": 43,
+            "title": "Code Verifier",
+            "type": "string"
+          },
+          "grant_type": {
+            "const": "authorization_code",
+            "title": "Grant Type",
+            "type": "string"
+          },
+          "installation_uid": {
+            "format": "uuid",
+            "title": "Installation Uid",
+            "type": "string"
+          },
+          "redirect_uri": {
+            "maxLength": 2048,
+            "title": "Redirect Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grant_type",
+          "code",
+          "code_verifier",
+          "installation_uid",
+          "redirect_uri"
+        ],
+        "title": "TokenIn",
+        "type": "object"
+      },
+      "TokenOut": {
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "refresh_expires_at": {
+            "format": "date-time",
+            "title": "Refresh Expires At",
+            "type": "string"
+          },
+          "refresh_token": {
+            "title": "Refresh Token",
+            "type": "string"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "store_id": {
+            "format": "uuid",
+            "title": "Store Id",
+            "type": "string"
+          },
+          "token_type": {
+            "const": "Bearer",
+            "default": "Bearer",
+            "title": "Token Type",
+            "type": "string"
+          },
+          "webhook_secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Webhook Secret"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_in",
+          "refresh_token",
+          "refresh_expires_at",
+          "store_id",
+          "environment",
+          "scope"
+        ],
+        "title": "TokenOut",
+        "type": "object"
+      },
+      "UpdateCheckOut": {
+        "properties": {
+          "current_version": {
+            "title": "Current Version",
+            "type": "string"
+          },
+          "latest_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Version"
+          },
+          "min_supported_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Supported Version"
+          },
+          "package_expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Expires At"
+          },
+          "package_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Url"
+          },
+          "requires_php": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requires Php"
+          },
+          "requires_wp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requires Wp"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "signature": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature"
+          },
+          "signing_key_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signing Key Id"
+          },
+          "tested_wp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tested Wp"
+          },
+          "update_available": {
+            "title": "Update Available",
+            "type": "boolean"
+          },
+          "upgrade_required": {
+            "title": "Upgrade Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "update_available",
+          "latest_version",
+          "min_supported_version",
+          "upgrade_required",
+          "current_version"
+        ],
+        "title": "UpdateCheckOut",
+        "type": "object"
+      },
+      "UpdateInfo": {
+        "properties": {
+          "latest_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Version"
+          },
+          "min_supported_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Supported Version"
+          },
+          "update_available": {
+            "title": "Update Available",
+            "type": "boolean"
+          },
+          "upgrade_required": {
+            "title": "Upgrade Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "update_available",
+          "latest_version",
+          "min_supported_version",
+          "upgrade_required"
+        ],
+        "title": "UpdateInfo",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WebhookAck": {
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "WebhookAck",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "BigShip Checkout Service",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/connect/authorize": {
+      "get": {
+        "operationId": "authorize_view_api_v1_connect_authorize_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "connect_request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connect Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Consent-screen data for a connect request",
+        "tags": [
+          "connector",
+          "merchant"
+        ]
+      },
+      "post": {
+        "operationId": "authorize_decide_api_v1_connect_authorize_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Merchant approves or denies the store",
+        "tags": [
+          "connector",
+          "merchant"
+        ]
+      }
+    },
+    "/api/v1/connect/initiate": {
+      "post": {
+        "operationId": "initiate_api_v1_connect_initiate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InitiateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InitiateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plugin starts a connection (PKCE S256)",
+        "tags": [
+          "connector"
+        ]
+      }
+    },
+    "/api/v1/connect/refresh": {
+      "post": {
+        "operationId": "refresh_api_v1_connect_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rotate the refresh token (reuse revokes the family)",
+        "tags": [
+          "connector"
+        ]
+      }
+    },
+    "/api/v1/connect/revoke": {
+      "post": {
+        "operationId": "revoke_api_v1_connect_revoke_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Connector disconnects itself and revokes its credentials",
+        "tags": [
+          "connector"
+        ]
+      }
+    },
+    "/api/v1/connect/token": {
+      "post": {
+        "operationId": "token_api_v1_connect_token_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Exchange a single-use code (server-side only)",
+        "tags": [
+          "connector"
+        ]
+      }
+    },
+    "/api/v1/merchants/me": {
+      "get": {
+        "operationId": "me_api_v1_merchants_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MerchantOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Authenticated merchant (identity from VaaS/BigShip, mocked locally)",
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/api/v1/plugins/activation": {
+      "post": {
+        "operationId": "activation_api_v1_plugins_activation_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Connector reports its integration checklist; ACTIVE only if server checks also pass",
+        "tags": [
+          "connector"
+        ]
+      }
+    },
+    "/api/v1/plugins/deactivation": {
+      "post": {
+        "operationId": "deactivation_api_v1_plugins_deactivation_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Deactivation Api V1 Plugins Deactivation Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "WordPress deactivate hook: INACTIVE, credentials retained",
+        "tags": [
+          "connector"
+        ]
+      }
+    },
+    "/api/v1/plugins/download-token": {
+      "post": {
+        "operationId": "download_token_api_v1_plugins_download_token_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DownloadTokenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadTokenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Single-use, short-lived download link (requires a valid subscription)",
+        "tags": [
+          "connector",
+          "merchant"
+        ]
+      }
+    },
+    "/api/v1/plugins/download/{token}": {
+      "get": {
+        "operationId": "download_api_v1_plugins_download__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Redeem a download token (single use)",
+        "tags": [
+          "connector"
+        ]
+      }
+    },
+    "/api/v1/plugins/heartbeat": {
+      "post": {
+        "operationId": "heartbeat_api_v1_plugins_heartbeat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeartbeatIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeartbeatOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Authenticated connector heartbeat (PII-free)",
+        "tags": [
+          "connector"
+        ]
+      }
+    },
+    "/api/v1/plugins/installations": {
+      "get": {
+        "operationId": "list_installations_api_v1_plugins_installations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallationListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Installation health (analytics)",
+        "tags": [
+          "connector",
+          "merchant"
+        ]
+      },
+      "post": {
+        "operationId": "register_installation_api_v1_plugins_installations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register an installation (unauthenticated, rate-limited, grants nothing)",
+        "tags": [
+          "connector"
+        ]
+      }
+    },
+    "/api/v1/plugins/releases": {
+      "get": {
+        "operationId": "releases_api_v1_plugins_releases_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReleaseOut"
+                  },
+                  "title": "Response Releases Api V1 Plugins Releases Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Releases",
+        "tags": [
+          "connector",
+          "merchant"
+        ]
+      }
+    },
+    "/api/v1/plugins/releases/latest": {
+      "get": {
+        "operationId": "latest_release_api_v1_plugins_releases_latest_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Latest Release",
+        "tags": [
+          "connector"
+        ]
+      }
+    },
+    "/api/v1/plugins/update-check": {
+      "get": {
+        "operationId": "update_check_api_v1_plugins_update_check_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "current_version",
+            "required": true,
+            "schema": {
+              "pattern": "^(0|[1-9]\\d{0,3})\\.(0|[1-9]\\d{0,3})\\.(0|[1-9]\\d{0,3})(-[0-9A-Za-z.-]{1,32})?$",
+              "title": "Current Version",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateCheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Signed update metadata; package URL is single-use",
+        "tags": [
+          "connector"
+        ]
+      }
+    },
+    "/api/v1/stores": {
+      "get": {
+        "operationId": "list_stores_api_v1_stores_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Stores",
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/api/v1/stores/{store_id}": {
+      "get": {
+        "operationId": "get_store_api_v1_stores__store_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "store_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Store Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Store",
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/api/v1/stores/{store_id}/activation-checklist": {
+      "get": {
+        "operationId": "activation_checklist_api_v1_stores__store_id__activation_checklist_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "store_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Store Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "R-M4 onboarding checklist (computed)",
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/api/v1/stores/{store_id}/config": {
+      "get": {
+        "operationId": "get_config_api_v1_stores__store_id__config_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "store_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Store Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "if-none-match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-None-Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreConfigOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "304": {
+            "description": "Not modified"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Config",
+        "tags": [
+          "connector",
+          "merchant"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_config_api_v1_stores__store_id__config_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "store_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Store Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "if-match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreConfigOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Config",
+        "tags": [
+          "connector",
+          "merchant",
+          "merchant"
+        ]
+      }
+    },
+    "/api/v1/stores/{store_id}/disconnect": {
+      "post": {
+        "operationId": "disconnect_api_v1_stores__store_id__disconnect_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "store_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Store Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Disconnect: revoke credentials, installation DISCONNECTED",
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/api/v1/stores/{store_id}/entitlements": {
+      "get": {
+        "operationId": "entitlements_api_v1_stores__store_id__entitlements_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "store_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Store Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "if-none-match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-None-Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "304": {
+            "description": "Not modified"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Server-computed product access for the store (the connector is never the source of truth)",
+        "tags": [
+          "connector",
+          "merchant"
+        ]
+      }
+    },
+    "/api/v1/webhooks/vaas": {
+      "post": {
+        "operationId": "vaas_api_v1_webhooks_vaas_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookAck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "VaaS subscription events (X-BSC-Signature: t=\u2026,v1=\u2026)",
+        "tags": [
+          "webhooks"
+        ]
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "live_health_live_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Process liveness",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "ready_health_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Readiness: PostgreSQL and Redis reachable",
+        "tags": [
+          "platform"
+        ]
+      }
+    }
+  }
+}

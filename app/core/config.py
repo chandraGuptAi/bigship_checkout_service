@@ -1,0 +1,228 @@
+"""Environment-based configuration.
+
+Every setting comes from environment variables prefixed ``BSC_`` (or a local ``.env`` file). Secrets have no
+defaults. Production-like environments are validated strictly so that development conveniences (local key
+provider, fixed OTP, HS256, debug, private outbound hosts) cannot be deployed by accident.
+"""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import json
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+Environment = Literal["local", "test", "staging", "production"]
+
+_MIN_SECRET_BYTES = 32
+
+
+def _decode_key_map(raw: str, *, setting: str, expected_len: int) -> dict[str, bytes]:
+    """Decode a JSON object of ``{key_id: base64(key)}`` and validate key lengths."""
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{setting} must be a JSON object of key_id -> base64 key") from exc
+    if not isinstance(data, dict) or not data:
+        raise ValueError(f"{setting} must be a non-empty JSON object")
+    out: dict[str, bytes] = {}
+    for key_id, b64 in data.items():
+        if not isinstance(key_id, str) or not key_id.isascii() or not key_id.replace("-", "").replace("_", "").isalnum():
+            raise ValueError(f"{setting}: key ids must be ASCII alphanumerics, '-' or '_'")
+        if "." in key_id or len(key_id) > 32:
+            raise ValueError(f"{setting}: key id too long or contains '.'")
+        try:
+            key = base64.b64decode(b64, validate=True)
+        except (binascii.Error, TypeError) as exc:
+            raise ValueError(f"{setting}: key {key_id!r} is not valid base64") from exc
+        if len(key) != expected_len:
+            raise ValueError(f"{setting}: key {key_id!r} must decode to {expected_len} bytes")
+        out[key_id] = key
+    return out
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="BSC_", env_file=".env", extra="ignore", case_sensitive=False)
+
+    # --- service -------------------------------------------------------------------------------------------
+    environment: Environment = "local"
+    service_name: str = "bigship-checkout-service"
+    service_version: str = "0.1.0"
+    debug: bool = False
+    api_prefix: str = "/api/v1"
+    root_path: str = ""
+    public_base_url: str = "http://localhost:18100"
+    max_request_bytes: int = Field(default=262_144, ge=1_024, le=10_485_760)
+    metrics_enabled: bool = True
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    log_json: bool = True
+
+    # --- datastores ----------------------------------------------------------------------------------------
+    database_url: SecretStr
+    db_pool_size: int = Field(default=10, ge=1, le=100)
+    db_max_overflow: int = Field(default=10, ge=0, le=100)
+    db_pool_timeout_s: float = Field(default=5.0, gt=0)
+    db_statement_timeout_ms: int = Field(default=5_000, ge=100)
+    redis_url: SecretStr
+    redis_socket_timeout_s: float = Field(default=1.0, gt=0)
+    readiness_timeout_s: float = Field(default=2.0, gt=0)
+
+    # --- gateway -------------------------------------------------------------------------------------------
+    trusted_gateway_enabled: bool = False
+    trusted_gateway_secret: SecretStr | None = None
+
+    # --- tokens --------------------------------------------------------------------------------------------
+    token_pepper: SecretStr
+    jwt_issuer: str = "bigship-checkout-service"
+    jwt_algorithm: Literal["HS256", "ES256", "EdDSA"] = "HS256"
+    jwt_signing_key: SecretStr
+    jwt_verification_key: str | None = None  # PEM public key for asymmetric algorithms
+    access_token_ttl_s: int = Field(default=900, ge=60, le=3_600)
+    webhook_tolerance_s: int = Field(default=300, ge=30, le=900)
+
+    # --- encryption ----------------------------------------------------------------------------------------
+    key_provider: Literal["local", "kms"] = "local"
+    local_keks: SecretStr | None = None  # JSON {"kek-2026-01": "<base64 32 bytes>"}
+    active_kek_id: str | None = None
+    blind_index_keys: SecretStr  # JSON {"1": "<base64 32 bytes>"}
+    active_blind_index_version: str = "1"
+
+    # --- customer identity (used from Phase 3) ------------------------------------------------------------
+    trusted_session_max_days: int = Field(default=30, ge=1, le=365)
+    trusted_session_default_days: int = Field(default=30, ge=1, le=365)
+    otp_dev_fixed_code: SecretStr | None = None
+
+    # --- outbound ------------------------------------------------------------------------------------------
+    outbound_allow_private_hosts: bool = False
+    outbound_timeout_s: float = Field(default=4.0, gt=0, le=30)
+
+    # --- platform: identity, VaaS, connect flow (Phase 2) ------------------------------------------------
+    # "mock" = development-only fake VaaS login. "bigship" = Sanctum profile adapter (contract unverified, Q2/Q3).
+    identity_provider: Literal["mock", "bigship"] = "mock"
+    bigship_identity_base_url: str | None = None
+    identity_cache_ttl_s: int = Field(default=300, ge=0, le=900)
+    vaas_connect_url: str = "http://localhost:4200/checkout/connect"  # VaaS consent screen (Q2)
+    vaas_webhook_secrets: SecretStr | None = None  # JSON list of secrets; several allowed during rotation
+    connect_request_ttl_s: int = Field(default=600, ge=60, le=1_800)
+    auth_code_ttl_s: int = Field(default=60, ge=10, le=300)
+    refresh_token_ttl_days: int = Field(default=90, ge=1, le=365)
+    download_token_ttl_s: int = Field(default=300, ge=30, le=3_600)
+    entitlement_cache_ttl_s: int = Field(default=300, ge=0, le=3_600)
+    heartbeat_interval_s: int = Field(default=43_200, ge=60, le=86_400)  # what the connector is told to use
+    heartbeat_stale_after_h: int = Field(default=48, ge=1)
+    allow_http_store_urls: bool = False  # local WordPress testing only
+    plugin_artifact_dir: str = "var/plugin-artifacts"
+    plugin_signing_key_id: str = "local-dev-1"
+    plugin_signing_private_key: SecretStr | None = None  # Ed25519 PEM; publishing only (HSM/KMS later, Q10)
+
+    # ------------------------------------------------------------------------------------------------------
+    @field_validator("api_prefix", "root_path")
+    @classmethod
+    def _normalise_path(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            return ""
+        if not v.startswith("/") or v.endswith("/") or "//" in v:
+            raise ValueError("paths must start with '/' and must not end with '/'")
+        return v
+
+    @property
+    def is_production_like(self) -> bool:
+        return self.environment in ("staging", "production")
+
+    def local_kek_map(self) -> dict[str, bytes]:
+        if self.local_keks is None:
+            return {}
+        return _decode_key_map(self.local_keks.get_secret_value(), setting="BSC_LOCAL_KEKS", expected_len=32)
+
+    def vaas_webhook_secret_list(self) -> list[bytes]:
+        if self.vaas_webhook_secrets is None:
+            return []
+        data = json.loads(self.vaas_webhook_secrets.get_secret_value())
+        if not isinstance(data, list) or not all(isinstance(s, str) and len(s.encode()) >= _MIN_SECRET_BYTES for s in data):
+            raise ValueError("BSC_VAAS_WEBHOOK_SECRETS must be a JSON list of secrets of at least 32 bytes")
+        return [s.encode() for s in data]
+
+    def blind_index_key_map(self) -> dict[str, bytes]:
+        return _decode_key_map(
+            self.blind_index_keys.get_secret_value(), setting="BSC_BLIND_INDEX_KEYS", expected_len=32
+        )
+
+    @model_validator(mode="after")
+    def _validate(self) -> Settings:
+        problems: list[str] = []
+
+        if len(self.token_pepper.get_secret_value().encode()) < _MIN_SECRET_BYTES:
+            problems.append("BSC_TOKEN_PEPPER must be at least 32 bytes")
+        if self.trusted_gateway_enabled:
+            secret = self.trusted_gateway_secret.get_secret_value() if self.trusted_gateway_secret else ""
+            if len(secret.encode()) < _MIN_SECRET_BYTES:
+                problems.append("BSC_TRUSTED_GATEWAY_SECRET (>= 32 bytes) is required when the trusted gateway is enabled")
+        if self.jwt_algorithm == "HS256":
+            if len(self.jwt_signing_key.get_secret_value().encode()) < _MIN_SECRET_BYTES:
+                problems.append("BSC_JWT_SIGNING_KEY must be at least 32 bytes for HS256")
+        elif not self.jwt_verification_key:
+            problems.append("BSC_JWT_VERIFICATION_KEY (PEM public key) is required for asymmetric JWT algorithms")
+        if self.trusted_session_default_days > self.trusted_session_max_days:
+            problems.append("BSC_TRUSTED_SESSION_DEFAULT_DAYS cannot exceed BSC_TRUSTED_SESSION_MAX_DAYS")
+
+        try:
+            bidx = self.blind_index_key_map()
+            if self.active_blind_index_version not in bidx:
+                problems.append("BSC_ACTIVE_BLIND_INDEX_VERSION is not present in BSC_BLIND_INDEX_KEYS")
+        except ValueError as exc:
+            problems.append(str(exc))
+
+        if self.key_provider == "local":
+            try:
+                keks = self.local_kek_map()
+                if not keks:
+                    problems.append("BSC_LOCAL_KEKS is required when BSC_KEY_PROVIDER=local")
+                elif self.active_kek_id not in keks:
+                    problems.append("BSC_ACTIVE_KEK_ID must name a key in BSC_LOCAL_KEKS")
+            except ValueError as exc:
+                problems.append(str(exc))
+
+        try:
+            self.vaas_webhook_secret_list()
+        except (ValueError, json.JSONDecodeError) as exc:
+            problems.append(str(exc) if isinstance(exc, ValueError) and "BSC_" in str(exc) else "BSC_VAAS_WEBHOOK_SECRETS is invalid")
+
+        if self.identity_provider == "bigship" and not self.bigship_identity_base_url:
+            problems.append("BSC_BIGSHIP_IDENTITY_BASE_URL is required when BSC_IDENTITY_PROVIDER=bigship")
+
+        if self.is_production_like:
+            if self.identity_provider == "mock":
+                problems.append("the mock identity provider is forbidden outside local/test")
+            if self.bigship_identity_base_url and not self.bigship_identity_base_url.startswith("https://"):
+                problems.append("BSC_BIGSHIP_IDENTITY_BASE_URL must be https outside local/test")
+            if self.allow_http_store_urls:
+                problems.append("BSC_ALLOW_HTTP_STORE_URLS is forbidden outside local/test")
+            if not self.vaas_connect_url.startswith("https://"):
+                problems.append("BSC_VAAS_CONNECT_URL must be https outside local/test")
+            if self.debug:
+                problems.append("debug must be off outside local/test")
+            if self.otp_dev_fixed_code is not None:
+                problems.append("BSC_OTP_DEV_FIXED_CODE is forbidden outside local/test")
+            if self.outbound_allow_private_hosts:
+                problems.append("BSC_OUTBOUND_ALLOW_PRIVATE_HOSTS is forbidden outside local/test")
+            if not self.public_base_url.startswith("https://"):
+                problems.append("BSC_PUBLIC_BASE_URL must be https outside local/test")
+        if self.environment == "production":
+            if self.key_provider == "local":
+                problems.append("the local key provider is forbidden in production; configure a KMS provider")
+            if self.jwt_algorithm == "HS256":
+                problems.append("HS256 is forbidden in production; use EdDSA or ES256")
+
+        if problems:
+            raise ValueError("invalid configuration: " + "; ".join(problems))
+        return self
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]  # values come from the environment

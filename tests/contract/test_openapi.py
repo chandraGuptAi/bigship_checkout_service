@@ -1,0 +1,65 @@
+"""Contract guards. Each phase extends ``EXPECTED_ROUTES`` deliberately; an unplanned route fails this test."""
+
+from tests.conftest import build_settings, staging_overrides
+
+V1 = "/api/v1"
+EXPECTED_ROUTES = {
+    ("GET", "/health/live"),
+    ("GET", "/health/ready"),
+    # Phase 2: platform and plugin management
+    ("GET", f"{V1}/merchants/me"),
+    ("GET", f"{V1}/stores"),
+    ("GET", f"{V1}/stores/{{store_id}}"),
+    ("POST", f"{V1}/stores/{{store_id}}/disconnect"),
+    ("GET", f"{V1}/stores/{{store_id}}/activation-checklist"),
+    ("GET", f"{V1}/stores/{{store_id}}/config"),
+    ("PATCH", f"{V1}/stores/{{store_id}}/config"),
+    ("GET", f"{V1}/stores/{{store_id}}/entitlements"),
+    ("GET", f"{V1}/plugins/releases"),
+    ("GET", f"{V1}/plugins/releases/latest"),
+    ("POST", f"{V1}/plugins/download-token"),
+    ("GET", f"{V1}/plugins/download/{{token}}"),
+    ("POST", f"{V1}/plugins/installations"),
+    ("GET", f"{V1}/plugins/installations"),
+    ("POST", f"{V1}/plugins/heartbeat"),
+    ("POST", f"{V1}/plugins/activation"),
+    ("POST", f"{V1}/plugins/deactivation"),
+    ("GET", f"{V1}/plugins/update-check"),
+    ("POST", f"{V1}/connect/initiate"),
+    ("GET", f"{V1}/connect/authorize"),
+    ("POST", f"{V1}/connect/authorize"),
+    ("POST", f"{V1}/connect/token"),
+    ("POST", f"{V1}/connect/refresh"),
+    ("POST", f"{V1}/connect/revoke"),
+    ("POST", f"{V1}/webhooks/vaas"),
+}
+
+
+async def test_route_inventory_matches_phase(client_factory) -> None:
+    c = await client_factory(build_settings())
+    spec = (await c.get("/openapi.json")).json()
+    routes = {(m.upper(), p) for p, ops in spec["paths"].items() for m in ops}
+    assert routes == EXPECTED_ROUTES
+
+
+async def test_openapi_metadata_and_root_path(client_factory) -> None:
+    c = await client_factory(build_settings(root_path="/checkout"))
+    spec = (await c.get("/openapi.json")).json()
+    assert spec["info"]["title"] == "BigShip Checkout Service"
+    assert spec["servers"] == [{"url": "/checkout"}]
+    assert spec["paths"]["/health/ready"]["get"]["tags"] == ["platform"]
+
+
+async def test_mock_vaas_pages_mounted_only_in_local_test(client_factory) -> None:
+    local = await client_factory(build_settings())
+    assert (await local.get("/dev/mock-vaas/")).status_code == 200
+    staging = await client_factory(build_settings(**staging_overrides()))
+    assert (await staging.get("/dev/mock-vaas/")).status_code == 404
+
+
+async def test_error_schema_is_consistent_for_auth_failures(client_factory) -> None:
+    c = await client_factory(build_settings())
+    for method, path in [("GET", f"{V1}/merchants/me"), ("GET", f"{V1}/stores"), ("POST", f"{V1}/plugins/heartbeat")]:
+        r = await c.request(method, path, json={} if method == "POST" else None)
+        assert r.status_code in (401, 422), (path, r.status_code)
+        assert set(r.json()["error"]) >= {"code", "message", "request_id"}

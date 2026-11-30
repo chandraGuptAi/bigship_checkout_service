@@ -1,0 +1,20 @@
+"""Version 1 API router. Modules are mounted as each phase delivers them (docs/IMPLEMENTATION_PLAN.md)."""
+
+from fastapi import APIRouter
+
+from app.modules.authentication.router import router as connect_router
+from app.modules.configuration.router import router as configuration_router
+from app.modules.entitlement.router import router as entitlement_router
+from app.modules.merchant.router import router as merchant_router
+from app.modules.plugin_management.router import router as plugin_router
+from app.modules.store.router import router as store_router
+from app.modules.webhooks.router import router as webhooks_router
+
+api_router = APIRouter()
+api_router.include_router(merchant_router)
+api_router.include_router(store_router)
+api_router.include_router(configuration_router)
+api_router.include_router(entitlement_router)
+api_router.include_router(plugin_router)
+api_router.include_router(connect_router)
+api_router.include_router(webhooks_router)

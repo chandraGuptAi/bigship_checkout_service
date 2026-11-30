@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<title>BigShip Checkout — Make every checkout decision smarter.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;450;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0e9e8e;
+  --teal-600:#0b8b7d;
+  --teal-700:#0a6f65;
+  --ink:#0d1117;
+  --navy:#0d1117;
+  --muted:#586072;
+  --faint:#8b93a3;
+  --line:#e6e7ea;
+  --line-2:#eff0f2;
+  --surface:#f4f5f3;
+  --tint:#edfaf7;
+  --tint-2:#e3f4f0;
+  --white:#fff;
+  --green:#17935a;
+  --green-soft:#e6f5ec;
+  --wa:#25d366;
+  /* product accent (Address Fill) */
+  --f-addr:#2563ff;    --f-addr-soft:#eaf1ff;
+  --f-cod:#f59016;     --f-cod-soft:#fff3e1;
+  --f-prepaid:#17935a; --f-prepaid-soft:#e6f5ec;
+  --f-eng:#e8477b;     --f-eng-soft:#fdebf1;
+  --shadow-sm:0 1px 2px rgba(13,17,23,.05);
+  --shadow:0 18px 50px -24px rgba(13,17,23,.24);
+  --shadow-lg:0 40px 90px -42px rgba(13,17,23,.4);
+  --r:18px;
+  --maxw:1180px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:90px}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--surface);color:var(--ink);font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+h1,h2,h3{font-family:"Bricolage Grotesque","Inter",sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.04;margin:0;color:var(--navy)}
+p{margin:0}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+ul{margin:0;padding:0;list-style:none}
+::selection{background:#bdeee7;color:var(--navy)}
+:focus-visible{outline:2.5px solid var(--teal);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px;width:100%}
+.eyebrow{font-size:13.5px;font-weight:600;color:var(--teal);letter-spacing:.01em}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:16px;padding:14px 24px;border-radius:12px;transition:transform .22s var(--ease),background .22s,box-shadow .22s,color .18s,border-color .18s;white-space:nowrap}
+.btn-primary{background:var(--teal);color:#fff;box-shadow:0 10px 24px -14px rgba(14,158,142,.9)}
+.btn-primary:hover{background:var(--teal-600);transform:translateY(-1px)}
+.btn-ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--navy)}
+.btn-white{background:#fff;color:var(--navy)}
+.btn-white:hover{background:#eef1f8}
+.btn-blue{background:var(--f-addr);color:#fff;box-shadow:0 10px 24px -14px var(--f-addr)}
+.btn-blue:hover{background:#1e52d6;transform:translateY(-1px)}
+.btn .ar{transition:transform .25s var(--ease)}
+.btn:hover .ar{transform:translateX(3px)}
+.btn.sm{padding:9px 16px;font-size:14px}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap}
+
+/* =============== HEADER =============== */
+.hdr{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.97);border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s;padding-top:env(safe-area-inset-top,0px)}
+.hdr.scrolled{border-color:var(--line);box-shadow:var(--shadow-sm)}
+.hdr-in{display:flex;align-items:center;justify-content:space-between;height:70px}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:700;font-size:21px;color:var(--navy);letter-spacing:-.02em}
+.brand .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--teal),var(--navy));display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(14,158,142,.5)}
+.brand .mark svg{width:16px;height:16px}
+.brand small{font-family:"Inter";font-weight:500;font-size:12px;color:var(--faint);margin-left:-3px;margin-top:5px}
+.mainnav{display:flex;align-items:center;gap:4px}
+.mainnav>a,.navitem>button{display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:500;color:var(--muted);padding:9px 14px;border-radius:10px;transition:color .18s,background .18s}
+.mainnav>a:hover,.navitem>button:hover,.mainnav>a.on,.navitem.on>button{color:var(--navy);background:var(--surface)}
+.navitem{position:relative}
+.navitem>button .chev{width:14px;height:14px;transition:transform .2s}
+.navdrop{position:absolute;top:calc(100% + 6px);left:0;min-width:300px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .18s,transform .18s,visibility .18s;z-index:30}
+.navitem:hover .navdrop,.navitem:focus-within .navdrop{opacity:1;visibility:visible;transform:none}
+.navdrop a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;transition:background .15s}
+.navdrop a:hover{background:var(--surface)}
+.navdrop a b{font-size:14.5px;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:8px}
+.navdrop a b .d{width:7px;height:7px;border-radius:50%;flex:none}
+.navdrop a span{font-size:12.5px;color:var(--muted)}
+.navitem:hover>button .chev,.navitem:focus-within>button .chev{transform:rotate(180deg)}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.hdr-right .login{font-size:15px;font-weight:500;color:var(--muted);padding:9px 14px;border-radius:10px}
+.hdr-right .login:hover{color:var(--navy);background:var(--surface)}
+.hdr-right .btn{padding:10px 18px;font-size:15px}
+.burger{display:none;width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;place-items:center}
+.burger svg{width:20px;height:20px}
+
+/* mobile menu */
+.mobile{display:none;position:fixed;inset:0;z-index:99;background:#fff;padding:86px 24px 40px;overflow-y:auto}
+.mobile.open{display:block}
+.mobile a{display:block;padding:14px 4px;font-size:18px;font-weight:600;color:var(--navy);border-bottom:1px solid var(--line-2)}
+.mobile .mob-sub{font-size:12px;font-weight:700;color:var(--faint);letter-spacing:.04em;text-transform:uppercase;margin:22px 0 2px;padding:0 4px}
+.mobile .mob-cta{margin-top:26px;display:flex;flex-direction:column;gap:12px}
+.mobile .mob-cta .btn{width:100%;justify-content:center}
+
+/* =============== PAGES =============== */
+.page{display:none}
+.page.active{display:block;animation:pageIn .35s var(--ease)}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* section shell */
+.section{padding:92px 0}
+.section-head{max-width:680px;margin:0 auto 54px;text-align:center}
+.section-head h2{font-size:clamp(30px,4.2vw,48px);margin:12px 0 14px}
+.section-head p{color:var(--muted);font-size:18px;line-height:1.5}
+
+/* =============== HOME HERO (centered) =============== */
+.hero{padding:84px 0 76px;position:relative;overflow:hidden;text-align:center}
+.hero:before{content:"";position:absolute;top:-240px;left:50%;transform:translateX(-50%);width:960px;height:680px;max-width:140vw;background:radial-gradient(ellipse at center,rgba(14,158,142,.11),transparent 60%);z-index:0}
+.hero-inner{max-width:820px;margin:0 auto;position:relative;z-index:1;animation:heroIn .6s var(--ease) both}
+.hero h1{font-size:clamp(42px,6.4vw,78px);line-height:1;margin-bottom:22px}
+.hero .lead{font-size:clamp(17px,1.9vw,21px);color:var(--muted);max-width:46ch;margin:0 auto 32px}
+.hero .cta-row{justify-content:center}
+.hero .cta-row .btn{padding:15px 28px}
+.hero-note{margin-top:24px;font-size:13.5px;color:var(--faint);display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.hero-note svg{width:15px;height:15px;color:var(--green)}
+@keyframes heroIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* =============== FEATURE CARDS =============== */
+.products{background:var(--surface)}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:1080px;margin:0 auto}
+@media(max-width:900px){.fgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.fgrid{grid-template-columns:1fr}}
+.fcard{--c:var(--f-addr);--c-soft:var(--f-addr-soft);position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px 28px 26px;display:flex;flex-direction:column;box-shadow:var(--shadow-sm);transition:box-shadow .25s var(--ease),border-color .25s,transform .25s var(--ease)}
+.fcard:hover{box-shadow:0 26px 56px -30px var(--c);border-color:var(--c);transform:translateY(-4px)}
+.fcard:before{content:"";position:absolute;top:0;left:28px;right:28px;height:3px;background:var(--c);border-radius:0 0 3px 3px}
+.fcard-step{position:absolute;top:26px;right:28px;font-family:"Bricolage Grotesque";font-weight:700;font-size:15px;color:var(--c);opacity:.85}
+.fcard-ic{width:50px;height:50px;border-radius:14px;background:var(--c-soft);color:var(--c);display:grid;place-items:center;margin-bottom:20px}
+.fcard-ic svg{width:25px;height:25px}
+.fcard h3{font-size:21px;line-height:1.14;margin-bottom:10px;letter-spacing:-.015em;max-width:17ch}
+.fcard p{color:var(--muted);font-size:15px;line-height:1.5;margin-bottom:0;max-width:36ch}
+.fcard-link{margin-top:18px;display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:15px;color:var(--c)}
+.fcard-link svg{width:16px;height:16px;transition:transform .22s var(--ease)}
+.fcard:hover .fcard-link svg{transform:translateX(3px)}
+/* original 4-module tile layout + flowing per-product colour scheme */
+.fcards{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;max-width:960px;margin:0 auto}
+@media(max-width:720px){.fcards{grid-template-columns:1fr;gap:20px}}
+.fcard[data-c="addr"]{--c:var(--f-addr);--c-soft:var(--f-addr-soft)}
+.fcard[data-c="cod"]{--c:var(--f-cod);--c-soft:var(--f-cod-soft)}
+.fcard[data-c="prepaid"]{--c:var(--f-prepaid);--c-soft:var(--f-prepaid-soft)}
+.fcard[data-c="eng"]{--c:var(--f-eng);--c-soft:var(--f-eng-soft)}
+.fcard .eb{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;font-weight:700;color:var(--c)}
+.fcard.live{border-color:var(--f-addr);box-shadow:0 26px 56px -34px var(--f-addr)}
+.fcard h3{max-width:none}
+button.fcard-link{text-align:left;padding:0;background:none}
+/* opportunity tiles: feature list + muted benchmark, same card shell */
+.fcard .tbench{font-size:12.5px;color:var(--muted);font-weight:500}
+.fcard .tnote{font-size:11.5px;color:var(--faint);display:block;margin:-4px 0 8px}
+.fcard .tfeat{margin-top:16px;display:grid;gap:7px}
+.fcard .tfeat li{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.35}
+.fcard .tfeat li:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--c);margin-top:6px;flex:none}
+/* product page: rich capability cards (with sub-bullets) */
+.capgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1080px;margin:0 auto}
+@media(max-width:900px){.capgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.capgrid{grid-template-columns:1fr}}
+.capcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;transition:box-shadow .25s var(--ease),border-color .25s,transform .25s var(--ease)}
+.capcard:hover{box-shadow:0 26px 56px -34px var(--f-addr);border-color:var(--f-addr);transform:translateY(-3px)}
+.capcard .top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.capcard .ic{width:44px;height:44px;border-radius:12px;background:var(--f-addr-soft);color:var(--f-addr);display:grid;place-items:center;flex:none}
+.capcard .ic svg{width:22px;height:22px}
+.capcard .n{font-family:"Bricolage Grotesque";font-weight:700;color:var(--f-addr);font-size:14px}
+.capcard h3{font-size:18px;margin-bottom:8px;letter-spacing:-.01em}
+.capcard>p{color:var(--muted);font-size:14px;margin-bottom:14px;line-height:1.45}
+.capcard ul{margin-top:auto;display:grid;gap:7px}
+.capcard ul li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--navy);line-height:1.35}
+.capcard ul li:before{content:"✓";color:var(--f-addr);font-weight:700;flex:none}
+/* platform mini cards */
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;margin:0 auto}
+@media(max-width:820px){.pgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:460px){.pgrid{grid-template-columns:1fr}}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);text-align:center;transition:border-color .25s,transform .25s var(--ease)}
+.pcard:hover{border-color:var(--f-addr);transform:translateY(-3px)}
+.pcard .pm{width:48px;height:48px;border-radius:13px;margin:0 auto 12px;display:grid;place-items:center;background:var(--f-addr-soft);color:var(--f-addr);font-weight:800;font-size:20px;font-family:"Bricolage Grotesque"}
+.pcard b{display:block;color:var(--navy);margin-bottom:6px;font-size:16px}
+.pcard span{color:var(--muted);font-size:13.5px;line-height:1.4}
+/* product dashboard overview list */
+.dgl{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:920px;margin:0 auto}
+@media(max-width:640px){.dgl{grid-template-columns:1fr}}
+.dgl div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.dgl b{color:var(--navy);display:block;margin-bottom:3px}
+.dgl span{color:var(--muted);font-size:14px;line-height:1.4}
+/* address intelligence trio */
+.aig{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:980px;margin:0 auto}
+@media(max-width:760px){.aig{grid-template-columns:1fr}}
+
+/* ===== featured product card (home — Address Fill) ===== */
+.featprod{display:grid;grid-template-columns:1.08fr .92fr;background:#fff;border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:0 34px 80px -46px rgba(13,17,23,.4);max-width:980px;margin:0 auto;position:relative}
+.featprod:before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--f-addr);z-index:2}
+.featprod .fx-l{padding:46px 44px}
+.featprod .fx-eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.featprod .fx-eyebrow .ic{width:40px;height:40px;border-radius:12px;background:var(--f-addr-soft);color:var(--f-addr);display:grid;place-items:center;flex:none}
+.featprod .fx-eyebrow .ic svg{width:22px;height:22px}
+.featprod .fx-eyebrow b{font-size:15px;color:var(--f-addr);font-weight:700;letter-spacing:-.01em}
+.featprod h2{font-size:clamp(28px,3.4vw,40px);line-height:1.04;letter-spacing:-.025em;margin-bottom:16px;max-width:14ch}
+.featprod .fx-desc{color:var(--muted);font-size:16px;line-height:1.55;max-width:42ch;margin-bottom:22px}
+.featprod .fx-feats{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-bottom:28px}
+.featprod .fx-feats li{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:500;color:var(--navy)}
+.featprod .fx-feats .ck{width:20px;height:20px;border-radius:6px;background:var(--f-addr-soft);color:var(--f-addr);display:grid;place-items:center;flex:none}
+.featprod .fx-feats .ck svg{width:12px;height:12px}
+.featprod .fx-cta{display:flex;gap:12px;flex-wrap:wrap}
+.featprod .fx-r{background:var(--surface);border-left:1px solid var(--line);padding:46px 40px;display:grid;place-items:center}
+/* product snapshot inside featured card */
+.afx{width:100%;max-width:320px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 44px -28px rgba(13,17,23,.36);overflow:hidden}
+.afx .afx-h{display:flex;align-items:center;gap:9px;padding:13px 16px;background:var(--f-addr-soft);border-bottom:1px solid #d9e4ff}
+.afx .afx-h .mk{width:26px;height:26px;border-radius:8px;background:var(--f-addr);color:#fff;display:grid;place-items:center;flex:none}
+.afx .afx-h .mk svg{width:15px;height:15px}
+.afx .afx-h b{font-size:13.5px;color:var(--navy);font-weight:700}
+.afx .afx-h .sdk{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--f-addr);letter-spacing:.04em}
+.afx .afx-b{padding:15px 16px}
+.afx .afx-row{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--navy);font-weight:600;margin-bottom:10px}
+.afx .afx-row .dot{width:22px;height:22px;border-radius:7px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;flex:none}
+.afx .afx-row .dot svg{width:13px;height:13px}
+.afx .afx-row small{margin-left:auto;color:var(--faint);font-weight:500;font-size:11.5px}
+.afx .afx-addr{border:1px solid var(--f-addr);background:#f7faff;border-radius:11px;padding:12px;margin-bottom:12px}
+.afx .afx-addr small{display:block;font-size:11px;color:var(--f-addr);font-weight:600;margin-bottom:5px}
+.afx .afx-addr .l{font-size:12.5px;color:var(--ink);line-height:1.5}
+.afx .afx-addr .l b{font-weight:700;color:var(--navy)}
+.afx .afx-go{background:var(--f-addr);color:#fff;text-align:center;font-size:13px;font-weight:600;padding:11px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:7px}
+.afx .afx-go svg{width:15px;height:15px}
+@media(max-width:780px){
+  .featprod{grid-template-columns:1fr}
+  .featprod .fx-l{padding:34px 26px}
+  .featprod .fx-r{border-left:none;border-top:1px solid var(--line);padding:34px 26px}
+  .featprod .fx-feats{grid-template-columns:1fr}
+}
+
+/* =============== JOURNEY / USER FLOW =============== */
+.flowline{display:flex;align-items:flex-start;justify-content:center;gap:4px;flex-wrap:wrap;max-width:1080px;margin:0 auto}
+.jstep{flex:1 1 140px;max-width:180px;text-align:center;padding:0 6px}
+.jstep-n{width:56px;height:56px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm);display:grid;place-items:center;margin:0 auto 16px;color:var(--teal);position:relative}
+.jstep-n svg{width:24px;height:24px}
+.jstep-n .ix{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;font-family:"Bricolage Grotesque"}
+.jstep p{color:var(--navy);font-weight:600;font-size:14.5px;line-height:1.3;margin-top:4px}
+.jarrow{flex:none;align-self:flex-start;margin-top:16px;color:var(--faint)}
+.jarrow svg{width:20px;height:20px}
+@media(max-width:720px){.flowline{gap:20px 0}.jstep{flex:1 1 42%;max-width:none}.jarrow{display:none}}
+
+/* =============== INTEGRATIONS =============== */
+.integ{background:var(--surface);text-align:center}
+.integ-row{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;max-width:900px;margin:0 auto}
+.integ-pill{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 24px;font-weight:600;color:var(--navy);font-size:16px;box-shadow:var(--shadow-sm)}
+.integ-pill .im{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--tint);color:var(--teal-700);font-weight:700}
+.integ-note{margin-top:26px;color:var(--faint);font-size:14.5px}
+
+/* integration detail cards */
+.icards{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1000px;margin:0 auto;text-align:left}
+@media(max-width:760px){.icards{grid-template-columns:1fr}}
+.icard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px 28px;box-shadow:var(--shadow-sm);transition:box-shadow .25s var(--ease),border-color .25s,transform .25s var(--ease)}
+.icard:hover{box-shadow:0 26px 56px -34px var(--f-addr);border-color:var(--f-addr);transform:translateY(-4px)}
+.icard-h{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.icard-ic{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;flex:none;font-weight:800;font-size:20px;background:var(--f-addr-soft);color:var(--f-addr);font-family:"Bricolage Grotesque"}
+.icard-ic svg{width:22px;height:22px}
+.icard-h h3{font-size:21px}
+.icard .type{font-size:12.5px;font-weight:700;color:var(--teal);letter-spacing:.03em;text-transform:uppercase;margin-bottom:10px}
+.icard p{color:var(--muted);font-size:15px;margin-bottom:16px}
+.icard .flowsteps{display:grid;gap:7px;margin-bottom:18px}
+.icard .flowsteps li{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--navy);font-weight:500}
+.icard .flowsteps li b{width:22px;height:22px;border-radius:7px;background:var(--surface);color:var(--muted);display:grid;place-items:center;font-size:12px;flex:none;font-weight:700}
+.icard .sdks{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+.icard .sdks span{font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--surface);color:var(--muted)}
+
+/* =============== FINAL CTA =============== */
+.final{padding:92px 0}
+.final-box{background:linear-gradient(135deg,var(--teal),var(--navy));border-radius:26px;padding:70px 44px;text-align:center;color:#fff;position:relative;overflow:hidden}
+.final-box:before{content:"";position:absolute;top:-140px;right:-100px;width:420px;height:420px;background:radial-gradient(circle,rgba(255,255,255,.13),transparent 62%)}
+.final-box h2{color:#fff;font-size:clamp(28px,4.4vw,50px);max-width:16em;margin:0 auto 16px;position:relative;z-index:1}
+.final-box p{color:rgba(255,255,255,.85);font-size:18px;max-width:30em;margin:0 auto 30px;position:relative;z-index:1}
+.final-box .btn{position:relative;z-index:1;padding:16px 32px}
+
+/* =============== FEATURE PAGE =============== */
+.fp{--c:var(--f-addr);--c-soft:var(--f-addr-soft);padding:64px 0 40px;position:relative;overflow:hidden}
+.fp:before{content:"";position:absolute;top:-200px;right:-160px;width:620px;height:620px;background:radial-gradient(circle,var(--c-soft),transparent 60%);opacity:.7;z-index:0}
+.fp-grid{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center;position:relative;z-index:1}
+.fp-crumb{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--c);background:var(--c-soft);padding:6px 13px;border-radius:999px;margin-bottom:20px}
+.fp h1{font-size:clamp(34px,4.8vw,56px);line-height:1.02;margin-bottom:18px}
+.fp .lead{font-size:clamp(17px,1.7vw,20px);color:var(--muted);max-width:28em;margin-bottom:26px}
+.fp-list{margin-bottom:28px}
+.fp-list li{display:flex;align-items:center;gap:11px;padding:9px 0;font-size:16px;font-weight:500;color:var(--navy)}
+.fp-list .ci{width:24px;height:24px;border-radius:7px;background:var(--c-soft);color:var(--c);display:grid;place-items:center;flex:none}
+.fp-list .ci svg{width:14px;height:14px}
+.fp-visual{display:flex;justify-content:center}
+.fpanel{width:100%;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:26px}
+.fpanel-label{font-size:12px;font-weight:600;color:var(--faint);margin-bottom:18px;letter-spacing:.02em}
+.flow{display:flex;flex-direction:column;gap:12px}
+.flow-item{display:flex;align-items:center;gap:13px;border:1px solid var(--line);border-radius:13px;padding:14px 15px;position:relative}
+.flow-item .fn{width:30px;height:30px;border-radius:9px;background:var(--c-soft);color:var(--c);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.flow-item .ft{font-weight:600;color:var(--navy);font-size:15px}
+.flow-item .fd{font-size:12.5px;color:var(--muted);margin-top:1px}
+.fp-cta{background:var(--surface);padding:56px 0}
+.fp-cta .cta-row{justify-content:center}
+
+/* =============== FOOTER =============== */
+.footer{background:var(--navy);color:#a7b0bd;padding:56px 0 38px}
+.footer-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:30px;padding-bottom:34px;border-bottom:1px solid rgba(255,255,255,.1)}
+.footer .brand{color:#fff}
+.footer-cols{display:flex;gap:54px;flex-wrap:wrap}
+.footer-col h4{color:#fff;font-size:14px;font-weight:600;margin:0 0 14px;font-family:"Inter"}
+.footer-col a{display:block;color:#a7b0bd;font-size:14.5px;margin-bottom:9px;transition:color .18s;cursor:pointer}
+.footer-col a:hover{color:#fff}
+.footer-bot{padding-top:22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13.5px;color:#77808f}
+
+/* responsive */
+@media(max-width:940px){
+  .mainnav,.hdr-right .login,.hdr-right .btn{display:none}
+  .burger{display:grid}
+  .fp-grid{grid-template-columns:1fr;gap:38px}
+  .fp-visual{order:2}
+}
+@media(max-width:560px){
+  .wrap{padding:0 20px}
+  .section,.final,.fp-cta{padding:64px 0}
+  .final-box{padding:48px 24px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important;scroll-behavior:auto !important}}
+
+/* ===== shared components ===== */
+.badge{font-size:11px;font-weight:700;letter-spacing:.06em;padding:4px 10px;border-radius:999px;display:inline-block}
+.badge.live{background:var(--green-soft);color:var(--green)}
+.badge.soon{background:var(--line-2);color:var(--muted)}
+.badge.beta{background:var(--f-addr-soft);color:var(--f-addr)}
+.badge.demo{background:#fff3e1;color:#b45f06}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:var(--shadow-sm)}
+.form{display:grid;gap:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fld label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--navy)}
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+.fld .err{font-size:12.5px;color:#b42318;margin-top:5px;display:none}
+.fld.bad input,.fld.bad select{border-color:#e5484d}
+.fld.bad .err{display:block}
+.narrow{max-width:640px;margin:0 auto}
+.sec-t{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--faint);text-transform:uppercase;margin:8px 0 -4px}
+.tabs{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:22px;flex-wrap:wrap}
+.tabs button{padding:9px 16px;border-radius:9px;font-weight:600;font-size:14.5px;color:var(--muted)}
+.tabs button.on{background:var(--navy);color:#fff}
+.stepper{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.stepper span{font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--faint)}
+.stepper span.on{background:var(--tint);border-color:var(--teal);color:var(--teal-700)}
+.stepper span.done{color:var(--green)}
+.sp{display:none}.sp.on{display:block}
+.note{background:var(--tint);border:1px solid var(--tint-2);border-radius:14px;padding:16px 18px;font-size:15px;color:var(--teal-700);margin-top:18px}
+.note.ok{background:var(--green-soft);border-color:#cbeadb;color:#0f6b40}
+.note.warn{background:#fff7ec;border-color:#f6e2c0;color:#8a5a12}
+.note.blue{background:var(--f-addr-soft);border-color:#d4e2ff;color:#1a44b8}
+.chip{display:inline-flex;font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--line-2);color:var(--muted)}
+.chip.Verified,.chip.Active,.chip.Connected,.chip.Live{background:var(--green-soft);color:var(--green)}
+.chip.InProgress,.chip.Testing{background:#e8f0ff;color:#1d4fd8}
+.chip.ActionRequired,.chip.SetupRequired,.chip.Demo,.chip.Sandbox{background:#fff3e1;color:#b45f06}
+.chip.Disconnected,.chip.Disabled{background:#fdecec;color:#b42318}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.chain .c{padding:8px 14px;border-radius:999px;background:var(--surface);font-weight:600;font-size:14px}
+.chain .c.bad{background:#fdecec;color:#b42318}
+.chain .c.good{background:var(--f-addr-soft);color:#1d4fd8}
+.chain i{font-style:normal;color:var(--faint)}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:980px;margin:0 auto}
+.uc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;max-width:1000px;margin:0 auto}
+.uc div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;font-weight:600;color:var(--navy);font-size:15px}
+.uc span{color:var(--f-addr);display:block;margin-bottom:8px;font-weight:700}
+.cap{max-width:900px;margin:22px auto 0;text-align:center;color:var(--muted);font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(13,17,23,.5);z-index:200;display:none;place-items:center;padding:20px}
+.modal.open{display:grid}
+.modal .card{max-width:480px;width:100%;box-shadow:var(--shadow-lg)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;font-size:14.5px;z-index:300;display:none;box-shadow:var(--shadow-lg)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:28px}
+.opts button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;font-weight:600;color:var(--navy);text-align:left;display:flex;align-items:center;gap:12px;transition:border-color .18s,background .18s}
+.opts button:hover{border-color:var(--teal)}
+.opts button.sel{border-color:var(--f-addr);background:var(--f-addr-soft);color:var(--f-addr)}
+.opts button .pm{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--surface);font-weight:800;font-size:15px;flex:none;font-family:"Bricolage Grotesque"}
+.opts button.sel .pm{background:#fff;color:var(--f-addr)}
+.row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:12px}
+.row .nm{flex:1 1 220px}
+.row .nm b{display:block;color:var(--navy)}
+.row .nm span{font-size:13.5px;color:var(--muted)}
+.row .btn{padding:8px 14px;font-size:14px}
+.pay div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line-2);font-size:15.5px;gap:14px}
+.pay div:last-child{border:0}
+.pay span{color:var(--muted)}
+.pay b{color:var(--navy);text-align:right}
+.ph{font-size:24px;margin-bottom:6px}
+.pd{color:var(--muted);margin-bottom:18px}
+.cl>div{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line-2)}
+.cl>div:last-child{border:0}
+.cl i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--line-2);color:var(--faint);flex:none}
+.cl .ok i{background:var(--green-soft);color:var(--green)}
+.wz{display:grid;gap:10px;margin:16px 0}
+.wz div{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:600;font-size:14.5px}
+.wz div.on{border-color:var(--teal);background:var(--tint)}
+.wz div.done{color:var(--green)}
+
+/* =============== CHECKOUT DEMO =============== */
+.demo{display:grid;grid-template-columns:1fr 340px;gap:44px;max-width:920px;margin:0 auto;align-items:start}
+@media(max-width:820px){.demo{grid-template-columns:1fr}}
+.dscen{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.dscen button{flex:1 1 180px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;transition:border-color .18s,box-shadow .18s}
+.dscen button b{display:block;color:var(--navy);font-size:15px;margin-bottom:2px}
+.dscen button span{font-size:12.5px;color:var(--muted)}
+.dscen button.on{border-color:var(--f-addr);box-shadow:0 12px 28px -22px var(--f-addr)}
+.dsteps button{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:10px;font-weight:600;color:var(--navy);font-size:15px;transition:border-color .18s,box-shadow .18s,opacity .18s}
+.dsteps button b{width:28px;height:28px;border-radius:9px;background:var(--surface);display:grid;place-items:center;font-size:13px;flex:none}
+.dsteps button.on{border-color:var(--f-addr);box-shadow:0 12px 28px -20px var(--f-addr)}
+.dsteps button.on b{background:var(--f-addr);color:#fff}
+.dsteps button.done b{background:var(--green-soft);color:var(--green)}
+.dsteps button:disabled{opacity:.5;cursor:not-allowed}
+.phone{width:300px;border:1px solid var(--line);border-radius:32px;background:#fff;box-shadow:var(--shadow);padding:20px 18px 22px;margin:0 auto;min-height:430px;font-size:13.5px;position:sticky;top:90px}
+.ph-h{display:flex;justify-content:space-between;font-weight:700;font-size:14px;padding-bottom:12px;border-bottom:1px solid var(--line-2);margin-bottom:14px}
+.ph-h span{color:var(--faint);font-weight:500}
+.mf{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;line-height:1.4}
+.mf small{display:block;color:var(--faint);font-size:11px;margin-bottom:2px}
+.mf.sel{border-color:var(--f-addr);background:var(--f-addr-soft)}
+.mf.ed{border-color:var(--teal);background:var(--tint)}
+.mf.warn{border-color:#f0b24b;background:#fff7ec}
+.mf.pick{cursor:pointer}
+.mf.pick:hover{border-color:var(--f-addr)}
+.mb{background:var(--f-addr);color:#fff;text-align:center;padding:11px;border-radius:10px;font-weight:600;margin-top:12px;cursor:pointer}
+.mb.g{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.otpb{display:flex;gap:8px;margin:12px 0}
+.otpb span{flex:1;height:44px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:18px}
+.otpb span.f{border-color:var(--f-addr);color:var(--f-addr)}
+.ph-note{font-size:11.5px;color:var(--faint);margin-top:10px;line-height:1.4}
+
+/* =============== DASHBOARD (SIDEBAR) =============== */
+.apponly{display:none}
+body.authed .apponly{display:flex}
+body.authed .pubonly,body.authed .mainnav,body.authed .burger,body.authed #footer{display:none!important}
+.appwrap{display:none}
+body.authed .appwrap{display:grid;grid-template-columns:248px 1fr;min-height:calc(100vh - 70px)}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:70px;height:calc(100vh - 70px);overflow-y:auto}
+.sidebar .sb-brand{font-size:12px;font-weight:700;color:var(--faint);letter-spacing:.05em;text-transform:uppercase;padding:0 12px;margin-bottom:14px}
+.sidebar button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:11px;font-weight:600;font-size:14.5px;color:var(--muted);margin-bottom:3px;transition:background .15s,color .15s}
+.sidebar button:hover{background:var(--surface);color:var(--navy)}
+.sidebar button.on{background:var(--tint);color:var(--teal-700)}
+.sidebar button svg{width:19px;height:19px;flex:none}
+.sidebar .sb-sep{height:1px;background:var(--line-2);margin:14px 6px}
+.appmain{padding:34px 36px 70px;max-width:1000px}
+@media(max-width:900px){
+  body.authed .appwrap{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:12px}
+  .sidebar .sb-brand,.sidebar .sb-sep{display:none}
+  .sidebar button{width:auto;white-space:nowrap;margin-bottom:0}
+  .appmain{padding:26px 20px 60px}
+}
+.view{display:none}
+.view.on{display:block;animation:pageIn .3s var(--ease)}
+.view h1{font-size:30px;margin-bottom:6px}
+.view .sub{color:var(--muted);margin-bottom:26px;font-size:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi b{display:block;font-family:"Bricolage Grotesque";font-size:28px;color:var(--navy);margin-top:4px}
+.kpi .d{font-size:12.5px;font-weight:600;margin-top:6px}
+.kpi .d.up{color:var(--green)}.kpi .d.dn{color:#b42318}
+.filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.filters select{width:auto;min-width:150px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14.5px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line-2)}
+th{font-size:12.5px;color:var(--faint);font-weight:600;background:#fafbfa}
+tr:last-child td{border-bottom:none}
+.tw{overflow-x:auto}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:18px}
+.panel-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.panel-h h3{font-size:19px}
+.panel .pdesc{color:var(--muted);font-size:14px;margin-bottom:16px}
+/* toggle switch */
+.tog{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line-2)}
+.tog:last-child{border-bottom:none}
+.tog .tl b{display:block;color:var(--navy);font-size:15px;font-weight:600}
+.tog .tl span{font-size:13px;color:var(--muted);display:block;margin-top:2px;max-width:46ch}
+.sw{width:46px;height:27px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s;cursor:pointer;margin-top:2px}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.sw.on{background:var(--teal)}
+.sw.on:after{transform:translateX(19px)}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{padding:7px 14px;border-radius:8px;font-weight:600;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:var(--shadow-sm)}
+.code{background:#0d1117;color:#e6edf3;border-radius:14px;padding:18px 20px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.6;overflow-x:auto;position:relative;white-space:pre}
+.code .cp{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.1);color:#e6edf3;font-family:Inter;font-size:12px;font-weight:600;padding:5px 11px;border-radius:8px}
+.code .cp:hover{background:rgba(255,255,255,.2)}
+.keyrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.keyrow code{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;color:var(--navy);flex:1 1 240px;word-break:break-all}
+.keyrow .kl{font-size:12px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.03em}
+.bar{height:38px;border-radius:10px;background:var(--surface);overflow:hidden;position:relative;border:1px solid var(--line)}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--f-addr);border-radius:10px 0 0 10px;display:block}
+.chartbars{display:flex;align-items:flex-end;gap:8px;height:180px;padding:14px 4px 0;border-bottom:1px solid var(--line-2)}
+.chartbars .cb{flex:1;background:linear-gradient(180deg,var(--f-addr),#5b8aff);border-radius:6px 6px 0 0;min-height:4px;position:relative;transition:height .4s var(--ease)}
+.chartbars .cb:hover{opacity:.85}
+.chartx{display:flex;gap:8px;padding:8px 4px 0}
+.chartx span{flex:1;text-align:center;font-size:11px;color:var(--faint)}
+.helpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+
+/* ===== module glow tiles (home) ===== */
+.modtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:1080px;margin:0 auto}
+@media(max-width:860px){.modtiles{grid-template-columns:1fr;max-width:520px}}
+.mtile{--c:var(--f-addr);--c-soft:var(--f-addr-soft);position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px 26px 26px;display:flex;flex-direction:column;box-shadow:var(--shadow-sm);transition:box-shadow .3s var(--ease),border-color .25s,transform .25s var(--ease)}
+.mtile:before{content:"";position:absolute;inset:-1px -1px auto -1px;height:70px;border-radius:20px 20px 0 0;background:linear-gradient(180deg,var(--c-soft),transparent);opacity:.9;z-index:0}
+.mtile:hover{transform:translateY(-5px);border-color:var(--c);box-shadow:0 30px 60px -34px var(--c)}
+.mtile>*{position:relative;z-index:1}
+.mtile .mic{width:52px;height:52px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center;margin-bottom:18px;box-shadow:0 12px 24px -12px var(--c)}
+.mtile .mic svg{width:26px;height:26px}
+.mtile .meyebrow{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c);margin-bottom:7px}
+.mtile h3{font-size:21px;letter-spacing:-.015em;margin-bottom:9px}
+.mtile p{color:var(--muted);font-size:14.5px;line-height:1.5;margin-bottom:16px}
+.mtile ul{display:grid;gap:8px;margin-bottom:20px}
+.mtile ul li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--navy);line-height:1.4}
+.mtile ul li svg{width:16px;height:16px;color:var(--c);flex:none;margin-top:1px}
+.mtile .mlink{margin-top:auto;display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:14.5px;color:var(--c)}
+.mtile .mlink svg{width:16px;height:16px;transition:transform .2s var(--ease)}
+.mtile:hover .mlink svg{transform:translateX(3px)}
+
+/* ===== dashboard: score/risk distribution + order review ===== */
+.distrib{display:grid;gap:12px}
+.distrib .d{display:grid;grid-template-columns:150px 1fr 56px;align-items:center;gap:12px;font-size:13.5px}
+.distrib .d .lab{color:var(--navy);font-weight:600;display:flex;align-items:center;gap:8px}
+.distrib .d .lab .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.distrib .d .track{height:12px;border-radius:7px;background:var(--surface);overflow:hidden}
+.distrib .d .track i{display:block;height:100%;border-radius:7px}
+.distrib .d .v{text-align:right;font-weight:700;color:var(--navy)}
+@media(max-width:520px){.distrib .d{grid-template-columns:110px 1fr 46px;gap:8px}}
+.reasons{display:grid;gap:8px;margin-top:4px}
+.reasons .r{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--navy);background:var(--surface);border-radius:10px;padding:9px 12px}
+.reasons .r .bar{flex:1;height:8px;border-radius:5px;background:#e3e6ea;overflow:hidden}
+.reasons .r .bar i{display:block;height:100%;background:var(--muted);border-radius:5px}
+.reasons .r .pc{font-weight:700;color:var(--muted);font-size:12.5px;width:40px;text-align:right}
+.scorepill{display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:30px;border-radius:9px;font-weight:800;font-size:15px;padding:0 10px}
+.riskpill{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;padding:5px 11px;border-radius:999px}
+.riskpill .dot{width:8px;height:8px;border-radius:50%}
+.orderpanel{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:700px){.orderpanel{grid-template-columns:1fr}}
+.reasonlist{display:grid;gap:8px}
+.reasonlist .ri{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--navy);padding:9px 0;border-bottom:1px solid var(--line-2)}
+.reasonlist .ri:last-child{border-bottom:none}
+.reasonlist .ri .ic{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;flex:none;margin-top:1px}
+.reasonlist .ri .ic svg{width:12px;height:12px}
+.reasonlist .ri.good .ic{background:var(--green-soft);color:var(--green)}
+.reasonlist .ri.warn .ic{background:#fff3e1;color:#b45f06}
+.reasonlist .ri.bad .ic{background:#fdecec;color:#b42318}
+.policyrow{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-2)}
+.policyrow:last-child{border-bottom:none}
+.policyrow .pl{flex:1}
+.policyrow .pl b{display:block;color:var(--navy);font-size:15px}
+.policyrow .pl span{font-size:13px;color:var(--muted);display:block;margin-top:2px}
+.riskcard{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.riskcard .rh{display:flex;align-items:center;justify-content:space-between}
+.riskcard .rh b{font-size:14px;color:var(--navy)}
+.riskcard .pm{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="hdr" id="hdr">
+  <div class="wrap hdr-in">
+    <a href="#home" class="brand" data-nav="home"><span class="mark"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h11M12 7l5 5-5 5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>BigShip<small>Checkout</small></a>
+    <nav class="mainnav">
+      <div class="navitem">
+        <button data-nav="product">Products <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="navdrop">
+          <a data-nav="product"><b><span class="d" style="background:var(--f-addr)"></span>Address Fill</b><span>Saved-address retrieval at checkout</span></a>
+          <a data-nav="address-intelligence"><b><span class="d" style="background:var(--teal)"></span>Address Intelligence</b><span>Address quality scoring &amp; actions</span></a>
+          <a data-nav="cx-risk"><b><span class="d" style="background:var(--f-cod)"></span>CX Risk</b><span>Order risk &amp; COD decisions</span></a>
+        </div>
+      </div>
+      <a href="#how" data-nav="how">How It Works</a>
+      <a href="#integrations" data-nav="integrations">WooCommerce Integration</a>
+      <a href="#pricing" data-nav="pricing">Pricing</a>
+      <a href="#developers" data-nav="developers">Developers</a>
+    </nav>
+    <div class="hdr-right pubonly">
+      <a href="#start" class="login" data-nav="start" data-do="tab:existing">Login</a>
+      <a href="#start" class="btn btn-primary" data-nav="start" data-do="tab:new">Get Started</a>
+      <button class="burger" id="burger" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="hdr-right apponly" style="align-items:center"><span class="badge demo">DEMO MERCHANT</span><span style="font-size:14px;color:var(--muted)" id="who"></span><a href="#home" class="login" data-nav="home" data-do="logout">Log out</a></div>
+  </div>
+</header>
+<div class="mobile" id="mobile">
+  <a href="#home" data-nav="home">Home</a>
+  <div class="mob-sub">Products</div>
+  <a href="#product" data-nav="product">Address Fill</a>
+  <a href="#address-intelligence" data-nav="address-intelligence">Address Intelligence</a>
+  <a href="#cx-risk" data-nav="cx-risk">CX Risk</a>
+  <div class="mob-sub">Platform</div>
+  <a href="#how" data-nav="how">How It Works</a>
+  <a href="#integrations" data-nav="integrations">WooCommerce Integration</a>
+  <a href="#pricing" data-nav="pricing">Pricing</a>
+  <a href="#developers" data-nav="developers">Developers</a>
+  <a href="#resources" data-nav="resources">Resources</a>
+  <div class="mob-cta"><a href="#start" data-nav="start" data-do="tab:existing" class="btn btn-ghost">Login</a><a href="#start" data-nav="start" data-do="tab:new" class="btn btn-primary">Get Started</a></div>
+</div>
+
+<main>
+<!-- =================== HOME =================== -->
+<div class="page active" id="page-home">
+  <section class="hero"><div class="wrap"><div class="hero-inner">
+    <span class="fp-crumb" style="--c:var(--f-addr);--c-soft:var(--f-addr-soft)">BigShip Checkout · Checkout intelligence platform</span>
+    <h1>Make every checkout decision smarter.</h1>
+    <p class="lead">BigShip Checkout helps ecommerce businesses improve address quality, understand customer risk and create a better checkout experience.</p>
+    <div class="cta-row">
+      <a href="#start" data-nav="start" data-do="tab:new" class="btn btn-primary">Get Started <span class="ar">→</span></a>
+      <a href="#modules" data-do="scroll:modules" class="btn btn-ghost">Explore Products</a>
+    </div>
+    <div class="hero-note"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>WooCommerce integration — Classic Checkout and Checkout Blocks.</div>
+  </div></div></section>
+
+  <section class="section products" id="modules"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">Three modules · one platform</div><h2>Address quality and customer risk, built into checkout.</h2><p>Each module solves a distinct problem. Enable the ones you need — they work independently and complement one another.</p></div>
+    <div class="modtiles" id="cards-pub"></div>
+  </div></section>
+
+  <section class="section" style="background:#fff" id="how-preview"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">How it works</div><h2>From checkout to a confident decision.</h2><p>BigShip processes eligible signals, returns explainable results, and the merchant stays in control of the action.</p></div>
+    <div class="flowline" id="flow-home"></div>
+    <div class="cta-row" style="justify-content:center;margin-top:44px"><a href="#how" data-nav="how" class="btn btn-ghost">See the full flow</a><a href="#start" data-nav="start" data-do="tab:new" class="btn btn-primary">Get Started</a></div>
+  </div></section>
+
+  <section class="section integ" id="integ-preview"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">WooCommerce integration</div><h2>Phase 1 runs on WooCommerce.</h2><p>BigShip Checkout installs via a paid connector and runs alongside your existing checkout — supporting both Classic Checkout and Checkout Blocks. Other platforms are on the roadmap and are not available yet.</p></div>
+    <div class="integ-row"><div class="integ-pill"><span class="im">W</span>WooCommerce · Classic Checkout</div><div class="integ-pill"><span class="im">W</span>WooCommerce · Checkout Blocks</div></div>
+    <div class="integ-note">WooCommerce is the only supported integration in Phase 1.</div>
+    <div style="margin-top:28px"><a class="btn btn-ghost" href="#integrations" data-nav="integrations">See integration details</a></div>
+  </div></section>
+
+  <section class="section" style="background:#fff" id="vaas-preview"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">Powered by VaaS</div><h2>One platform to buy, connect and manage.</h2><p>VaaS is the central merchant platform for BigShip Checkout — purchase modules, manage subscription and billing, connect stores, download the connector, configure modules and view usage and analytics.</p></div>
+    <div class="uc" id="vaas-grid" style="max-width:1000px"></div>
+  </div></section>
+
+  <section class="section" id="trust-preview"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">Trust &amp; privacy</div><h2>Transparent by design.</h2><p>Customers stay in control, data stays isolated per merchant, and normal checkout always works.</p></div>
+    <div class="uc" id="trust-grid" style="max-width:1000px"></div>
+  </div></section>
+
+  <section class="final" id="cta"><div class="wrap"><div class="final-box"><h2>Make every checkout decision smarter.</h2><p>Enable Address Fill, Address Intelligence and CX Risk on your WooCommerce store — purchase and activate through VaaS.</p>
+    <div class="cta-row" style="justify-content:center;position:relative;z-index:1"><a href="#start" data-nav="start" data-do="tab:new" class="btn btn-white">Get Started</a><a href="#pricing" data-nav="pricing" class="btn btn-ghost" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">View pricing</a></div></div></div></section>
+</div>
+
+<!-- =================== PRODUCT =================== -->
+<div class="page" id="page-product">
+  <section class="fp"><div class="wrap fp-grid">
+    <div>
+      <span class="fp-crumb">Address Fill · Live · WooCommerce</span>
+      <h1>Complete checkout, without the typing.</h1>
+      <p class="lead">Help returning customers complete checkout faster through phone-based address retrieval, secure OTP verification and intelligent address assistance.</p>
+      <ul class="fp-list">
+        <li><span class="ci">✓</span>Phone-based customer recognition</li>
+        <li><span class="ci">✓</span>OTP verification</li>
+        <li><span class="ci">✓</span>30-day trusted session — no repeated OTP</li>
+        <li><span class="ci">✓</span>Cross-store address retrieval</li>
+        <li><span class="ci">✓</span>Consent-based address sharing</li>
+        <li><span class="ci">✓</span>Unified address management across participating merchants</li>
+        <li><span class="ci">✓</span>Seamless WooCommerce integration (Classic &amp; Checkout Blocks)</li>
+      </ul>
+      <div class="cta-row"><a href="#start" data-nav="start" data-do="tab:new" class="btn btn-primary">Get Address Fill</a><button data-do="scroll:p-features" class="btn btn-ghost">Explore Features</button></div>
+    </div>
+    <div class="fp-visual"><div class="fpanel">
+      <div class="fpanel-label">ADDRESS FILL — HOW IT WORKS</div>
+      <div class="flow">
+        <div class="flow-item"><span class="fn">1</span><div><div class="ft">Enter mobile number</div><div class="fd">Customer starts checkout with their phone number</div></div></div>
+        <div class="flow-item"><span class="fn">2</span><div><div class="ft">Verify with OTP or session</div><div class="fd">OTP, or an active 30-day trusted session</div></div></div>
+        <div class="flow-item"><span class="fn">3</span><div><div class="ft">Retrieve saved addresses</div><div class="fd">BigShip retrieves eligible saved addresses</div></div></div>
+        <div class="flow-item"><span class="fn">4</span><div><div class="ft">Permission &amp; consent</div><div class="fd">First-time cross-merchant users get the required consent notice</div></div></div>
+        <div class="flow-item"><span class="fn">5</span><div><div class="ft">Select or edit address</div><div class="fd">Customer chooses or edits an address</div></div></div>
+        <div class="flow-item"><span class="fn">6</span><div><div class="ft">Populate WooCommerce</div><div class="fd">Confirmed address fills the WooCommerce checkout</div></div></div>
+      </div>
+    </div></div>
+  </div></section>
+
+  <!-- CAPABILITIES (9) -->
+  <section class="section" id="p-features"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">Features</div><h2>Everything needed for a smarter checkout.</h2></div>
+    <div class="capgrid" id="cap-grid"></div>
+  </div></section>
+
+  <!-- ADDRESS INTELLIGENCE -->
+  <section class="section" style="background:#fff"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">Address Intelligence</div><h2>More than autofill. A smarter way to complete addresses.</h2><p>Three connected capabilities make Address Fill more than a simple address form.</p></div>
+    <div class="aig" id="aig-grid"></div>
+    <div class="note ok" style="max-width:620px;margin:22px auto 0;text-align:center"><b>The customer always reviews and confirms the final address.</b></div>
+  </div></section>
+
+  <!-- INTEGRATION (WooCommerce only, Phase 1) -->
+  <section class="section"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">Integration</div><h2>Available integration: WooCommerce.</h2><p>Address Fill installs onto your WooCommerce store through the paid BigShip connector and supports both checkout types.</p></div>
+    <div class="dg" style="max-width:720px">
+      <div class="card"><div class="icard-h" style="margin-bottom:8px"><span class="icard-ic">W</span><h3 style="font-size:19px">WooCommerce Classic Checkout</h3></div><p style="color:var(--muted)">Works with the standard WooCommerce checkout page.</p></div>
+      <div class="card"><div class="icard-h" style="margin-bottom:8px"><span class="icard-ic">W</span><h3 style="font-size:19px">WooCommerce Checkout Blocks</h3></div><p style="color:var(--muted)">Works with the block-based WooCommerce checkout.</p></div>
+    </div>
+    <div class="note warn" style="max-width:720px;margin:20px auto 0;text-align:center">Shopify and custom website integrations are not available in Phase 1 and cannot be purchased yet.</div>
+    <div class="cta-row" style="justify-content:center;margin-top:24px"><a href="#integrations" data-nav="integrations" class="btn btn-ghost">Integration details</a><a href="#developers" data-nav="developers" class="btn btn-ghost">Connector &amp; SDK docs</a></div>
+  </div></section>
+
+  <!-- MERCHANT DASHBOARD -->
+  <section class="section" style="background:#fff"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">Merchant Dashboard</div><h2>Everything you need to manage Address Fill.</h2></div>
+    <div class="dgl">
+      <div><b>Overview</b><span>View connected stores, authentication activity and address performance.</span></div>
+      <div><b>My Stores</b><span>Connect and manage multiple stores under one BigShip merchant account.</span></div>
+      <div><b>Address Fill</b><span>Configure login, recognition, address retrieval, suggestions and verification.</span></div>
+      <div><b>Customer Identity &amp; SSO</b><span>Manage authentication, trusted sessions and cross-store permissions.</span></div>
+      <div><b>Analytics</b><span>Track login success, customer recognition, address autofill, suggestions and verification.</span></div>
+      <div><b>API &amp; SDK</b><span>Access integration documentation, API keys, sandbox and developer tools.</span></div>
+      <div><b>Settings</b><span>Manage merchant preferences, store-level configurations and security.</span></div>
+    </div>
+  </div></section>
+
+  <!-- PRIVACY -->
+  <section class="section" id="privacy"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">Privacy by design</div><h2>A verified number is not the same as owning every address.</h2><p>Phone and OTP verification establish control of a phone number. They do not automatically establish ownership of every historical address associated with that number.</p></div>
+    <div class="dg">
+      <div class="card"><span class="badge soon">NOT HOW IT WORKS</span><div class="chain"><span class="c">Phone</span><i>→</i><span class="c">OTP</span><i>→</i><span class="c bad">Every historical address</span></div><p style="color:var(--muted)">We never expose every address tied to a phone number.</p></div>
+      <div class="card"><span class="badge beta">HOW IT WORKS</span><div class="chain"><span class="c">Phone</span><i>→</i><span class="c">OTP</span><i>→</i><span class="c good">Safe recognition</span><i>→</i><span class="c good">Eligibility &amp; consent</span><i>→</i><span class="c good">Eligible retrieval</span><i>→</i><span class="c good">Customer selection</span></div><p style="color:var(--muted)">No eligible match? The customer continues with normal manual address entry.</p></div>
+    </div>
+    <div class="uc" style="margin-top:20px">
+      <div><span>✓</span>Address retrieval requires appropriate eligibility and permission</div>
+      <div><span>✓</span>Cross-store authentication does not grant access to another store's address data</div>
+      <div><span>✓</span>Merchant-specific customer data remains isolated</div>
+      <div><span>✓</span>Customer-entered information always takes priority</div>
+      <div><span>✓</span>Verification suggests corrections; it never silently overwrites</div>
+      <div><span>✓</span>Customers can always enter their address manually</div>
+    </div>
+  </div></section>
+
+  <!-- FINAL CTA -->
+  <section class="final"><div class="wrap"><div class="final-box">
+    <h2>Get Address Fill for your WooCommerce store.</h2>
+    <p>Purchase, download the connector and activate — all through VaaS, BigShip's central merchant platform.</p>
+    <div class="cta-row" style="justify-content:center;position:relative;z-index:1"><a href="#start" data-nav="start" data-do="tab:new" class="btn btn-white">Get Address Fill</a><a href="#pricing" data-nav="pricing" class="btn btn-ghost" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">View pricing</a></div>
+  </div></div></section>
+</div>
+
+<!-- =================== ADDRESS INTELLIGENCE =================== -->
+<div class="page" id="page-address-intelligence"></div>
+
+<!-- =================== CX RISK =================== -->
+<div class="page" id="page-cx-risk"></div>
+
+<!-- =================== PRICING =================== -->
+<div class="page" id="page-pricing">
+  <section class="section"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">Pricing</div><h2>Pick the modules you need.</h2><p>BigShip Checkout is modular — enable Address Fill, Address Intelligence and CX Risk independently. Plans, prices and entitlements are configured by BigShip and shown during checkout in VaaS.</p></div>
+    <div class="icards" style="max-width:1000px;grid-template-columns:1fr 1fr 1fr" id="pricing-mods"></div>
+    <div class="card" style="max-width:720px;margin:26px auto 0">
+      <div class="pay">
+        <div><span>Pricing &amp; plans</span><b>Configured by BigShip · shown at VaaS checkout</b></div>
+        <div><span>Billing &amp; subscription</span><b>Managed in VaaS</b></div>
+        <div><span>Integration</span><b>WooCommerce (Classic &amp; Checkout Blocks)</b></div>
+        <div><span>Entitlements</span><b>Per-module, applied via the connector</b></div>
+      </div>
+      <button class="btn btn-primary" data-nav="start" data-do="tab:new" style="width:100%;justify-content:center;margin-top:16px">Get Started in VaaS</button>
+    </div>
+    <div class="note blue" style="max-width:720px;margin:20px auto 0;text-align:center">Exact plans, prices and discounts are set by BigShip and appear during VaaS checkout — VaaS is the only place to purchase, pay for and manage your subscription. No sample prices are shown in this prototype.</div>
+  </div></section>
+</div>
+
+<!-- =================== HOW IT WORKS =================== -->
+<div class="page" id="page-how">
+  <section class="section"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">How It Works</div><h2>One BigShip platform. One connected checkout experience.</h2><p>BigShip connects merchants, ecommerce stores and customers through a unified checkout infrastructure. Integrate once, manage multiple stores and give customers a consistent checkout experience.</p></div>
+    <div id="how-platform" style="max-width:820px;margin:0 auto"></div>
+  </div></section>
+
+  <section class="section" style="background:#fff"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">Customers experience a smarter checkout</div><h2>The customer checkout journey.</h2><p>With Address Fill enabled, customers move from phone number to confirmed address in a few taps — always in control, with manual entry available at any point.</p></div>
+    <div id="how-steps" style="max-width:780px;margin:0 auto"></div>
+  </div></section>
+
+  <section class="section integ"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">One platform. Multiple integrations.</div><h2>Works across your commerce stack.</h2></div>
+    <div class="integ-row" id="integ-how"></div>
+    <div class="cta-row" style="justify-content:center;margin-top:36px"><a href="#start" data-nav="start" data-do="tab:new" class="btn btn-primary">Get Started</a><a href="#integrations" data-nav="integrations" class="btn btn-ghost">See integrations</a></div>
+  </div></section>
+</div>
+
+<!-- =================== INTEGRATIONS =================== -->
+<div class="page" id="page-integrations">
+  <section class="section"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">Integrations</div><h2>WooCommerce is the Phase 1 integration.</h2><p>Address Fill is available today for WooCommerce. Other platforms are on the roadmap and cannot be purchased yet.</p></div>
+    <div class="icards" id="integ-cards"></div>
+    <div class="note blue" style="max-width:760px;margin:28px auto 0;text-align:center"><b>WooCommerce only in Phase 1.</b> Address Fill installs via the paid BigShip connector, sold exclusively through VaaS. Shopify, custom websites and mobile are shown for context and are not available as purchase options yet.</div>
+    <div class="cta-row" style="justify-content:center;margin-top:36px"><a href="#start" data-nav="start" data-do="tab:new" class="btn btn-primary">Get Started</a><a href="#developers" data-nav="developers" class="btn btn-ghost">Developer docs</a></div>
+  </div></section>
+</div>
+
+<!-- =================== DEVELOPERS =================== -->
+<div class="page" id="page-developers">
+  <section class="fp"><div class="wrap fp-grid" style="grid-template-columns:1fr;text-align:center;max-width:800px">
+    <div>
+      <span class="fp-crumb" style="margin-left:auto;margin-right:auto">Developers</span>
+      <h1>Build with BigShip. Integrate once. Scale across stores.</h1>
+      <p class="lead" style="margin-left:auto;margin-right:auto">Everything developers need to integrate, customise and manage BigShip checkout services.</p>
+      <div class="cta-row" style="justify-content:center"><a href="#start" data-nav="start" data-do="tab:new" class="btn btn-primary">Get API Access</a><a href="#integrations" data-nav="integrations" class="btn btn-ghost">View integrations</a></div>
+    </div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">Developer resources</div><h2>Everything you need to integrate.</h2></div>
+    <div class="icards" style="max-width:1080px;grid-template-columns:1fr 1fr 1fr" id="dev-res"></div>
+  </div></section>
+
+  <section class="section" style="background:#fff"><div class="wrap narrow" style="max-width:860px">
+    <div class="section-head" style="margin-bottom:26px"><div class="eyebrow">SDK &amp; API reference</div><h2>Install and integrate.</h2></div>
+    <div class="tabs" id="dev-tabs"></div>
+    <div id="dev-body"></div>
+    <div class="note warn" style="margin-top:22px"><b>Authentication &amp; security:</b> Never place server-side secrets in frontend code or public client SDKs. Publishable/client keys are safe for the browser; secret keys must stay on your server. All credentials shown in this prototype are mock examples.</div>
+    <div class="cta-row" style="justify-content:center;margin-top:28px"><a href="#resources" data-nav="resources" class="btn btn-ghost">View documentation</a><a href="#start" data-nav="start" data-do="tab:new" class="btn btn-primary">Get API Access</a></div>
+  </div></section>
+</div>
+
+<!-- =================== RESOURCES =================== -->
+<div class="page" id="page-resources">
+  <section class="section"><div class="wrap">
+    <div class="section-head"><div class="eyebrow">Resources</div><h2>Everything you need to understand and use BigShip.</h2><p>A central place for product information, implementation guidance and support.</p></div>
+    <div class="icards" style="max-width:1080px;grid-template-columns:1fr 1fr 1fr">
+      <div class="icard"><div class="icard-h"><span class="icard-ic">◱</span><h3>Product Overview</h3></div><p>Understand the BigShip platform and its four modules.</p><ul class="flowsteps"><li><b>✓</b>Address Fill</li><li><b>·</b>Smart COD <span class="badge soon" style="margin-left:4px">SOON</span></li><li><b>·</b>Prepaid Offers <span class="badge soon" style="margin-left:4px">SOON</span></li><li><b>·</b>Customer Engagement <span class="badge soon" style="margin-left:4px">SOON</span></li></ul><a class="fcard-link" data-nav="product" style="color:var(--f-addr)">Open product overview →</a></div>
+      <div class="icard"><div class="icard-h"><span class="icard-ic">▤</span><h3>Documentation</h3></div><p>Access product guides, setup instructions, feature explanations and integration documentation.</p><a class="fcard-link" data-nav="developers" style="color:var(--f-addr)">Open documentation →</a></div>
+      <div class="icard"><div class="icard-h"><span class="icard-ic">↔</span><h3>Integration Guides</h3></div><p>Learn how to connect and configure BigShip across supported ecommerce platforms.</p><a class="fcard-link" data-nav="integrations" style="color:var(--f-addr)">Open integration guides →</a></div>
+      <div class="icard"><div class="icard-h"><span class="icard-ic">?</span><h3>Help Centre</h3></div><p>Answers to common questions about merchant accounts, store connections, checkout configuration and integrations.</p><button class="fcard-link" data-toast="Help Centre — sample content in this prototype" style="color:var(--f-addr)">Visit Help Centre →</button></div>
+      <div class="icard"><div class="icard-h"><span class="icard-ic">Q</span><h3>FAQs</h3></div><p>Get answers about BigShip accounts, customer authentication, address services, security and platform compatibility.</p><button class="fcard-link" data-toast="FAQs — sample content in this prototype" style="color:var(--f-addr)">Read FAQs →</button></div>
+      <div class="icard"><div class="icard-h"><span class="icard-ic">✉</span><h3>Contact Support</h3></div><p>Get assistance with onboarding, integration, technical issues and product queries.</p><button class="fcard-link" data-toast="Support contact — illustrative in this prototype" style="color:var(--f-addr)">Contact support →</button></div>
+    </div>
+    <div class="cta-row" style="justify-content:center;margin-top:36px"><button class="btn btn-primary" data-toast="Help Centre — sample content in this prototype">Visit Help Centre</button><button class="btn btn-ghost" data-toast="Support contact — illustrative in this prototype">Contact Support</button></div>
+  </div></section>
+</div>
+<!-- =================== START / AUTH + ONBOARDING =================== -->
+<div class="page" id="page-start"><section class="section"><div class="wrap narrow">
+  <div class="section-head" style="margin-bottom:26px"><div class="eyebrow">VaaS · BigShip merchant platform</div><h2 id="start-title">Get started with BigShip Address Fill</h2></div>
+  <div class="stepper" id="stepper" style="display:none"></div>
+
+  <!-- CHOICE / TAB -->
+  <div class="sp on" data-p="choice">
+    <div class="tabs" id="auth-tabs" style="display:flex;justify-content:center;width:100%;margin:0 auto 22px;max-width:360px"></div>
+    <div id="auth-existing" class="card" style="display:none">
+      <h3 class="ph">Welcome back to BigShip.</h3>
+      <p class="pd">Log in to VaaS with your existing BigShip account to buy and manage Address Fill. Your BigShip Direct account and KYC status are recognised — no duplicate KYC.</p>
+      <div class="form">
+        <div class="fld"><label>Registered email or mobile number</label><input id="ex-id" type="text" placeholder="ops@demobrand.in"><div class="err">Enter your registered email or mobile.</div></div>
+        <div class="fld"><label>Password</label><input id="ex-pw" type="password" placeholder="••••••••"><div class="err">Enter your password.</div></div>
+        <div class="fld"><label>Prototype only — BigShip verification state</label><select id="exs"><option value="A">Verified business profile</option><option value="B">Verified partly, needs action</option><option value="C">No KYC / incomplete profile</option></select></div>
+        <button class="btn btn-primary" data-do="exauth" style="justify-content:center">Login with BigShip</button>
+        <p style="text-align:center;font-size:14px"><a style="color:var(--teal);font-weight:600;cursor:pointer" data-toast="Password reset link sent to your registered email (demo).">Forgot password?</a></p>
+      </div>
+      <div class="note blue" style="margin-top:4px">We will identify your existing <b>BigShip Merchant ID</b>, carry forward your business profile and verification status, and only ask for anything still missing. No duplicate account is created.</div>
+    </div>
+    <div id="auth-new" class="card">
+      <h3 class="ph">Create your BigShip account.</h3>
+      <p class="pd">Register for VaaS to purchase Address Fill, download the WooCommerce connector and manage your subscription.</p>
+      <div class="form">
+        <div class="fld"><label>Full name</label><input id="n-name" placeholder="Your full name"><div class="err">Enter your full name.</div></div>
+        <div class="fld"><label>Business email</label><input id="n-em" type="email" placeholder="you@brand.com"><div class="err">Enter a valid business email.</div></div>
+        <div class="g2">
+          <div class="fld"><label>Mobile number</label><input id="n-mob" type="tel" placeholder="+91"><div class="err">Enter your mobile number.</div></div>
+          <div class="fld"><label>OTP (demo: any 6 digits)</label><input id="n-otp" placeholder="6-digit code"><div class="err">Enter the 6-digit code.</div></div>
+        </div>
+        <div class="g2">
+          <div class="fld"><label>Password</label><input id="n-pw" type="password" placeholder="Create a password"><div class="err">Min 6 characters.</div></div>
+          <div class="fld"><label>Confirm password</label><input id="n-pw2" type="password" placeholder="Re-enter password"><div class="err">Passwords must match.</div></div>
+        </div>
+        <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);font-weight:500"><input id="n-terms" type="checkbox" style="width:18px;height:18px;margin-top:2px;flex:none"> I agree to the Terms of Service and Privacy Policy.</label>
+        <div class="fld" style="margin:0"><div class="err" id="n-terms-err">Please accept the terms to continue.</div></div>
+        <button class="btn btn-primary" data-do="acctok" style="justify-content:center">Create Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXISTING: profile carried forward -->
+  <div class="sp card" data-p="ex-profile">
+    <h3 class="ph">You are already a BigShip merchant.</h3>
+    <p class="pd">We have carried over your business profile. No need to register again.</p>
+    <div class="pay" id="prof-box"></div>
+    <div id="prof-msg"></div>
+    <button class="btn btn-primary" data-do="pan:connect" style="justify-content:center;margin-top:18px">Continue</button>
+  </div>
+
+  <!-- NEW STEP 1: business profile -->
+  <div class="sp card" data-p="n-prof">
+    <h3 class="ph">Step 1 — Business profile</h3>
+    <p class="pd">Tell us about your business. We will pre-fill more once your store is connected.</p>
+    <div class="form">
+      <div class="g2"><div class="fld"><label>Business / brand name</label><input id="bn" placeholder="Demo Brand"></div><div class="fld"><label>Business type</label><select id="btype"><option>Private Limited</option><option>Proprietorship</option><option>Partnership / LLP</option><option>Other</option></select></div></div>
+      <div class="fld"><label>Website URL</label><input id="burl" type="url" placeholder="https://yourstore.com"></div>
+      <div class="fld"><label>Business address</label><input id="pa" placeholder="Street, city, state, pincode"></div>
+      <div class="g2"><div class="fld"><label>Contact person</label><input id="pp" placeholder="Full name"></div><div class="fld"><label>Contact number</label><input id="pc" type="tel" placeholder="+91"></div></div>
+      <div class="g2"><div class="fld"><label>Business email</label><input id="pe2" type="email" placeholder="ops@brand.com"></div><div class="fld"><label>Country</label><select id="pctry"><option>India</option><option>United States</option><option>United Kingdom</option><option>Singapore</option><option>United Arab Emirates</option></select></div></div>
+      <button class="btn btn-primary" data-do="profok" style="justify-content:center">Continue</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: product & plan (VaaS purchase) -->
+  <div class="sp card" data-p="connect">
+    <h3 class="ph" id="connect-h">Step 2 — Choose your product &amp; plan</h3>
+    <p class="pd">Phase 1 offers Address Fill for WooCommerce. Purchase, payment and billing are handled in VaaS.</p>
+    <div id="buy-box"></div>
+    <button class="btn btn-primary" data-do="platgo" style="justify-content:center;margin-top:12px">Buy Address Fill via VaaS</button>
+    <div class="note blue" style="margin-top:14px">VaaS is the only place to purchase, pay for and manage your subscription. Exact plans and pricing are configured by BigShip and shown at VaaS checkout (simulated here).</div>
+  </div>
+
+  <!-- STEP 3: download & install WooCommerce connector -->
+  <div class="sp card" data-p="store">
+    <h3 class="ph">Step 3 — Download &amp; install the WooCommerce connector</h3>
+    <p class="pd">The paid BigShip connector is downloaded from VaaS and installed on your WooCommerce store.</p>
+    <div id="conn-box"></div>
+    <button class="btn btn-primary" data-do="storego" style="justify-content:center;margin-top:12px">Continue</button>
+  </div>
+
+  <!-- STEP 4: configure -->
+  <div class="sp card" data-p="configure">
+    <h3 class="ph">Step 4 — Configure Address Fill</h3>
+    <p class="pd">Choose which features to activate. You can change these any time from the dashboard.</p>
+    <div id="cfg-list"></div>
+    <button class="btn btn-primary" data-do="cfggo" style="justify-content:center;margin-top:8px">Continue</button>
+  </div>
+
+  <!-- STEP 5: test -->
+  <div class="sp card" data-p="test">
+    <h3 class="ph">Step 5 — Verify &amp; test</h3>
+    <p class="pd">BigShip verifies your subscription and entitlement, then you run the setup checklist before going live.</p>
+    <div id="test-box"></div>
+    <div class="cta-row" style="margin-top:16px"><button class="btn btn-primary" data-do="testgo" style="justify-content:center">Mark test complete &amp; continue</button></div>
+  </div>
+
+  <!-- STEP 6: go live -->
+  <div class="sp card" data-p="live">
+    <div style="text-align:center;padding:10px 0">
+      <div style="width:70px;height:70px;border-radius:20px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;margin:0 auto 20px"><svg viewBox="0 0 24 24" fill="none" style="width:34px;height:34px"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h3 class="ph" style="text-align:center">Your Address Fill subscription is active.</h3>
+      <p class="pd" style="text-align:center;max-width:38ch;margin-left:auto;margin-right:auto">Your WooCommerce store is connected and Address Fill is live. Manage everything from your VaaS dashboard.</p>
+      <button class="btn btn-primary" data-do="opendash" style="justify-content:center;margin:0 auto">Open VaaS Dashboard</button>
+    </div>
+  </div>
+</div></section></div>
+<!-- =================== MERCHANT DASHBOARD =================== -->
+<div class="page" id="page-app">
+  <div class="appwrap">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="appmain">
+      <div class="view" data-v="overview" id="v-overview"></div>
+      <div class="view" data-v="stores" id="v-stores"></div>
+      <div class="view" data-v="addressfill" id="v-addressfill"></div>
+      <div class="view" data-v="addressint" id="v-addressint"></div>
+      <div class="view" data-v="cxrisk" id="v-cxrisk"></div>
+      <div class="view" data-v="analytics" id="v-analytics"></div>
+      <div class="view" data-v="api" id="v-api"></div>
+      <div class="view" data-v="billing" id="v-billing"></div>
+      <div class="view" data-v="settings" id="v-settings"></div>
+      <div class="view" data-v="help" id="v-help"></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer" id="footer"><div class="wrap">
+  <div class="footer-top">
+    <div style="max-width:320px"><div class="brand" style="margin-bottom:14px">BigShip<small>Checkout</small></div><p style="font-size:14.5px;color:#99a2b2">A checkout intelligence platform — improve address quality, understand customer risk and make better checkout decisions, on your existing WooCommerce store.</p></div>
+    <div class="footer-cols">
+      <div class="footer-col"><h4>Products</h4><a data-nav="product">Address Fill</a><a data-nav="address-intelligence">Address Intelligence</a><a data-nav="cx-risk">CX Risk</a></div>
+      <div class="footer-col"><h4>Platform</h4><a data-nav="how">How It Works</a><a data-nav="integrations">Integrations</a><a data-nav="pricing">Pricing</a><a data-nav="start" data-do="tab:existing">VaaS Dashboard</a></div>
+      <div class="footer-col"><h4>Developers</h4><a data-nav="developers">WooCommerce Connector</a><a data-nav="developers">API Documentation</a><a data-nav="developers">SDKs</a><a data-nav="developers">Webhooks</a></div>
+      <div class="footer-col"><h4>Resources</h4><a data-toast="Help Centre — sample content in this prototype">Help Centre</a><a data-toast="FAQs — sample content in this prototype">FAQs</a><a data-toast="Support contact — illustrative in this prototype">Contact Support</a></div>
+      <div class="footer-col"><h4>Company</h4><a data-toast="About BigShip — illustrative in this prototype">About BigShip</a><a data-toast="Privacy Policy — illustrative in this prototype">Privacy Policy</a><a data-toast="Terms &amp; Conditions — illustrative in this prototype">Terms &amp; Conditions</a></div>
+    </div>
+  </div>
+  <div class="footer-bot"><span>© 2026 BigShip Address Fill · Prototype. Demo data only.</span><span>Privacy · Terms · Security</span></div>
+</div></footer>
+
+<div class="modal" id="modal"><div class="card"><span class="badge beta" id="m-badge">INFO</span><h3 style="font-size:24px;margin:14px 0 8px" id="m-t"></h3><p style="color:var(--muted);margin-bottom:20px" id="m-d"></p><div class="cta-row"><button class="btn btn-ghost" data-close>Close</button><button class="btn btn-primary" data-close id="m-b">Got it</button></div></div></div>
+<div class="modal" id="wz"><div class="card"><h3 style="font-size:22px" id="wz-t"></h3><div class="wz" id="wz-s"></div><p style="color:var(--muted)" id="wz-d"></p><div class="cta-row" style="margin-top:18px" id="wz-b"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(t){var e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){e.style.display='none'},2600)}
+function modal(id,on){$(id).classList.toggle('open',on)}
+function cls(s){return String(s).replace(/[^A-Za-z]/g,'')}
+function info(t,d,badge){$('#m-badge').textContent=badge||'INFO';$('#m-t').textContent=t;$('#m-d').textContent=d;modal('#modal',true)}
+
+/* ---------- ICONS ---------- */
+var IC={
+ phone:'<rect x="6" y="2.5" width="12" height="19" rx="3" stroke="currentColor" stroke-width="2"/><path d="M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ user:'<circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 20c1.5-4 5-5 8-5s6.5 1 8 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ key:'<circle cx="8" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M11.5 12H21l-2 2 2 2M15 12v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ pin:'<path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/>',
+ sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+ shield:'<path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ lock:'<rect x="4" y="10" width="16" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="2"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/>',
+ store:'<path d="M4 9l1-5h14l1 5M5 9v11h14V9M4 9h16" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ gear:'<circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ help:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ card:'<rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/>',
+ id:'<rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="11" r="2" stroke="currentColor" stroke-width="2"/><path d="M14 10h4M14 13h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ gauge:'<path d="M4 19a8 8 0 1116 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 19l4-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/>',
+ star:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+};
+function svg(k){return '<svg viewBox="0 0 24 24" fill="none">'+(IC[k]||'')+'</svg>'}
+/* module-tile icons (front-page product tiles) */
+var MIC={
+ addr:'<path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/>',
+ cod:'<rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/>',
+ prepaid:'<path d="M20.6 11.4L12.6 3.4A2 2 0 0011.2 3H5a2 2 0 00-2 2v6.2a2 2 0 00.6 1.4l8 8a2 2 0 002.8 0l4.2-4.2a2 2 0 000-2.8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/>',
+ eng:'<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+ ads:'<path d="M4 10v4a1 1 0 001 1h3l5 4V5L8 9H5a1 1 0 00-1 1z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M18 9a4 4 0 010 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ cart:'<path d="M3 4h2l2.4 11h10l1.8-7H6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.5" fill="currentColor"/><circle cx="17" cy="19" r="1.5" fill="currentColor"/>',
+ returns:'<path d="M20 11a7 7 0 10-2 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ popup:'<rect x="4" y="4" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2"/><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2" fill="var(--c-soft)"/>',
+ visibility:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>',
+ shipping:'<path d="M3 6h11v9H3zM14 9h4l3 3v3h-7" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="18" r="1.6" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="1.6" stroke="currentColor" stroke-width="2"/>',
+ finance:'<ellipse cx="12" cy="6.5" rx="7" ry="3" stroke="currentColor" stroke-width="2"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" stroke="currentColor" stroke-width="2"/>'
+};
+
+/* ---------- CONTENT DATA ---------- */
+/* 9 detailed capabilities (Product page), each with sub-bullets */
+var CAP=[
+ ['phone','01','Phone-based Customer Login','Password-free customer authentication using mobile number and one-time password (OTP).',['Mobile number-based login','OTP verification','New and returning customer journeys','Secure authentication and verification states']],
+ ['user','02','Anonymous Visitor Identification','Recognise eligible returning visitors without requiring them to manually log in every time.',['Returning visitor identification','Eligible session recognition','Reduced repeated login steps','Seamless continuation of the checkout journey']],
+ ['id','03','Customer Recognition','Recognise returning customers across participating BigShip-connected stores.',['Returning customer identification','Recognition of eligible customer sessions','Faster repeat checkout','Access to eligible saved information with permissions']],
+ ['key','04','Single Sign-On (SSO)','One BigShip identity across participating merchant stores.',['Authenticate across connected stores','Reduce repeated OTP where permitted','Create separate merchant-specific sessions','Support cross-store customer recognition','Respect data isolation and customer permissions']],
+ ['lock','05','Trusted Sessions','Make repeat visits faster while maintaining security.',['Remember eligible authenticated devices','Reduce repeated OTP requests','Secure session expiry and renewal','Re-authentication when required','Allow session revocation']],
+ ['pin','06','Address Fill & Autofill','Retrieve eligible saved customer addresses and automatically populate checkout fields.',['Saved address retrieval','Multiple saved address support','Address selection by the customer','Automatic population of relevant fields','Add, edit or manually enter an address']],
+ ['sparkle','07','Address Suggestions & Autocomplete','Help customers complete their addresses while typing.',['Real-time address suggestions','Pincode and locality-based suggestions','City, state and postal-code assistance','Street and locality suggestions where available','Customer-controlled selection and editing']],
+ ['shield','08','Address Verification','Check address completeness and consistency before confirmation.',['Address completeness checks','Pincode, city and state consistency checks','Identification of missing or inconsistent info','Suggested corrections for problematic addresses','Clear Verified / Needs Attention / Unable states']],
+ ['gear','09','Customer Profile & Consent Management','Keep customer identity and address information secure and permission-based.',['Customer identity and profile management','Permission-based address retrieval','Separate consent for cross-store reuse','Customer-controlled selection and editing','Session and access revocation']]
+];
+/* compact feature cards (home) derived from CAP */
+var FEAT=CAP.map(function(c){return [c[0],c[1],c[2],c[3]]});
+/* address intelligence trio */
+var AIG=[
+ ['pin','Address Autofill','Retrieve eligible saved addresses and automatically fill checkout fields.'],
+ ['sparkle','Address Suggestions','Suggest relevant address details as customers type or edit their addresses.'],
+ ['shield','Address Verification','Check address completeness and consistency, identify potential issues and recommend corrections before confirmation.']
+];
+var BENEFITS=[
+ ['01','Reduce manual address typing'],['02','Improve mobile checkout experience'],['03','Make repeat purchases faster'],
+ ['04','Improve address completeness'],['05','Reduce avoidable address-entry errors'],['06','Maintain customer control over selection'],
+ ['07','Integrate without replacing your platform']
+];
+var HOW=[
+ ['phone','Customer enters phone number','The checkout starts with just a mobile number.'],
+ ['lock','Verify with OTP or existing session','Customer verifies using a one-time password, or an eligible trusted session skips repeat OTP.'],
+ ['user','BigShip recognises the customer','Safe recognition checks for an eligible match — a verified number alone never unlocks every old address.'],
+ ['pin','Saved addresses retrieved where permitted','Eligible saved addresses are shown, subject to consent and eligibility.'],
+ ['sparkle','Suggestions or manual entry','The customer uses address suggestions while typing, or enters details manually.'],
+ ['shield','Address verification runs','Completeness and consistency are checked and corrections are suggested.'],
+ ['grid','Customer reviews and confirms','Every field stays editable. What the customer confirms always wins.'],
+ ['card','Proceed with checkout','Address confirmed — on to shipping and payment.']
+];
+/* platforms: key, short mark, label */
+var PLAT=[
+ ['shopify','S','Shopify'],
+ ['woo','W','WooCommerce'],
+ ['custom','{ }','Custom Website / APIs'],
+ ['mobile','◰','Mobile Application']
+];
+function platLabel(k){for(var i=0;i<PLAT.length;i++)if(PLAT[i][0]===k)return PLAT[i][2];return k}
+function platMark(k){for(var i=0;i<PLAT.length;i++)if(PLAT[i][0]===k)return PLAT[i][1];return '•'}
+
+var INTEG=[
+ {k:'shopify',mark:'S',name:'Shopify',type:'Official Shopify App',desc:'Connect your Shopify store using the BigShip Shopify integration.',bullets:['Connect and authorise your Shopify store','Configure supported checkout features','Enable Address Fill','Manage store-level settings','Monitor integration status'],cta:'Explore Shopify Integration'},
+ {k:'woo',mark:'W',name:'WooCommerce',type:'Official WordPress Plugin',desc:'Integrate BigShip using the official WooCommerce plugin.',bullets:['Install the BigShip plugin','Connect your BigShip merchant account','Configure checkout features','Support for Classic Checkout and Checkout Blocks','Manage settings through the merchant dashboard'],cta:'Explore WooCommerce Integration'},
+ {k:'custom',mark:'{ }',name:'Custom Websites',type:'JavaScript SDK + REST APIs',desc:'Integrate BigShip into your own ecommerce website using our JavaScript SDK and REST APIs.',bullets:['JavaScript SDK','REST API integration','Domain verification','Sandbox and production environments','Custom checkout integration','Event and webhook support'],cta:'Explore Custom Integration'},
+ {k:'mobile',mark:'◰',name:'Mobile Applications',type:'Mobile SDKs + APIs',desc:'Bring BigShip checkout capabilities to your mobile applications.',bullets:['Android SDK','iOS SDK','React Native SDK','Flutter SDK','Common authentication and address APIs'],cta:'Explore Mobile Integration'}
+];
+/* How BigShip Works — platform steps */
+var PLATSTEPS=[
+ ['01','Create Your BigShip Account','Sign in using your existing BigShip merchant account or create a new account. Existing BigShip merchants can reuse their existing merchant profile.'],
+ ['02','Connect Your Stores','Connect Shopify, WooCommerce, custom websites or mobile applications to your BigShip account. Manage multiple stores from one central dashboard.'],
+ ['03','Enable Checkout Modules','Activate the BigShip capabilities you need for your connected stores. Address Fill is the first available module; others can be introduced as they become available.'],
+ ['04','Customers Experience a Smarter Checkout','Customers interact with the enabled BigShip features directly on the merchant\u2019s store — they authenticate, complete their address and continue through the merchant\u2019s checkout.'],
+ ['05','Manage Everything in One Dashboard','Monitor integrations, configure modules, manage stores and access performance analytics from one BigShip merchant account.']
+];
+/* Developer resources cards */
+var DEVRES=[
+ ['code','API Documentation','Explore BigShip APIs for authentication, customer identity, address services, merchant management and checkout integrations.',[]],
+ ['grid','SDKs','Platform-specific tools to integrate BigShip into your applications.',['JavaScript SDK','Android SDK','iOS SDK','React Native SDK','Flutter SDK']],
+ ['lock','Authentication & Security','Secure your integrations using controlled authentication and access mechanisms.',['API authentication','Secure token management','Sandbox and production credentials','Domain and application verification','Consent and permission management']],
+ ['sparkle','Webhooks & Events','Receive event notifications for supported customer and checkout activities.',['Authentication events','Customer recognition events','Address-related events','Integration status events','Error and failure notifications']],
+ ['shield','Testing & Sandbox','Test integrations before going live.',['Sandbox environment','Test credentials','Sample customer journeys','Integration testing','Error handling and debugging']],
+ ['id','Integration Guides','Step-by-step documentation for connecting BigShip with Shopify, WooCommerce, custom websites and mobile applications.',[]]
+];
+
+/* feature toggle definitions (7) */
+var FEATKEYS=[
+ ['otp','Phone OTP Login','Verify customers with phone number and OTP.'],
+ ['recog','Customer Recognition','Recognise returning customers for a faster checkout.'],
+ ['sso','Single Sign-On','Allow BigShip identity across participating stores.'],
+ ['fill','Address Fill','Retrieve eligible saved addresses for selection and editing.'],
+ ['suggest','Address Suggestions','Suggest address details while the customer types.'],
+ ['verify','Address Verification','Check completeness and suggest corrections before confirmation.'],
+ ['trusted','Trusted Sessions','Reduce repeat OTP on eligible trusted devices.']
+];
+
+/* ---------- STATE ---------- */
+var DEFAULT={
+ authed:false, existing:false, flow:'new', verif:'Not Started', biz:'', mid:'', email:'', country:'India',
+ plats:[], conn:{}, purchased:false, connDownloaded:false, cfgDone:false, testDone:false, live:false, tab:'overview', choose:false, env:'sandbox',
+ modules:{addr:true,ai:true,cx:false},
+ aiCfg:{enabled:true,autoFlag:true,blockIncomplete:false},
+ cxCfg:{enabled:true,codRestrict:false,threshold:'high',prepaidIncentive:true},
+ cxPolicy:{low:'both',medium:'both_incentive',high:'cod_off'},
+ feat:{otp:true,recog:true,sso:true,fill:true,suggest:true,verify:true,trusted:true},
+ af:{retrieve:true,select:true,edit:true,save:true,autocomplete:true,verifyOn:true,showCorr:true,allowConfirm:true,manualFallback:true},
+ idset:{otpResend:true,trustedDays:'30',ssoShare:false,consentReuse:true},
+ stores:[]
+};
+var S;
+function loadS(){try{var r=sessionStorage.getItem('bsaf');if(r){S=JSON.parse(r);return}}catch(e){}S=JSON.parse(JSON.stringify(DEFAULT))}
+function saveS(){try{sessionStorage.setItem('bsaf',JSON.stringify(S))}catch(e){}}
+loadS();
+
+var EX={biz:'Demo Brand Pvt Ltd',mid:'BS-DEMO-104233',email:'ops@demobrand.in',type:'Private Limited',
+ gst:'27ABCDE1234F1Z5',pan:'ABCDE1234F',addr:'12 Demo Park, Andheri East, Mumbai 400093',
+ person:'A. Demo (Director)',phone:'+91 98200 •••23'};
+
+/* sample store metrics */
+var SNAME={shopify:'Demo Fashion Store',woo:'Demo Home Store',custom:'Demo Web Checkout',mobile:'Demo Shopping App'};
+var SMET={
+ shopify:{s:52000,otp:86,recog:68,fill:71,comp:76,sug:58,ver:81,corr:63,man:21,edit:18},
+ woo:{s:31000,otp:80,recog:62,fill:64,comp:69,sug:52,ver:77,corr:59,man:27,edit:22},
+ custom:{s:18000,otp:77,recog:55,fill:59,comp:67,sug:49,ver:74,corr:55,man:33,edit:25},
+ mobile:{s:24000,otp:88,recog:71,fill:73,comp:78,sug:61,ver:83,corr:66,man:19,edit:16}
+};
+function newStore(k,name){var m=SMET[k]||{s:12000,otp:78,recog:58,fill:60,comp:68,sug:50,ver:75,corr:57,man:30,edit:23};
+ var idp=k==='mobile'?'app_':'store_';
+ return {name:name||SNAME[k]||('New '+platLabel(k)),plat:k,id:idp+Math.random().toString(36).slice(2,8),
+  url:k==='mobile'?'com.demo.'+(k):(k==='custom'?'checkout.demobrand.in':'demo-'+k+'.myshop.in'),
+  conn:'Connected',af:'Live',last:'Just now',demo:true,m:m}}
+
+/* front-page 4 module tiles: Address Fill (live) + 3 upcoming, flowing colour scheme */
+var MODULES=[
+ ['addr','Address Fill','Complete checkout, without the typing.','Phone-based address retrieval, OTP verification and address assistance for WooCommerce. Available now.',1],
+ ['cod','Smart COD','Make COD smarter.','Use customer and order signals to decide when partial COD makes more sense.',0],
+ ['prepaid','Prepaid Offers','Give customers a reason to pay online.','Turn COD intent into prepaid orders with relevant offers at checkout.',0],
+ ['eng','Customer Engagement','Stay connected beyond checkout.','Reach customers through WhatsApp, email and automated calls across the order journey.',0]
+];
+function moduleCard(m,i){var live=m[4],link;
+ if(live)link='<a class="fcard-link" href="#product" data-nav="product">Explore Address Fill <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
+ else link='<button class="fcard-link" data-soon="'+m[1]+'">Coming Soon <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+ return '<article class="fcard'+(live?' live':'')+'" data-c="'+m[0]+'"><span class="fcard-step">0'+(i+1)+'</span><span class="fcard-ic"><svg viewBox="0 0 24 24" fill="none">'+MIC[m[0]]+'</svg></span><div class="eb">'+m[1]+' <span class="badge '+(live?'live':'soon')+'">'+(live?'LIVE':'COMING SOON')+'</span></div><h3>'+m[2]+'</h3><p>'+m[3]+'</p>'+link+'</article>'}
+var SOON={'Smart COD':'Make COD smarter with customer and order signals.','Prepaid Offers':'Turn COD intent into prepaid orders with offers at checkout.','Customer Engagement':'Reach customers across WhatsApp, email and calls.'};
+
+/* seven added product-opportunity tiles (navy/blue/grey palette, NOT COVERED) */
+var NEWMODULES=[
+ ['ads','Ads Intelligence','Kwik Ads','Improve advertising performance and ROAS.',['Meta Ads audience targeting','Shopper-data signals for advertising','Lookalike audiences','Ad performance analytics and optimisation'],'NOT COVERED'],
+ ['cart','Smart Cart','GoKwik Cart','Increase average order value before checkout.',['Smart cart experience','Product recommendations','Upselling and cross-selling','Pre-checkout nudges'],'NOT COVERED'],
+ ['returns','Returns & Exchanges','Return Prime','Manage post-purchase returns and exchanges.',['Return management','Exchange management','Refund workflows','Return analytics and revenue recovery'],'NOT COVERED'],
+ ['popup','AI Popups','Kwik AI Popups','Convert website visitors into potential customers.',['AI-powered popups','Lead capture','Exit-intent offers','Personalised discounts and conversion nudges'],'NOT COVERED'],
+ ['visibility','AI Visibility','Kwik GEO','Improve brand visibility on AI-powered search platforms.',['AI search visibility','Brand discovery across AI platforms','AI referral traffic insights','Generative Engine Optimisation'],'NOT COVERED'],
+ ['shipping','Shipping Intelligence','Kwik Ship','Improve shipping operations and reduce RTO.',['Shipping intelligence','Delivery optimisation','RTO reduction insights','Shipment-related insights'],'NOT COVERED AS A SEPARATE PRODUCT'],
+ ['finance','Merchant Finance','Kwik Finance','Provide financial assistance to ecommerce businesses.',['Working capital','Performance marketing financing','Inventory expansion funding','Revenue-based financing'],'NOT COVERED']
+];
+function newTileCard(m,idx){
+ var num=('0'+(idx+5)).slice(-2);
+ var sep=m[5].indexOf('SEPARATE')>-1;
+ var note=sep?'<span class="tnote">Not covered as a separate product</span>':'';
+ return '<article class="fcard ntile" data-c="addr"><span class="fcard-step">'+num+'</span>'+
+  '<span class="fcard-ic"><svg viewBox="0 0 24 24" fill="none">'+MIC[m[0]]+'</svg></span>'+
+  '<div class="eb"><span class="tbench">Benchmark: '+m[2]+'</span> <span class="badge soon">NOT COVERED</span></div>'+
+  '<h3>'+m[1]+'</h3>'+note+'<p>'+m[3]+'</p>'+
+  '<ul class="tfeat">'+m[4].map(function(f){return '<li>'+f+'</li>'}).join('')+'</ul></article>';
+}
+
+/* ---------- RENDER PUBLIC ---------- */
+function featCard(f){return '<article class="fcard"><span class="fcard-step">'+f[1]+'</span><span class="fcard-ic">'+svg(f[0])+'</span><h3>'+f[2]+'</h3><p>'+f[3]+'</p></article>'}
+function capCard(c){return '<article class="capcard"><div class="top"><span class="ic">'+svg(c[0])+'</span><span class="n">'+c[1]+'</span></div><h3>'+c[2]+'</h3><p>'+c[3]+'</p><ul>'+c[4].map(function(b){return '<li>'+b+'</li>'}).join('')+'</ul></article>'}
+function aigCard(a){return '<div class="card"><span class="fcard-ic" style="--c:var(--f-addr);--c-soft:var(--f-addr-soft);background:var(--f-addr-soft);color:var(--f-addr);margin-bottom:16px">'+svg(a[0])+'</span><h3 style="font-size:19px;margin-bottom:8px">'+a[1]+'</h3><p style="color:var(--muted);font-size:15px">'+a[2]+'</p></div>'}
+function pinIcon(){return '<svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/></svg>'}
+function ck(){return '<svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
+function featuredAddressFill(){
+ var feats=['Phone + OTP login','Saved-address retrieval','30-day trusted sessions','WooCommerce — Classic & Blocks'];
+ return '<article class="featprod">'+
+  '<div class="fx-l">'+
+   '<div class="fx-eyebrow"><span class="ic">'+pinIcon()+'</span><b>Address Fill</b><span class="badge live">LIVE</span></div>'+
+   '<h2>Complete checkout, without the typing.</h2>'+
+   '<p class="fx-desc">Phone-based address retrieval, secure OTP verification and intelligent address assistance — so returning customers finish checkout in a few taps. Available now for WooCommerce.</p>'+
+   '<ul class="fx-feats">'+feats.map(function(f){return '<li><span class="ck">'+ck()+'</span>'+f+'</li>'}).join('')+'</ul>'+
+   '<div class="fx-cta"><a href="#product" data-nav="product" class="btn btn-blue">Explore Address Fill <span class="ar">→</span></a><a href="#pricing" data-nav="pricing" class="btn btn-ghost">View pricing</a></div>'+
+  '</div>'+
+  '<div class="fx-r"><div class="afx">'+
+   '<div class="afx-h"><span class="mk"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h11M12 7l5 5-5 5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>BigShip Address Fill</b><span class="sdk">SDK</span></div>'+
+   '<div class="afx-b">'+
+     '<div class="afx-row"><span class="dot">'+ck()+'</span>Mobile verified<small>+91 ••••• 43210</small></div>'+
+     '<div class="afx-addr"><small>DELIVERY ADDRESS · FILLED</small><div class="l"><b>Aarav Sharma</b><br>Flat 5B, Sea View, 42 Demo Road<br>Mumbai, Maharashtra 400050</div></div>'+
+     '<div class="afx-go">'+ck()+' Address filled into checkout</div>'+
+   '</div>'+
+  '</div></div>'+
+ '</article>';
+}
+/* ======================= THREE MODULES ======================= */
+var CKR='<svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var MODS3=[
+ {k:'addr',nav:'product',c:'--f-addr',cs:'--f-addr-soft',icon:'pin',eyebrow:'Module 1',name:'Address Fill',
+  tag:'Recognise returning customers and populate their saved address at checkout.',
+  bullets:['Returning-customer recognition','OTP &amp; 30-day trusted sessions','Eligible saved-address retrieval','Customer-controlled selection &amp; manual entry'],link:'Explore Address Fill'},
+ {k:'ai',nav:'address-intelligence',c:'--teal',cs:'--tint',icon:'shield',eyebrow:'Module 2',name:'Address Intelligence',
+  tag:'Score address quality and completeness, with reasons, before fulfilment.',
+  bullets:['Address completeness checks','PIN code validation','City &amp; state consistency','Quality score with actionable reasons'],link:'Explore Address Intelligence'},
+ {k:'cx',nav:'cx-risk',c:'--f-cod',cs:'--f-cod-soft',icon:'gauge',eyebrow:'Module 3',name:'CX Risk',
+  tag:'Understand order risk and make better COD and prepaid decisions.',
+  bullets:['Explainable order-risk indicators','Eligible COD &amp; prepaid history','RTO &amp; cancellation patterns','Merchant-configurable COD policy'],link:'Explore CX Risk'}
+];
+function modTile(m){return '<article class="mtile" style="--c:var('+m.c+');--c-soft:var('+m.cs+')" data-nav="'+m.nav+'">'+
+  '<span class="mic">'+svg(m.icon)+'</span><div class="meyebrow">'+m.eyebrow+'</div><h3>'+m.name+'</h3><p>'+m.tag+'</p>'+
+  '<ul>'+m.bullets.map(function(b){return '<li>'+CKR+b+'</li>'}).join('')+'</ul>'+
+  '<span class="mlink">'+m.link+' <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></article>';}
+if($('#cards-pub'))$('#cards-pub').innerHTML=MODS3.map(modTile).join('');
+if($('#pricing-mods'))$('#pricing-mods').innerHTML=MODS3.map(function(m){var mk=m.k==='addr'?'◱':m.k==='ai'?'◈':'◐';return '<div class="icard"><div class="icard-h"><span class="icard-ic" style="background:var('+m.cs+');color:var('+m.c+')">'+mk+'</span><h3>'+m.name+'</h3><span class="badge live" style="margin-left:auto">LIVE</span></div><p>'+m.tag+'</p><ul class="flowsteps">'+m.bullets.map(function(b){return '<li><b>✓</b>'+b+'</li>'}).join('')+'</ul><button class="btn btn-blue sm" data-nav="start" data-do="tab:new">Add module →</button></div>'}).join('');
+if($('#cap-grid'))$('#cap-grid').innerHTML=CAP.map(capCard).join('');
+if($('#aig-grid'))$('#aig-grid').innerHTML=AIG.map(aigCard).join('');
+if($('#benefits-grid'))$('#benefits-grid').innerHTML=BENEFITS.map(function(b){return '<div><span>'+b[0]+'</span>'+b[1]+'</div>'}).join('');
+var VAAS=['Product purchase','Subscription &amp; billing','Connected store management','Connector download','Module configuration','Usage &amp; analytics'];
+if($('#vaas-grid'))$('#vaas-grid').innerHTML=VAAS.map(function(v,i){return '<div><span>0'+(i+1)+'</span>'+v+'</div>'}).join('');
+var TRUST=['Customers select &amp; edit their address','OTP verifies the number, not blanket access','Consent &amp; eligibility checks','Merchant-specific data isolation','Explainable scores &amp; indicators','Manual checkout always available'];
+if($('#trust-grid'))$('#trust-grid').innerHTML=TRUST.map(function(v){return '<div><span>'+CKR+'</span>'+v+'</div>'}).join('');
+
+/* home flow — 5-step platform flow across modules */
+(function(){var steps=[['user','Customer checkout','Shopper reaches your WooCommerce checkout'],['code','BigShip processing','Eligible signals processed on BigShip\'s backend'],['sparkle','Intelligence results','Address fill, quality score &amp; risk indicators'],['gear','Merchant action','Your configured rules &amp; manual review'],['grid','Checkout decision','Address filled · fulfilment &amp; COD decision']];
+ var h='';steps.forEach(function(s,i){h+='<div class="jstep"><div class="jstep-n">'+svg(s[0])+'<span class="ix">'+(i+1)+'</span></div><p>'+s[1]+'</p></div>';
+ if(i<steps.length-1)h+='<div class="jarrow"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'});
+ if($('#flow-home'))$('#flow-home').innerHTML=h})();
+
+/* ======================= MODULE PAGES (AI + CX) ======================= */
+var MODPAGE={
+ ai:{c:'--teal',cs:'--tint',icon:'shield',crumb:'Module 2 · Address Intelligence',name:'Address Intelligence',
+  headline:'Score every address before you ship.',
+  lead:'Address Intelligence evaluates address quality and completeness, flags missing or inconsistent information and explains why — so you can act before fulfilment.',
+  bullets:['Address completeness','PIN code validation','City &amp; state consistency','Missing landmark / locality detection','Address quality score','Actionable reasons &amp; recommendations'],
+  feats:[['shield','Completeness checks','Detects missing house/flat number, locality or landmark that commonly cause failed deliveries.'],['pin','PIN code validation','Validates the PIN code format and checks it against the stated city and state.'],['grid','City &amp; state consistency','Flags mismatches between PIN code, city and state in the entered address.'],['sparkle','Quality score','A clear 0–100 address quality score for every order, grouped into High, Needs attention and Incomplete.'],['help','Reasons, not just a number','Every score comes with the specific reasons behind it — never an unexplained score.'],['gear','Suggested actions','Recommends corrections and lets you confirm or request an improved address — without overwriting the customer.']],
+  how:[['Customer enters address','At WooCommerce checkout, or via Address Fill.'],['BigShip checks quality','Completeness and consistency are evaluated on the backend.'],['Score + reasons returned','A quality score with contributing reasons for the order.'],['Merchant reviews flagged orders','Needs-attention and incomplete orders surface in the dashboard.'],['Confirm or request improvement','Suggest a correction — the customer\'s entry is never silently changed.']],
+  privacy:'Address Intelligence suggests corrections rather than silently changing customer-entered information. Every score is explained by its contributing reasons.',
+  visual:function(){return '<div class="fpanel"><div class="fpanel-label">ORDER #DS-10482 · ADDRESS REVIEW</div>'+
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><span class="scorepill" style="background:#fff3e1;color:#b45f06">62</span><div><b style="color:var(--navy)">Needs attention</b><div style="font-size:12.5px;color:var(--muted)">Address quality score</div></div></div>'+
+    '<div class="reasonlist">'+
+    '<div class="ri bad"><span class="ic">!</span><div>Missing flat / house number</div></div>'+
+    '<div class="ri warn"><span class="ic">!</span><div>PIN 560038 — locality looks inconsistent with city</div></div>'+
+    '<div class="ri good"><span class="ic">'+CKR+'</span><div>City &amp; state match</div></div>'+
+    '</div><div class="note warn" style="margin-top:12px">Suggested: request a flat/house number before dispatch.</div></div>';}},
+ cx:{c:'--f-cod',cs:'--f-cod-soft',icon:'gauge',crumb:'Module 3 · CX Risk',name:'CX Risk',
+  headline:'Know the risk before you accept the order.',
+  lead:'CX Risk evaluates order risk from eligible customer history and order signals, with explainable indicators — so you can make confident COD and prepaid decisions.',
+  bullets:['Customer / order risk indicators','Eligible COD &amp; prepaid history','Delivery &amp; RTO patterns','Explainable risk indicators','Merchant-configurable COD policies','Neutral handling of new customers'],
+  feats:[['gauge','Order risk score','A Low / Medium / High risk category for each order, driven by eligible signals.'],['card','COD &amp; prepaid history','Uses appropriately available payment and fulfilment history — never unnecessary personal data.'],['chart','RTO &amp; cancellation patterns','Surfaces return-to-origin and cancellation signals relevant to the order.'],['help','Explainable indicators','Shows the specific indicators behind each risk category — no black box.'],['gear','Configurable COD policy','You decide how Low / Medium / High risk maps to COD and prepaid availability.'],['user','New-customer handling','Insufficient history is treated neutrally — never auto-classified as high risk.']],
+  how:[['Order at checkout','A shopper places an order on your WooCommerce store.'],['BigShip evaluates signals','Eligible, authorised signals are scored on the backend.'],['Risk score + indicators','A risk category with contributing indicators is returned.'],['Your policy applies','Your configured COD / prepaid rules decide the outcome.'],['Decision at checkout','The connector applies the merchant-authorised payment availability.']],
+  privacy:'CX Risk uses only appropriately available and authorised data and shows explainable indicators. New customers with insufficient history are handled neutrally — not flagged high risk. The BigShip backend computes the decision; the connector only applies the merchant-authorised result.',
+  visual:function(){return '<div class="fpanel"><div class="fpanel-label">ORDER #DS-10517 · RISK REVIEW</div>'+
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><span class="riskpill" style="background:#fff3e1;color:#b45f06"><span class="dot" style="background:#f59016"></span>MEDIUM</span><div><b style="color:var(--navy)">Order risk</b><div style="font-size:12.5px;color:var(--muted)">Based on eligible signals</div></div></div>'+
+    '<div class="reasonlist">'+
+    '<div class="ri warn"><span class="ic">!</span><div>2 of last 5 COD orders returned (RTO)</div></div>'+
+    '<div class="ri good"><span class="ic">'+CKR+'</span><div>Address quality: High</div></div>'+
+    '<div class="ri good"><span class="ic">'+CKR+'</span><div>1 successful prepaid order</div></div>'+
+    '</div><div class="note warn" style="margin-top:12px">Policy: offer prepaid incentive · COD allowed.</div></div>';}}
+};
+function renderModulePage(key){var m=MODPAGE[key];if(!m)return;var el=$('#page-'+(key==='ai'?'address-intelligence':'cx-risk'));if(!el||el.dataset.built)return;
+ var ck='<svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ var html='<section class="fp" style="--c:var('+m.c+');--c-soft:var('+m.cs+')"><div class="wrap fp-grid">'+
+  '<div><span class="fp-crumb" style="--c:var('+m.c+');--c-soft:var('+m.cs+')">'+m.crumb+'</span>'+
+   '<h1>'+m.headline+'</h1><p class="lead">'+m.lead+'</p>'+
+   '<ul class="fp-list">'+m.bullets.map(function(b){return '<li><span class="ci" style="background:var('+m.cs+');color:var('+m.c+')">✓</span>'+b+'</li>'}).join('')+'</ul>'+
+   '<div class="cta-row"><a href="#start" data-nav="start" data-do="tab:new" class="btn btn-primary">Get Started</a><a href="#pricing" data-nav="pricing" class="btn btn-ghost">View pricing</a></div></div>'+
+   '<div class="fp-visual">'+m.visual()+'</div></div></section>'+
+  '<section class="section"><div class="wrap"><div class="section-head"><div class="eyebrow">Capabilities</div><h2>What '+m.name+' does.</h2></div>'+
+   '<div class="capgrid">'+m.feats.map(function(f){return '<article class="capcard"><div class="top"><span class="ic" style="background:var('+m.cs+');color:var('+m.c+')">'+svg(f[0])+'</span></div><h3>'+f[1]+'</h3><p>'+f[2]+'</p></article>'}).join('')+'</div></div></section>'+
+  '<section class="section" style="background:#fff"><div class="wrap"><div class="section-head"><div class="eyebrow">How it works</div><h2>From checkout to decision.</h2></div>'+
+   '<div style="max-width:780px;margin:0 auto">'+m.how.map(function(s,i){return '<div class="row" style="align-items:flex-start"><div style="width:44px;height:44px;border-radius:12px;background:var('+m.cs+');color:var('+m.c+');display:grid;place-items:center;flex:none;font-family:Bricolage Grotesque;font-weight:700;font-size:17px">'+(i+1)+'</div><div class="nm"><b style="font-size:16px">'+s[0]+'</b><span style="font-size:14.5px">'+s[1]+'</span></div></div>'}).join('')+'</div></div></section>'+
+  '<section class="section"><div class="wrap"><div class="note blue" style="max-width:760px;margin:0 auto;text-align:center"><b>Privacy by design.</b> '+m.privacy+'</div>'+
+   '<div class="cta-row" style="justify-content:center;margin-top:26px"><a href="#integrations" data-nav="integrations" class="btn btn-ghost">WooCommerce integration</a><a href="#start" data-nav="start" data-do="tab:new" class="btn btn-primary">Get Started</a></div></div></section>';
+ el.innerHTML=html;el.dataset.built='1';}
+renderModulePage('ai');renderModulePage('cx');
+
+/* how it works full (8) */
+$('#how-steps').innerHTML=HOW.map(function(s,i){return '<div class="row" style="align-items:flex-start"><div style="width:44px;height:44px;border-radius:12px;background:var(--f-addr-soft);color:var(--f-addr);display:grid;place-items:center;flex:none;font-family:Bricolage Grotesque;font-weight:700;font-size:17px">'+(i+1)+'</div><div class="nm"><b style="font-size:16px">'+s[1]+'</b><span style="font-size:14.5px">'+s[2]+'</span></div></div>'}).join('');
+
+/* integration pills + cards */
+var INTEGPILLS=INTEG.map(function(i){return '<div class="integ-pill"><span class="im">'+i.mark+'</span>'+i.name+'</div>'}).join('');
+if($('#integ'))$('#integ').innerHTML=INTEGPILLS;
+if($('#integ-how'))$('#integ-how').innerHTML=INTEGPILLS;
+if($('#integ-cards')){
+ var ORDER=['woo','shopify','custom','mobile'];
+ var byk={};INTEG.forEach(function(i){byk[i.k]=i});
+ $('#integ-cards').innerHTML=ORDER.map(function(k){var i=byk[k];var live=k==='woo';
+  return '<div class="icard"'+(live?'':' style="opacity:.92"')+'><div class="icard-h"><span class="icard-ic">'+i.mark+'</span><h3>'+i.name+'</h3>'+
+   (live?'<span class="badge live" style="margin-left:auto">AVAILABLE</span>':'<span class="badge soon" style="margin-left:auto">PHASE 2+</span>')+'</div>'+
+   '<div class="type">'+i.type+'</div><p>'+i.desc+'</p>'+
+   '<ul class="flowsteps">'+i.bullets.map(function(f){return '<li><b>'+(live?'✓':'·')+'</b>'+f+'</li>'}).join('')+'</ul>'+
+   (live
+     ? '<button class="btn btn-blue sm" data-nav="start" data-do="tab:new">Get Address Fill →</button>'
+     : '<button class="btn btn-ghost sm" disabled style="opacity:.7;cursor:not-allowed">Not available in Phase 1</button>')+
+   '</div>'}).join('');
+}
+
+/* How BigShip Works — platform steps */
+if($('#how-platform'))$('#how-platform').innerHTML=PLATSTEPS.map(function(s){
+ var extra='';
+ if(s[0]==='03')extra='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">'+
+   '<span class="chip Live">Address Fill — Live</span>'+
+   '<span class="chip" data-soon="Smart COD" style="cursor:pointer">Smart COD — Coming Soon</span>'+
+   '<span class="chip" data-soon="Prepaid Offers" style="cursor:pointer">Prepaid Offers — Coming Soon</span>'+
+   '<span class="chip" data-soon="Customer Engagement" style="cursor:pointer">Customer Engagement — Coming Soon</span></div>';
+ return '<div class="row" style="align-items:flex-start"><div style="width:48px;height:48px;border-radius:13px;background:var(--f-addr-soft);color:var(--f-addr);display:grid;place-items:center;flex:none;font-family:Bricolage Grotesque;font-weight:700;font-size:17px">'+s[0]+'</div><div class="nm"><b style="font-size:16px">'+s[1]+'</b><span style="font-size:14.5px">'+s[2]+'</span>'+extra+'</div></div>'}).join('');
+
+/* Developer resources cards */
+if($('#dev-res'))$('#dev-res').innerHTML=DEVRES.map(function(d){
+ return '<div class="icard"><div class="icard-h"><span class="icard-ic">'+svg(d[0])+'</span><h3>'+d[1]+'</h3></div><p>'+d[2]+'</p>'+
+  (d[3].length?'<ul class="flowsteps">'+d[3].map(function(b){return '<li><b>✓</b>'+b+'</li>'}).join('')+'</ul>':'')+'</div>'}).join('');
+
+/* ---------- SDK / API CONTENT ---------- */
+var SDK=[
+ ['woo','WooCommerce Connector','# Download the paid connector .zip from VaaS',
+  ['WordPress Admin -> Plugins -> Add Plugin -> Upload Plugin',
+   'Upload bigship-address-fill.zip, then Activate','',
+   '// In the BigShip connector settings:',
+   '1. Connect your BigShip account',
+   '2. Authorise this WooCommerce store',
+   '3. BigShip verifies your subscription & entitlement','',
+   '// Supported checkout types:',
+   '- WooCommerce Classic Checkout',
+   '- WooCommerce Checkout Blocks'],
+  'The connector is a paid component sold only through VaaS — never from the WordPress Plugin Directory. It supports both Classic Checkout and Checkout Blocks.'],
+ ['js','JavaScript SDK','npm install @bigship/address-fill',
+  ['import { AddressFill } from \'@bigship/address-fill\';','',
+   'const af = AddressFill.init({','  clientKey: \'pk_sandbox_DEMO_xxx\', // publishable, safe in browser','  env: \'sandbox\'','});','',
+   '// Mount on your checkout','af.mount(\'#checkout-address\', {','  onConfirm: (address) => console.log(address)','});'],
+  'Works with React, Next.js and plain JavaScript. Use your publishable client key in the browser.'],
+ ['rest','REST APIs','curl https://api.bigship.demo/v1/address/verify',
+  ['curl -X POST https://api.bigship.demo/v1/address/verify \\','  -H "Authorization: Bearer sk_sandbox_DEMO_xxx" \\','  -H "Content-Type: application/json" \\','  -d \'{','    "line1": "42 Demo Road, Bandra West",','    "city": "Mumbai",','    "pincode": "400050"','  }\'','',
+   '// Server-side only — never expose sk_ keys in the browser.'],
+  'Server-to-server endpoints for recognition, retrieval and verification. Use the secret key on your backend only.'],
+ ['android','Android SDK','implementation "ai.bigship:address-fill:1.0.0"',
+  ['// build.gradle','dependencies {','  implementation "ai.bigship:address-fill:1.0.0"','}','',
+   '// Kotlin','val af = BigShipAddressFill.init(','  context,','  clientKey = "pk_sandbox_DEMO_xxx"',')','af.start(activity)'],
+  'Native Android integration for authentication and address services.'],
+ ['ios','iOS SDK','pod \'BigShipAddressFill\'',
+  ['// Podfile','pod \'BigShipAddressFill\'','',
+   '// Swift','let af = BigShipAddressFill(','  clientKey: "pk_sandbox_DEMO_xxx"',')','af.present(from: self)'],
+  'Native iOS integration via CocoaPods or Swift Package Manager.'],
+ ['rn','React Native','npm install @bigship/address-fill-rn',
+  ['import { BigShipAddressFill } from \'@bigship/address-fill-rn\';','',
+   '<BigShipAddressFill','  clientKey="pk_sandbox_DEMO_xxx"','  env="sandbox"','  onConfirm={(addr) => setAddress(addr)}','/>'],
+  'Cross-platform React Native component.'],
+ ['flutter','Flutter','flutter pub add bigship_address_fill',
+  ['// pubspec.yaml -> bigship_address_fill: ^1.0.0','',
+   'import \'package:bigship_address_fill/bigship_address_fill.dart\';','',
+   'BigShipAddressFill(','  clientKey: \'pk_sandbox_DEMO_xxx\',','  env: Env.sandbox,','  onConfirm: (addr) => setState(() => _addr = addr),',');'],
+  'Flutter widget for Android and iOS.'],
+ ['hook','Webhooks','POST https://yourapp.com/webhooks/bigship',
+  ['// Example event payload','{','  "event": "address.verified",','  "store_id": "store_demo1",','  "data": {','    "status": "verified",','    "corrections_suggested": false','  },','  "signature": "whsig_DEMO_xxx"','}','',
+   '// Verify the signature with your webhook secret (server-side).'],
+  'Subscribe to events like address.verified, customer.recognised and session.created. Verify signatures server-side.']
+];
+function codeBlock(lines){return '<div class="code"><button class="cp" data-copy>Copy</button>'+esc(lines.join('\n'))+'</div>'}
+function sdkContent(k){var s;for(var i=0;i<SDK.length;i++)if(SDK[i][0]===k)s=SDK[i];if(!s)return '';
+ return '<p style="color:var(--muted);margin-bottom:14px">'+s[4]+'</p>'+
+  '<div class="sec-t" style="margin-bottom:8px">Install</div>'+codeBlock([s[2]])+
+  '<div class="sec-t" style="margin:18px 0 8px">Example</div>'+codeBlock(s[3])}
+
+/* public developers tabs */
+function renderDevTabs(active){active=active||'woo';
+ $('#dev-tabs').innerHTML=SDK.map(function(s){return '<button data-dev="'+s[0]+'" class="'+(s[0]===active?'on':'')+'">'+s[1]+'</button>'}).join('');
+ $('#dev-body').innerHTML=sdkContent(active)}
+
+
+/* ---------- ROUTER ---------- */
+var pages=['home','product','address-intelligence','cx-risk','pricing','how','integrations','developers','resources','start','app'],pend=null;
+function show(n){if(pages.indexOf(n)<0)n='home';
+ pages.forEach(function(p){$('#page-'+p).classList.toggle('active',p===n)});
+ document.body.classList.toggle('authed',n==='app');
+ $('#mobile').classList.remove('open');document.body.style.overflow='';
+ if(n==='app'){if(!S.authed){location.hash='start';return}renderApp()}
+ if(n==='developers')renderDevTabs($('#dev-tabs button.on')?$('#dev-tabs button.on').dataset.dev:'woo');
+ if(n==='start')renderStart();
+ window.scrollTo(0,0)}
+function go(n,d){pend=d;if(location.hash==='#'+n){show(n);if(pend){act(pend);pend=null}}else location.hash=n}
+window.addEventListener('hashchange',function(){show((location.hash||'#home').slice(1));if(pend){act(pend);pend=null}});
+
+/* ---------- AUTH + ONBOARDING ---------- */
+function renderStart(){ if(S.authFocus!=='existing'&&S.authFocus!=='new')S.authFocus='new';
+ if(!$('#page-start .sp.on'))pan('choice');
+ if($('#page-start .sp[data-p=choice]').classList.contains('on'))renderAuthTabs()}
+function renderAuthTabs(){
+ $('#auth-tabs').innerHTML='<button data-authtab="new" class="'+(S.authFocus==='new'?'on':'')+'" style="flex:1;justify-content:center">New merchant</button><button data-authtab="existing" class="'+(S.authFocus==='existing'?'on':'')+'" style="flex:1;justify-content:center">Existing BigShip</button>';
+ $('#auth-new').style.display=S.authFocus==='new'?'':'none';
+ $('#auth-existing').style.display=S.authFocus==='existing'?'':'none';
+ $('#start-title').textContent=S.authFocus==='existing'?'Welcome back to BigShip':'Get started with BigShip Address Fill'}
+function startTab(v){S.authFocus=v==='existing'?'existing':'new';pan('choice');renderAuthTabs()}
+
+var PM={'ex-profile':0,'n-prof':0,'connect':1,'store':2,'configure':3,'test':4,'live':5};
+function pan(id){$$('#page-start .sp').forEach(function(e){e.classList.toggle('on',e.dataset.p===id)});
+ var st=$('#stepper'),L=['Business profile','Product & plan','Connector','Configure','Verify & test','Go live'],n=PM[id];
+ if(id==='choice'){st.style.display='none'}else{st.style.display='';st.innerHTML=L.map(function(l,i){return '<span class="'+(i===n?'on':i<n?'done':'')+'">'+(i+1)+' '+l+'</span>'}).join('')}
+ var h={
+  'ex-profile':function(){var b=S.verif!=='Verified';
+   $('#prof-box').innerHTML=[['Business name',EX.biz],['Business type',EX.type],['Registered details',b?'GSTIN not on file':'GSTIN '+EX.gst],['Contact',EX.person+' · '+EX.phone],['Business address',EX.addr],['BigShip Merchant ID',S.mid||EX.mid],['KYC / verification','<span class="chip '+cls(S.verif)+'">'+S.verif+'</span>']].map(function(r){return '<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join('');
+   $('#prof-msg').innerHTML=S.verif==='Verified'?'<div class="note ok" style="margin-top:18px"><b>Your BigShip Direct account and KYC are recognised in VaaS.</b><br>We carried your verified business information forward — no duplicate account and no repeat KYC.</div>':'<div class="note warn" style="margin-top:18px"><b>'+(S.verif==='Action Required'?'A few verification details need your attention.':'Some onboarding details are still required.')+'</b><br>We will only ask for what is missing — the Address Fill shopper experience does not require duplicate KYC.</div>'},
+  'connect':function(){
+   var mi={addr:['Address Fill','Saved-address retrieval at checkout','--f-addr'],ai:['Address Intelligence','Address quality scoring &amp; actions','--teal'],cx:['CX Risk','Order risk &amp; COD decisions','--f-cod']};
+   $('#buy-box').innerHTML='<div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:10px">Select the modules to purchase</div>'+
+    Object.keys(mi).map(function(k){var on=S.modules[k];return '<div class="row" style="align-items:center;margin-bottom:10px"><span class="icard-ic" style="flex:none;background:var('+mi[k][2]+'1a);color:var('+mi[k][2]+')">'+(k==='addr'?'◱':k==='ai'?'◈':'◐')+'</span><div class="nm"><b>'+mi[k][0]+'</b><span>'+mi[k][1]+'</span></div><div class="sw'+(on?' on':'')+'" data-mod="'+k+'"></div></div>'}).join('')+
+    '<div class="row" style="align-items:center;margin-bottom:10px"><span class="icard-ic" style="flex:none">W</span><div class="nm"><b>WooCommerce integration</b><span>Classic Checkout &amp; Checkout Blocks — the only Phase 1 integration.</span></div><span class="chip Connected">Included</span></div>'+
+    '<div class="pay" style="margin-top:4px"><div><span>Plan &amp; pricing</span><b>Configured by BigShip · shown at VaaS checkout</b></div><div><span>Billing</span><b>Managed in VaaS</b></div>'+(S.purchased?'<div><span>Status</span><b style="color:var(--green)">Purchased ✓</b></div>':'')+'</div>'},
+  'store':function(){var dl=S.connDownloaded,auth=S.conn.woo;
+   $('#conn-box').innerHTML=
+    '<div class="row"><div class="nm"><b>1 · Download WooCommerce connector</b><span>Paid connector ZIP · sold exclusively through VaaS.</span></div>'+(dl?'<span class="chip Connected">Downloaded</span>':'<button class="btn btn-primary sm" data-do="dlconn">Download connector (.zip)</button>')+'</div>'+
+    '<div class="wz" style="margin:12px 0"><div class="'+(dl?'done':'')+'">'+(dl?'✓ ':'')+'Install via WordPress Admin → Plugins → Add Plugin → Upload Plugin</div><div class="'+(dl?'done':'')+'">'+(dl?'✓ ':'')+'Activate the BigShip connector</div></div>'+
+    '<div class="row"><div class="nm"><b>2 · Connect BigShip account &amp; authorise store</b><span>'+(auth?'Store authorised · entitlement verified by BigShip':'Connect your BigShip account and authorise your WooCommerce store.')+'</span></div>'+(auth?'<span class="chip Connected">Authorised</span>':'<button class="btn btn-primary sm" data-do="authstore"'+(dl?'':' disabled style="opacity:.6;cursor:not-allowed"')+'>Connect &amp; authorise</button>')+'</div>'+
+    '<div class="note blue" style="margin-top:10px">The connector is a paid integration component sold only through VaaS — not via the WordPress Plugin Directory. Connections here are <b>simulated</b>.</div>'},
+  'configure':function(){var h='';
+   if(S.modules.addr){h+='<div style="font-size:13px;font-weight:700;color:var(--f-addr);margin:4px 0 8px">Address Fill</div>'+FEATKEYS.slice(0,4).map(function(f){return togRow(f[0],f[1],f[2],S.feat[f[0]])}).join('');}
+   if(S.modules.ai){h+='<div style="font-size:13px;font-weight:700;color:var(--teal);margin:16px 0 8px">Address Intelligence</div>'+togRow2('ai','autoFlag','Flag low-quality addresses','Surface needs-attention and incomplete orders in the dashboard.')+togRow2('ai','blockIncomplete','Hold incomplete addresses','Ask for an improved address before fulfilment (recommended off at launch).');}
+   if(S.modules.cx){h+='<div style="font-size:13px;font-weight:700;color:var(--f-cod);margin:16px 0 8px">CX Risk</div>'+togRow2('cx','codRestrict','Enable risk-based COD controls','Let your COD policy restrict COD for high-risk orders.')+togRow2('cx','prepaidIncentive','Offer prepaid incentive on medium risk','Nudge medium-risk orders toward prepaid.');}
+   if(!h)h='<div class="note warn">Select at least one module in the previous step.</div>';
+   $('#cfg-list').innerHTML=h+'<div class="note" style="margin-top:12px">You can change all module settings later in the dashboard. Scores and risk decisions are computed on the BigShip backend.</div>'},
+  'test':function(){var cl=[['VaaS account ready',true],['Address Fill purchased',S.purchased],['Connector downloaded',S.connDownloaded],['Store authorised',!!S.conn.woo],['Subscription &amp; entitlement verified',S.purchased&&!!S.conn.woo],['Address Fill configured',S.cfgDone],['Test completed',S.testDone]];
+   $('#test-box').innerHTML='<div class="cl card" style="margin:0">'+cl.map(function(x){return '<div class="'+(x[1]?'ok':'')+'"><i>'+(x[1]?'✓':'○')+'</i><span>'+x[0]+'</span></div>'}).join('')+'</div>'}
+ };
+ if(h[id])h[id]();window.scrollTo(0,0);saveS()}
+function connectHint(k){return {shopify:'Install app → authorise → detect store',woo:'Install plugin → connect credentials → authorise',custom:'Enter URL → verify domain → generate credentials',mobile:'Enter app name → select SDK → register'}[k]||'Authorise to continue'}
+function togRow(key,title,desc,on){return '<div class="tog"><div class="tl"><b>'+title+'</b><span>'+desc+'</span></div><div class="sw'+(on?' on':'')+'" data-feat="'+key+'"></div></div>'}
+function togRow2(grp,key,title,desc){var store=grp==='ai'?S.aiCfg:S.cxCfg;var on=store[key];return '<div class="tog"><div class="tl"><b>'+title+'</b><span>'+desc+'</span></div><div class="sw'+(on?' on':'')+'" data-cfg2="'+grp+'.'+key+'"></div></div>'}
+
+/* validation helpers */
+function bad(id,on){$('#'+id).closest('.fld').classList.toggle('bad',on);return !on}
+function validNew(){var ok=true;
+ ok=bad('n-name',!$('#n-name').value.trim())&&ok;
+ ok=bad('n-em',!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('#n-em').value))&&ok;
+ ok=bad('n-mob',$('#n-mob').value.trim().length<6)&&ok;
+ ok=bad('n-otp',!/^\d{6}$/.test($('#n-otp').value.trim()))&&ok;
+ ok=bad('n-pw',$('#n-pw').value.length<6)&&ok;
+ ok=bad('n-pw2',$('#n-pw2').value!==$('#n-pw').value||!$('#n-pw2').value)&&ok;
+ var terms=$('#n-terms').checked;$('#n-terms-err').style.display=terms?'none':'block';if(!terms)ok=false;
+ return ok}
+
+/* onboarding actions */
+function act(a){if(!a)return;var p=a.split(':'),k=p[0],v=p.slice(1).join(':');
+ if(k==='scroll'){var e=$('#'+v);if(e)e.scrollIntoView({behavior:'smooth'});return}
+ if(k==='tab'){go('start');startTab(v);return}
+ if(k==='app'){S.tab=v;saveS();renderApp();return}
+ if(k==='logout'){S.authed=false;if(!S.authFocus)S.authFocus='new';$$('#page-start .sp').forEach(function(e){e.classList.toggle('on',e.dataset.p==='choice')});var sp=$('#stepper');if(sp)sp.style.display='none';saveS();toast('Logged out');return}
+ if(k==='pan'){pan(v);return}
+ if(k==='exauth'){
+   if(!$('#ex-id').value.trim()){bad('ex-id',true);return}bad('ex-id',false);
+   if(!$('#ex-pw').value){bad('ex-pw',true);return}bad('ex-pw',false);
+   var c=$('#exs').value;S.verif=c==='A'?'Verified':c==='B'?'Action Required':'Not Started';
+   S.existing=true;S.flow='ex';S.biz=EX.biz;S.mid=EX.mid;S.email=EX.email;
+   S.plats=[];S.conn={};S.purchased=false;S.connDownloaded=false;S.cfgDone=false;S.testDone=false;S.live=false;S.stores=[];S.modules={addr:true,ai:true,cx:false};
+   pan('ex-profile');saveS();return}
+ if(k==='acctok'){if(!validNew())return;
+   S.existing=false;S.flow='new';S.verif='Not Started';
+   S.biz='';S.mid='BS-'+Math.random().toString(36).slice(2,8).toUpperCase();S.email=$('#n-em').value;
+   S.plats=[];S.conn={};S.purchased=false;S.connDownloaded=false;S.cfgDone=false;S.testDone=false;S.live=false;S.stores=[];S.modules={addr:true,ai:true,cx:false};
+   pan('n-prof');saveS();return}
+ if(k==='profok'){S.biz=$('#bn').value.trim()||'Demo Brand';S.country=$('#pctry').value;pan('connect');saveS();return}
+ if(k==='platgo'){if(!S.modules.addr&&!S.modules.ai&&!S.modules.cx)return toast('Select at least one module');S.plats=['woo'];S.purchased=true;pan('store');toast('Modules purchased via VaaS (simulated)');saveS();return}
+ if(k==='dlconn'){S.connDownloaded=true;pan('store');toast('WooCommerce connector downloaded (simulated)');saveS();return}
+ if(k==='dlconn2'){S.connDownloaded=true;saveS();toast('WooCommerce connector downloaded — install via WordPress Admin (simulated)');return}
+ if(k==='authstore'){if(!S.connDownloaded)return toast('Download the connector first');S.conn.woo=true;pan('store');toast('BigShip account connected · store authorised (simulated)');saveS();return}
+ if(k==='storego'){if(!S.purchased)return toast('Purchase Address Fill via VaaS first');if(!S.connDownloaded)return toast('Download the WooCommerce connector first');if(!S.conn.woo)return toast('Connect and authorise your WooCommerce store to continue');
+   S.stores=[newStore('woo')];pan('configure');saveS();return}
+ if(k==='cfggo'){S.cfgDone=true;pan('test');saveS();return}
+ if(k==='testgo'){S.testDone=true;S.live=true;S.stores.forEach(function(s){s.af='Live'});pan('live');saveS();return}
+ if(k==='opendash'){S.authed=true;S.tab='overview';saveS();go('app');return}
+ if(k==='activate'){S.live=true;S.stores.forEach(function(s){s.af='Live'});S.tab='overview';saveS();renderApp();toast('Modules activated');return}
+ if(k==='savepolicy'){saveS();toast('CX Risk policy saved (demo)');return}
+ if(k==='addstore'){S.choose=true;S.tab='stores';saveS();renderApp();return}
+}
+
+/* ---------- STORE CONNECT WIZARD (dashboard) ---------- */
+var WZSTEPS={
+ shopify:[['Install BigShip app','Install the BigShip app from the Shopify App Store.'],['Authorise store','Approve the requested access scopes.'],['Detect store','We detect your store and link it to your BigShip account.'],['Configure Address Fill','Enable the features you want at checkout.'],['Test checkout','We run a test checkout to confirm it works.']],
+ woo:[['Install plugin','Install and activate the BigShip plugin in WordPress.'],['Connect credentials','Enter / connect your BigShip account credentials.'],['Authorise store','Authorise the connection.'],['Configure Address Fill','Choose Classic Checkout or Checkout Blocks and enable features.'],['Test checkout','Run a test checkout to confirm.']],
+ custom:[['Enter website URL','Tell us the domain to connect.'],['Verify domain','Verify ownership of the domain.'],['Generate credentials','Create your publishable and secret keys.'],['Add SDK / API','Install the SDK or call the REST API.'],['Test in sandbox','Confirm it works in sandbox, then go live.']],
+ mobile:[['Enter app name','Name the mobile application.'],['Select SDK','Android, iOS, React Native or Flutter.'],['Register application','Register the app and generate credentials.'],['Add SDK','Add the SDK and integrate auth + address services.'],['Test & publish','Test, then publish to the store.']]
+};
+var W={};
+function wiz(k,name){W={k:k,name:name||('New '+platLabel(k)),i:0,steps:WZSTEPS[k]};drawWiz();modal('#wz',true)}
+function drawWiz(){var n=W.steps.length;$('#wz-t').textContent='Connect '+platLabel(W.k);
+ $('#wz-s').innerHTML=W.steps.map(function(s,i){return '<div class="'+(i===W.i?'on':i<W.i?'done':'')+'">'+(i<W.i?'✓ ':(i+1)+'. ')+s[0]+'</div>'}).join('');
+ if(W.i<n){$('#wz-d').textContent=W.steps[W.i][1];$('#wz-b').innerHTML='<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" data-wnext>'+(W.i===n-1?'Run test':'Continue')+'</button>'}
+ else{$('#wz-d').innerHTML='<b style="color:var(--green)">Address Fill is live on '+esc(W.name)+'.</b> This is a simulated connection.';$('#wz-b').innerHTML='<button class="btn btn-primary" data-wdone>Done</button>'}}
+
+/* ---------- DASHBOARD ---------- */
+var NAV=[
+ ['overview','Overview','grid'],['stores','Stores','store'],
+ ['addressfill','Address Fill','pin'],['addressint','Address Intelligence','shield'],['cxrisk','CX Risk','gauge'],
+ ['analytics','Analytics','chart'],['api','API & Developer Tools','code'],
+ ['billing','Billing & Plans','card'],['settings','Settings','gear'],['help','Help & Support','help']
+];
+function agg(list){var t=list.reduce(function(a,s){return a+s.m.s},0)||1;
+ function w(k){return Math.round(list.reduce(function(a,s){return a+s.m[k]*s.m.s},0)/t)}
+ return {sessions:list.reduce(function(a,s){return a+s.m.s},0),otp:w('otp'),recog:w('recog'),fill:w('fill'),comp:w('comp'),sug:w('sug'),ver:w('ver'),corr:w('corr'),man:w('man'),edit:w('edit')}}
+function fmt(n){return n>=1000?(Math.round(n/100)/10)+'K':String(n)}
+
+function renderApp(){
+ if(!S.authed){location.hash='start';return}
+ if(!NAV.some(function(x){return x[0]===S.tab}))S.tab='overview';
+ $('#who').textContent=S.biz||'Demo Brand';
+ $('#sidebar').innerHTML='<div class="sb-brand">VaaS · BigShip Checkout</div>'+NAV.slice(0,6).map(navBtn).join('')+'<div class="sb-sep"></div>'+NAV.slice(6).map(navBtn).join('');
+ $$('.view').forEach(function(v){v.classList.toggle('on',v.dataset.v===S.tab)});
+ var R={overview:vOverview,stores:vStores,addressfill:vAddressFill,addressint:vAddressInt,cxrisk:vCxRisk,analytics:vAnalytics,api:vApi,billing:vBilling,settings:vSettings,help:vHelp};
+ if(R[S.tab])R[S.tab]();saveS();window.scrollTo(0,0)}
+function navBtn(x){return '<button data-do="app:'+x[0]+'" class="'+(x[0]===S.tab?'on':'')+'">'+svg(x[2])+x[1]+'</button>'}
+
+/* ===== demo data for module dashboards (clearly sample) ===== */
+var DEMO={
+ orders:48250,
+ ai:{high:63,attention:27,incomplete:10,
+   reasons:[['Missing flat / house number',38],['PIN–city mismatch',24],['No landmark / locality',19],['Incomplete street',12],['Invalid PIN format',7]],
+   trend:[58,60,59,61,62,63,63,63],
+   sample:[['#DS-10482',62,'Needs attention'],['#DS-10477',88,'High'],['#DS-10463',41,'Incomplete'],['#DS-10459',92,'High'],['#DS-10450',66,'Needs attention']]},
+ cx:{low:64,medium:26,high:10,
+   indicators:[['Prior RTO on COD',41],['First-time COD customer',28],['High-value COD order',17],['Address quality low',9],['Multiple recent cancellations',5]],
+   trend:[9,11,10,12,10,11,10,10],
+   sample:[['#DS-10517','Medium'],['#DS-10510','Low'],['#DS-10498','High'],['#DS-10491','Low'],['#DS-10488','Medium']]}
+};
+function modOn(k){return S.modules&&S.modules[k]}
+function vOverview(){var a=agg(S.stores),n=S.stores.length,active=S.stores.filter(function(s){return s.af==='Live'}).length;
+ var purchased=['addr','ai','cx'].filter(function(k){return modOn(k)}).length;
+ var cl=[['Account created',true],['Store connected',n>0],['Subscription purchased',S.purchased],['Connector installed',S.connDownloaded],['Store authorised',!!S.conn.woo],['Modules configured',S.cfgDone],['Modules active',S.live]];
+ var rdy=cl.every(function(x){return x[1]});
+ var mnames={addr:'Address Fill',ai:'Address Intelligence',cx:'CX Risk'};
+ $('#v-overview').innerHTML='<h1>Welcome, '+esc(S.biz||'Demo Brand')+'</h1><p class="sub">Your BigShip Checkout overview, managed in VaaS. <span class="badge demo">SAMPLE DATA</span></p>'+
+  (!rdy?'<div class="card cl" style="margin-bottom:20px">'+cl.map(function(x,i){return '<div class="'+(x[1]?'ok':'')+'"><i>'+(x[1]?'✓':'○')+'</i><span style="flex:1">'+x[0]+'</span>'+(x[1]||i!==6?'':'<button class="btn btn-primary sm" data-do="activate">Activate</button>')+'</div>'}).join('')+'</div>':'<div class="note ok" style="margin:0 0 20px"><b>Your purchased modules are active across your connected store(s).</b></div>')+
+  '<div class="kpis">'+[
+   ['Connected stores',n,''],['Purchased modules',purchased,''],['Active modules',S.live?purchased:0,''],['Orders processed',fmt(DEMO.orders),'last 30 days'],
+   ['Address Fill usage',modOn('addr')?a.fill+'%':'—','of eligible checkouts'],['High-quality addresses',modOn('ai')?DEMO.ai.high+'%':'—','Address Intelligence'],['Low-risk orders',modOn('cx')?DEMO.cx.low+'%':'—','CX Risk'],['High-risk orders',modOn('cx')?DEMO.cx.high+'%':'—','CX Risk']
+  ].map(function(k){return '<div class="kpi"><span>'+k[0]+'</span><b>'+k[1]+'</b>'+(k[2]?'<div class="d up">'+k[2]+'</div>':'')+'</div>'}).join('')+'</div>'+
+  '<div class="panel"><div class="panel-h"><h3>Modules</h3><span class="badge demo">SAMPLE</span></div>'+
+   ['addr','ai','cx'].map(function(k){var on=modOn(k);return '<div class="row" style="margin-bottom:8px"><div class="nm"><b>'+mnames[k]+'</b><span>'+(on?'Purchased':'Not purchased')+'</span></div><span class="chip '+(on&&S.live?'Live':on?'SetupRequired':'Disabled')+'">'+(on&&S.live?'Active':on?'Configure':'Not purchased')+'</span>'+(on?'<button class="btn btn-ghost sm" data-do="app:'+(k==='addr'?'addressfill':k==='ai'?'addressint':'cxrisk')+'">Open</button>':'')+'</div>'}).join('')+'</div>'+
+  '<div class="dg">'+
+   '<div class="panel" style="margin:0"><div class="panel-h"><h3>Address quality</h3></div><p class="pdesc">Address Intelligence distribution (sample).</p>'+(modOn('ai')?aiDistrib():'<div class="note">Address Intelligence not purchased.</div>')+'</div>'+
+   '<div class="panel" style="margin:0"><div class="panel-h"><h3>Order risk</h3></div><p class="pdesc">CX Risk distribution (sample).</p>'+(modOn('cx')?cxDistrib():'<div class="note">CX Risk not purchased.</div>')+'</div>'+
+  '</div>'+
+  '<div class="panel"><div class="panel-h"><h3>Recent activity</h3><span class="badge demo">SAMPLE</span></div>'+
+   ['Address Fill retrieved a saved address · #DS-10519','CX Risk flagged a medium-risk order · #DS-10517','Address Intelligence: needs-attention address · #DS-10482','Connector synced with Demo Fashion Store'].map(function(t){return '<div class="row" style="margin-bottom:8px"><div class="nm"><b style="font-weight:500;font-size:14px">'+t+'</b></div><span style="font-size:12px;color:var(--faint)">just now</span></div>'}).join('')+'</div>'+
+  '<div class="cta-row"><button class="btn btn-ghost" data-do="app:analytics">View analytics</button><button class="btn btn-ghost" data-do="app:stores">Manage stores</button></div>'}
+function distribRow(label,color,v){return '<div class="d"><span class="lab"><span class="dot" style="background:'+color+'"></span>'+label+'</span><span class="track"><i style="width:'+v+'%;background:'+color+'"></i></span><span class="v">'+v+'%</span></div>'}
+function aiDistrib(){return '<div class="distrib">'+distribRow('High quality','var(--green)',DEMO.ai.high)+distribRow('Needs attention','var(--f-cod)',DEMO.ai.attention)+distribRow('Incomplete','#c0392b',DEMO.ai.incomplete)+'</div>'}
+function cxDistrib(){return '<div class="distrib">'+distribRow('Low risk','var(--green)',DEMO.cx.low)+distribRow('Medium risk','var(--f-cod)',DEMO.cx.medium)+distribRow('High risk','#c0392b',DEMO.cx.high)+'</div>'}
+function reasonsBreak(list){var mx=Math.max.apply(null,list.map(function(r){return r[1]}));return '<div class="reasons">'+list.map(function(r){return '<div class="r"><span style="flex:0 0 46%">'+r[0]+'</span><span class="bar"><i style="width:'+Math.round(r[1]/mx*100)+'%"></i></span><span class="pc">'+r[1]+'%</span></div>'}).join('')+'</div>'}
+function ri(cls,txt){var ic=cls==='good'?'<svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>':'!';return '<div class="ri '+cls+'"><span class="ic">'+ic+'</span><div>'+txt+'</div></div>'}
+function notPurchased(name,tab){return '<h1>'+name+'</h1><p class="sub">Module not purchased.</p><div class="panel" style="text-align:center;padding:40px"><div style="font-size:15px;color:var(--muted);margin-bottom:16px">'+name+' is not part of your current subscription.</div><button class="btn btn-primary" data-do="app:billing">View plans in Billing</button></div>'}
+
+var AIDETAIL=[
+ {reasons:[['bad','Missing flat / house number'],['warn','PIN 560038 — locality looks inconsistent with city'],['good','City &amp; state match']],missing:['Flat / house number'],action:'Request a flat / house number before dispatch.'},
+ {reasons:[['good','Complete address'],['good','PIN–city–state consistent'],['good','Landmark present']],missing:[],action:'No action needed — ready to fulfil.'},
+ {reasons:[['bad','No street / locality'],['bad','Missing landmark'],['warn','PIN format looks invalid']],missing:['Street / locality','Landmark','Valid PIN'],action:'Request a corrected address before fulfilment.'},
+ {reasons:[['good','Complete, consistent address']],missing:[],action:'No action needed.'},
+ {reasons:[['warn','No landmark / locality'],['good','PIN–city match']],missing:['Landmark (optional)'],action:'Optional: ask for a nearby landmark.'}
+];
+function vAddressInt(){if(!modOn('ai')){$('#v-addressint').innerHTML=notPurchased('Address Intelligence');return;}
+ var sel=S.aiSel||0,d=AIDETAIL[sel]||AIDETAIL[0],o=DEMO.ai.sample[sel];
+ var statusColor=function(s){return s==='High'?['var(--green-soft)','var(--green)']:s==='Needs attention'?['#fff3e1','#b45f06']:['#fdecec','#b42318']};
+ $('#v-addressint').innerHTML='<h1>Address Intelligence</h1><p class="sub">Address quality scoring across your orders. <span class="badge demo">SAMPLE DATA</span></p>'+
+  '<div class="panel"><div class="panel-h"><h3>Status</h3><span class="chip '+(S.aiCfg.enabled&&S.live?'Live':'SetupRequired')+'">'+(S.aiCfg.enabled&&S.live?'Active':'Configure')+'</span></div><div class="tog"><div class="tl"><b>Enable Address Intelligence</b><span>Score address quality on connected stores.</span></div><div class="sw'+(S.aiCfg.enabled?' on':'')+'" data-cfg2="ai.enabled"></div></div></div>'+
+  '<div class="filters"><select><option>All stores</option>'+S.stores.map(function(s){return '<option>'+esc(s.name)+'</option>'}).join('')+'</select><select><option>Last 30 days</option><option>Last 7 days</option><option>Last 90 days</option></select></div>'+
+  '<div class="kpis">'+[['High quality',DEMO.ai.high+'%'],['Needs attention',DEMO.ai.attention+'%'],['Incomplete',DEMO.ai.incomplete+'%'],['Avg. score','78']].map(function(k){return '<div class="kpi"><span>'+k[0]+'</span><b>'+k[1]+'</b></div>'}).join('')+'</div>'+
+  '<div class="dg"><div class="panel" style="margin:0"><div class="panel-h"><h3>Quality distribution</h3></div>'+aiDistrib()+'</div>'+
+   '<div class="panel" style="margin:0"><div class="panel-h"><h3>Common reasons for low scores</h3></div>'+reasonsBreak(DEMO.ai.reasons)+'</div></div>'+
+  '<div class="panel"><div class="panel-h"><h3>Address issue trend</h3><span class="badge demo">SAMPLE</span></div><p class="pdesc">High-quality share, last 8 weeks.</p>'+barChart(DEMO.ai.trend)+'</div>'+
+  '<div class="panel"><div class="panel-h"><h3>Order address review</h3></div><div class="tw"><table><tr><th>Order</th><th>Score</th><th>Status</th><th></th></tr>'+
+   DEMO.ai.sample.map(function(r,i){var c=statusColor(r[2]);return '<tr><td><b>'+r[0]+'</b></td><td><span class="scorepill" style="background:'+c[0]+';color:'+c[1]+'">'+r[1]+'</span></td><td><span class="chip" style="background:'+c[0]+';color:'+c[1]+'">'+r[2]+'</span></td><td style="text-align:right"><button class="btn btn-ghost sm" data-aisel="'+i+'">Review</button></td></tr>'}).join('')+'</table></div></div>'+
+  '<div class="panel"><div class="panel-h"><h3>Order '+o[0]+' — address review</h3><span class="scorepill" style="background:'+statusColor(o[2])[0]+';color:'+statusColor(o[2])[1]+'">'+o[1]+'</span></div>'+
+   '<div class="orderpanel"><div><div class="sec-t" style="margin-bottom:8px">Reasons affecting the score</div><div class="reasonlist">'+d.reasons.map(function(x){return ri(x[0],x[1])}).join('')+'</div></div>'+
+   '<div><div class="sec-t" style="margin-bottom:8px">Missing / inconsistent fields</div>'+(d.missing.length?'<div class="reasonlist">'+d.missing.map(function(m){return ri('warn',m)}).join('')+'</div>':'<div class="note ok" style="margin:0">Nothing missing.</div>')+
+   '<div class="note warn" style="margin-top:12px"><b>Suggested action:</b> '+d.action+'</div>'+
+   '<div class="cta-row" style="margin-top:12px"><button class="btn btn-primary sm" data-toast="Address confirmed for fulfilment (demo)">Confirm address</button><button class="btn btn-ghost sm" data-toast="Improvement request sent to customer (demo)">Request improvement</button></div></div></div></div>'+
+  '<div class="panel"><div class="panel-h"><h3>Configuration</h3></div>'+togRow2('ai','autoFlag','Flag low-quality addresses','Surface needs-attention and incomplete orders here.')+togRow2('ai','blockIncomplete','Hold incomplete addresses','Ask for an improved address before fulfilment.')+'</div>'+
+  '<div class="note blue">Scores are computed on the BigShip backend and always shown with their contributing reasons. Suggestions never overwrite a customer\u2019s entered address.</div>'}
+
+var CXDETAIL=[
+ {cat:'Medium',ind:[['warn','2 of last 5 COD orders returned (RTO)'],['good','Address quality: High'],['good','1 successful prepaid order']],hist:['5 COD orders','1 prepaid order','2 RTO events'],action:'Offer a prepaid incentive · COD allowed.'},
+ {cat:'Low',ind:[['good','6 successful deliveries'],['good','No RTO on record'],['good','Prepaid history present']],hist:['6 delivered','0 RTO','3 prepaid'],action:'COD and prepaid available.'},
+ {cat:'High',ind:[['bad','3 of last 4 COD orders returned'],['bad','Multiple recent cancellations'],['warn','High-value COD order']],hist:['4 COD orders','3 RTO','2 cancellations'],action:'COD may be restricted per your policy.'},
+ {cat:'Low',ind:[['good','Consistent successful orders'],['good','Address quality: High']],hist:['8 delivered','0 RTO'],action:'COD and prepaid available.'},
+ {cat:'Medium',ind:[['warn','First-time COD customer'],['good','Address quality: High']],hist:['New customer','Insufficient history'],action:'Handled neutrally — optional additional verification.'}
+];
+function cxColor(c){return c==='Low'?['var(--green-soft)','var(--green)','var(--green)']:c==='Medium'?['#fff3e1','#b45f06','#f59016']:['#fdecec','#b42318','#c0392b']}
+function vCxRisk(){if(!modOn('cx')){$('#v-cxrisk').innerHTML=notPurchased('CX Risk');return;}
+ var sel=S.cxSel||0,d=CXDETAIL[sel]||CXDETAIL[0],o=DEMO.cx.sample[sel],cc=cxColor(d.cat);
+ var polLabels={both:'COD &amp; prepaid',both_incentive:'COD &amp; prepaid + incentive',cod_off:'COD restricted',verify:'Prepaid + verification'};
+ function polSelect(level,val){var opts=['both','both_incentive','verify','cod_off'];return '<select data-pol="'+level+'">'+opts.map(function(o){return '<option value="'+o+'"'+(val===o?' selected':'')+'>'+polLabels[o]+'</option>'}).join('')+'</select>'}
+ $('#v-cxrisk').innerHTML='<h1>CX Risk</h1><p class="sub">Order risk and COD / prepaid decisioning. <span class="badge demo">SAMPLE DATA</span></p>'+
+  '<div class="panel"><div class="panel-h"><h3>Status</h3><span class="chip '+(S.cxCfg.enabled&&S.live?'Live':'SetupRequired')+'">'+(S.cxCfg.enabled&&S.live?'Active':'Configure')+'</span></div><div class="tog"><div class="tl"><b>Enable CX Risk</b><span>Evaluate order risk on connected stores.</span></div><div class="sw'+(S.cxCfg.enabled?' on':'')+'" data-cfg2="cx.enabled"></div></div></div>'+
+  '<div class="kpis">'+[['Low risk',DEMO.cx.low+'%'],['Medium risk',DEMO.cx.medium+'%'],['High risk',DEMO.cx.high+'%'],['New customers','14%']].map(function(k){return '<div class="kpi"><span>'+k[0]+'</span><b>'+k[1]+'</b></div>'}).join('')+'</div>'+
+  '<div class="dg"><div class="panel" style="margin:0"><div class="panel-h"><h3>Risk distribution</h3></div>'+cxDistrib()+'</div>'+
+   '<div class="panel" style="margin:0"><div class="panel-h"><h3>Top risk indicators</h3></div>'+reasonsBreak(DEMO.cx.indicators)+'</div></div>'+
+  '<div class="panel"><div class="panel-h"><h3>High-risk share trend</h3><span class="badge demo">SAMPLE</span></div>'+barChart(DEMO.cx.trend)+'</div>'+
+  '<div class="note blue" style="margin-top:-6px"><b>New customers with insufficient history are handled neutrally</b> — never auto-classified as high risk.</div>'+
+  '<div class="panel"><div class="panel-h"><h3>Order risk review</h3></div><div class="tw"><table><tr><th>Order</th><th>Risk</th><th></th></tr>'+
+   DEMO.cx.sample.map(function(r,i){var c=cxColor(r[1]);return '<tr><td><b>'+r[0]+'</b></td><td><span class="riskpill" style="background:'+c[0]+';color:'+c[1]+'"><span class="dot" style="background:'+c[2]+'"></span>'+r[1].toUpperCase()+'</span></td><td style="text-align:right"><button class="btn btn-ghost sm" data-cxsel="'+i+'">Review</button></td></tr>'}).join('')+'</table></div></div>'+
+  '<div class="panel"><div class="panel-h"><h3>Order '+o[0]+' — risk review</h3><span class="riskpill" style="background:'+cc[0]+';color:'+cc[1]+'"><span class="dot" style="background:'+cc[2]+'"></span>'+d.cat.toUpperCase()+'</span></div>'+
+   '<div class="orderpanel"><div><div class="sec-t" style="margin-bottom:8px">Contributing indicators</div><div class="reasonlist">'+d.ind.map(function(x){return ri(x[0],x[1])}).join('')+'</div></div>'+
+   '<div><div class="sec-t" style="margin-bottom:8px">Available history</div><div class="reasonlist">'+d.hist.map(function(hh){return ri('good',hh)}).join('')+'</div>'+
+   '<div class="note warn" style="margin-top:12px"><b>Suggested action:</b> '+d.action+'</div>'+
+   '<div class="cta-row" style="margin-top:12px"><button class="btn btn-primary sm" data-toast="Policy applied to this order (demo)">Apply policy</button><button class="btn btn-ghost sm" data-toast="Manual override recorded (demo)">Override</button></div></div></div></div>'+
+  /* ---- payment policy controls ---- */
+  '<div class="panel"><div class="panel-h"><h3>CX Risk payment policy</h3><span class="badge blue">CLASSIC &amp; BLOCKS</span></div><p class="pdesc">Map risk categories to COD / prepaid availability. The BigShip backend computes the risk; the WooCommerce connector applies your authorised decision at checkout.</p>'+
+   '<div class="policyrow"><div class="pl"><b>Enable risk-based COD controls</b><span>Required before any COD restriction applies at checkout.</span></div><div class="sw'+(S.cxCfg.codRestrict?' on':'')+'" data-cfg2="cx.codRestrict"></div></div>'+
+   '<div class="fld" style="margin:14px 0 6px"><label>Low risk</label>'+polSelect('low',S.cxPolicy.low)+'</div>'+
+   '<div class="fld" style="margin:0 0 6px"><label>Medium risk</label>'+polSelect('medium',S.cxPolicy.medium)+'</div>'+
+   '<div class="fld" style="margin:0 0 6px"><label>High risk</label>'+polSelect('high',S.cxPolicy.high)+(S.cxPolicy.high==='cod_off'&&!S.cxCfg.codRestrict?'<div class="hint" style="color:var(--amber)">COD restriction only takes effect when risk-based COD controls are enabled above.</div>':'')+'</div>'+
+   '<div class="note" style="margin-top:10px"><b>Expected behaviour:</b> Low → '+polLabels[S.cxPolicy.low]+' · Medium → '+polLabels[S.cxPolicy.medium]+' · High → '+(S.cxCfg.codRestrict?polLabels[S.cxPolicy.high]:'COD &amp; prepaid (restriction disabled)')+'.</div>'+
+   '<div class="cta-row" style="margin-top:14px"><button class="btn btn-primary sm" data-do="savepolicy">Save policy</button><button class="btn btn-ghost sm" data-toast="Test order evaluated against your policy (demo)">Test policy</button></div>'+
+   '<div class="note warn" style="margin-top:12px">Classic Checkout and Checkout Blocks are implemented separately in the connector. The frontend never calculates risk — it only applies the merchant-authorised decision. If BigShip is unavailable, normal checkout continues per your fallback policy.</div></div>'}
+
+function barChart(vals){var mx=Math.max.apply(null,vals)||1;var labels=['W1','W2','W3','W4','W5','W6','W7','Now'];
+ return '<div class="chartbars">'+vals.map(function(v){return '<div class="cb" style="height:'+Math.max(6,Math.round(v/mx*100))+'%" title="'+v+'%"></div>'}).join('')+'</div><div class="chartx">'+labels.slice(0,vals.length).map(function(l){return '<span>'+l+'</span>'}).join('')+'</div>'}
+
+function vStores(){var h='<h1>My Stores</h1><p class="sub">Your connected WooCommerce stores, managed in VaaS. Phase 1 supports WooCommerce only.</p>';
+ h+='<div class="panel"><div class="panel-h"><h3>WooCommerce connector</h3><span class="chip Live">Paid · via VaaS</span></div><p class="pdesc">The paid BigShip connector is downloaded here and installed via WordPress Admin → Plugins → Add Plugin → Upload Plugin. Sold exclusively through VaaS.</p><div class="cta-row"><button class="btn btn-primary sm" data-do="dlconn2">Download WooCommerce connector (.zip)</button><button class="btn btn-ghost sm" data-toast="Connector &amp; SDK docs are in the API &amp; SDK section and the Developers page">Connector docs</button></div></div>';
+ if(S.choose){h+='<div class="panel"><div class="panel-h"><h3>Connect a new store</h3><button class="btn btn-ghost sm" data-do="app:stores">Cancel</button></div><p class="pdesc">Phase 1 supports WooCommerce only. Other platforms arrive in later phases.</p><div class="opts" style="margin-bottom:0">'+PLAT.map(function(p){var woo=p[0]==='woo';return '<button '+(woo?'data-wiz="woo"':'disabled style="opacity:.55;cursor:not-allowed"')+'><span class="pm">'+p[1]+'</span>'+p[2]+(woo?'':' · Phase 2+')+'</button>'}).join('')+'</div></div>'}
+ else h+='<button class="btn btn-ghost" data-do="addstore" style="margin-bottom:18px">+ Connect a WooCommerce store</button>';
+ if(!S.stores.length)h+='<div class="note">No stores connected yet. Connect your WooCommerce store to go live.</div>';
+ h+=S.stores.map(function(s,i){return '<div class="row"><div class="nm"><b>'+esc(s.name)+' '+(s.demo?'<span class="badge demo">DEMO</span>':'')+'</b><span>'+platLabel(s.plat)+' · Store ID: <code style="font-size:12.5px">'+s.id+'</code> · '+s.url+'</span></div><span class="chip '+cls(s.conn)+'">'+s.conn+'</span><span class="chip '+cls(s.af)+'">Modules — '+s.af+'</span><span style="font-size:12.5px;color:var(--faint)">Checked '+s.last+'</span><button class="btn btn-ghost sm" data-manage="'+i+'">Manage</button></div>'}).join('');
+ $('#v-stores').innerHTML=h}
+
+function manageStore(i){var s=S.stores[i];if(!s)return;
+ info('Manage '+s.name,'Platform: '+platLabel(s.plat)+' · '+(s.plat==='mobile'?'App ID ':'Store ID ')+s.id+'. From here you can configure features, re-run a test, or disconnect. Disconnecting revokes this store\u2019s integration credentials.','STORE');
+ $('#m-b').textContent='Configure features';$('#m-b').onclick=function(){modal('#modal',false);S.tab='addressfill';renderApp()};
+ var card=$('#modal .card');if(!$('#disc-btn',card)){var b=document.createElement('button');b.className='btn btn-ghost';b.id='disc-btn';b.textContent='Disconnect store';b.style.borderColor='#e5484d';b.style.color='#b42318';$('.cta-row',card).appendChild(b);b.onclick=function(){S.stores.splice(i,1);modal('#modal',false);renderApp();toast('Store disconnected — credentials revoked (demo)')}}}
+
+var AFMAP={otpLogin:['feat','otp'],recogLogin:['feat','recog'],trustedLogin:['feat','trusted'],sso:['feat','sso'],ssoConsent:['idset','consentReuse']};
+function afVal(k){if(AFMAP[k]){var m=AFMAP[k];return !!S[m[0]][m[1]]}return !!S.af[k]}
+function afSet(k){if(AFMAP[k]){var m=AFMAP[k];S[m[0]][m[1]]=!S[m[0]][m[1]];return S[m[0]][m[1]]}S.af[k]=!S.af[k];return S.af[k]}
+function afSection(title,desc,rows){return '<div class="panel"><h3>'+title+'</h3><p class="pdesc">'+desc+'</p>'+rows.map(function(r){return '<div class="tog"><div class="tl"><b>'+r[1]+'</b><span>'+r[2]+'</span></div><div class="sw'+(afVal(r[0])?' on':'')+'" data-af="'+r[0]+'"></div></div>'}).join('')+'</div>'}
+function vAddressFill(){
+ $('#v-addressfill').innerHTML='<h1>Address Fill</h1><p class="sub">The primary product configuration. Changes apply to your connected stores.</p>'+
+  afSection('Customer Login','How customers sign in at checkout.',[['otpLogin','Enable phone OTP login','Verify customers with phone number and OTP.'],['recogLogin','Enable customer recognition','Recognise returning customers for a faster experience.'],['trustedLogin','Enable trusted-device sessions','Reduce repeat OTP on eligible trusted devices.']])+
+  afSection('Single Sign-On','BigShip identity across participating stores. SSO does not grant address sharing on its own.',[['sso','Enable SSO','Allow BigShip identity across participating stores.'],['ssoConsent','Require customer consent','Ask before any eligible cross-store reuse.']])+
+  afSection('Address Fill','Saved-address retrieval and selection.',[['retrieve','Enable saved-address retrieval','Retrieve eligible saved addresses, subject to consent.'],['select','Allow customer address selection','Let customers choose from eligible addresses.'],['edit','Allow address editing','Customers can edit any retrieved address.'],['save','Enable address saving (with consent)','Offer to save a new address, only with consent.']])+
+  afSection('Address Suggestions','Autocomplete while typing.',[['autocomplete','Enable autocomplete','Suggest address details as the customer types.'],['suggestFields','Suggest across supported fields','Street, locality, city and pincode.']])+
+  afSection('Address Verification','Completeness and consistency checks.',[['verifyOn','Enable address verification','Check completeness and consistency.'],['showCorr','Show suggested corrections','Offer corrections — never overwrite silently.'],['allowConfirm','Require customer confirmation','Customer confirms before proceeding.'],['manualFallback','Allow manual entry when unavailable','Fall back to manual entry if verification is unavailable.']])+
+  '<div class="note warn"><b>Note:</b> Address verification checks completeness and consistency and suggests corrections. It does not guarantee deliverability.</div>'}
+
+function vIdentity(){
+ $('#v-identity').innerHTML='<h1>Customer Identity &amp; SSO</h1><p class="sub">Configure customer identity, OTP, trusted sessions and cross-store single sign-on.</p>'+
+  '<div class="panel"><h3>OTP settings</h3><p class="pdesc">One-time password verification for customer login.</p><div class="tog"><div class="tl"><b>Allow OTP resend</b><span>Let customers request a new code.</span></div><div class="sw'+(S.idset.otpResend?' on':'')+'" data-idset="otpResend"></div></div><div class="fld" style="margin-top:14px"><label>OTP length</label><select data-idsel="otpLen"><option>4 digits</option><option selected>6 digits</option></select></div></div>'+
+  '<div class="panel"><h3>Trusted sessions</h3><p class="pdesc">Reduce repeat OTP on eligible, trusted devices.</p><div class="fld"><label>Trusted session duration</label><select data-idsel="trustedDays"><option'+(S.idset.trustedDays==='7'?' selected':'')+'>7 days</option><option'+(S.idset.trustedDays==='30'?' selected':'')+'>30 days</option><option'+(S.idset.trustedDays==='90'?' selected':'')+'>90 days</option></select></div></div>'+
+  '<div class="panel"><div class="panel-h"><h3>Single Sign-On</h3><span class="chip '+(S.feat.sso?'Live':'Disabled')+'">'+(S.feat.sso?'Enabled':'Disabled')+'</span></div><p class="pdesc">BigShip identity across participating stores.</p><div class="tog"><div class="tl"><b>Enable SSO</b><span>Allow customers to authenticate across participating stores.</span></div><div class="sw'+(S.feat.sso?' on':'')+'" data-feat="sso"></div></div><div class="tog"><div class="tl"><b>Allow cross-store address reuse</b><span>Separate permission — SSO alone never shares addresses.</span></div><div class="sw'+(S.idset.ssoShare?' on':'')+'" data-idset="ssoShare"></div></div><div class="tog"><div class="tl"><b>Require consent before reuse</b><span>Ask the customer before reusing an address at a new store.</span></div><div class="sw'+(S.idset.consentReuse?' on':'')+'" data-idset="consentReuse"></div></div></div>'+
+  '<div class="panel"><h3>Participating stores</h3><p class="pdesc">Stores that share BigShip identity (not addresses).</p>'+(S.stores.length?S.stores.map(function(s){return '<div class="row" style="margin-bottom:8px"><div class="nm"><b>'+esc(s.name)+'</b><span>'+platLabel(s.plat)+'</span></div><span class="chip '+(S.feat.sso?'Live':'Disabled')+'">'+(S.feat.sso?'Participating':'SSO off')+'</span></div>'}).join(''):'<div class="note">No stores connected yet.</div>')+'</div>'+
+  '<div class="panel"><h3>Session management</h3><p class="pdesc">Active sessions use demo data.</p><div class="row" style="margin-bottom:0"><div class="nm"><b>Active trusted sessions</b><span>Sample: 1,284 devices</span></div><button class="btn btn-ghost sm" data-toast="All trusted sessions revoked (demo)">Revoke all</button></div></div>'+
+  '<div class="note blue"><b>Data isolation:</b> Customer identity is centralised, but merchant data stays isolated. One merchant can never see another merchant\u2019s customer profiles or order history. Cross-store authentication and address sharing are separate permissions.</div>'}
+
+function vAnalytics(){
+ $('#v-analytics').innerHTML='<h1>Analytics</h1><p class="sub">Product metrics for Address Fill. <span class="badge demo">SAMPLE DATA</span></p>'+
+  '<div class="filters"><select id="fd"><option value=".25">Last 7 days</option><option value="1" selected>Last 30 days</option><option value="2.8">Last 90 days</option></select><select id="fs"><option value="">All stores</option>'+S.stores.map(function(s){return '<option>'+esc(s.name)+'</option>'}).join('')+'</select><select id="fp"><option value="">All platforms</option>'+PLAT.map(function(p){return '<option value="'+p[0]+'">'+p[2]+'</option>'}).join('')+'</select></div><div id="dash"></div>';
+ dash()}
+function dash(){if(!$('#dash'))return;var m=+($('#fd')||{value:1}).value||1,fs=($('#fs')||{}).value,fp=($('#fp')||{}).value;
+ var list=S.stores.filter(function(s){return (!fs||s.name===fs)&&(!fp||s.plat===fp)});
+ if(!list.length){$('#dash').innerHTML='<div class="note">No data for this filter.</div>';return}
+ var a=agg(list);var auth=Math.round(a.sessions*m*0.82);
+ var K=[['Customer login attempts',fmt(Math.round(a.sessions*m))],['Successful authentications',fmt(auth)],['OTP success rate',a.otp+'%'],['Returning customer recognition',a.recog+'%'],['Address Fill usage',a.fill+'%'],['Address completion rate',a.comp+'%'],['Suggestions usage',a.sug+'%'],['Verification success rate',a.ver+'%'],['Suggested corrections accepted',a.corr+'%'],['Manual address entry rate',a.man+'%']];
+ $('#dash').innerHTML='<div class="kpis">'+K.map(function(k){return '<div class="kpi"><span>'+k[0]+'</span><b>'+k[1]+'</b></div>'}).join('')+'</div>'+
+  '<div class="panel"><div class="panel-h"><h3>Address Fill usage trend</h3><span class="badge demo">SAMPLE</span></div>'+barChart([Math.max(10,a.fill-14),a.fill-10,a.fill-7,a.fill-8,a.fill-4,a.fill-2,a.fill-1,a.fill])+'</div>'+
+  '<div class="tw"><table><tr><th>Store</th><th>Platform</th><th>Logins</th><th>OTP success</th><th>Address Fill</th><th>Completion</th></tr>'+list.map(function(s){return '<tr><td>'+esc(s.name)+'</td><td>'+platLabel(s.plat)+'</td><td>'+fmt(Math.round(s.m.s*m))+'</td><td>'+s.m.otp+'%</td><td>'+s.m.fill+'%</td><td>'+s.m.comp+'%</td></tr>'}).join('')+'</table></div>'+
+  '<div class="note blue" style="margin-top:14px">These are demo analytics for prototype illustration — not metrics from a live integration.</div>'}
+
+function vApi(){var active=S.apiTab||'woo';
+ $('#v-api').innerHTML='<h1>API &amp; SDK</h1><p class="sub">Credentials, SDKs and webhooks for custom website and mobile integrations.</p>'+
+  '<div class="panel"><div class="panel-h"><h3>Environment</h3><div class="seg" id="envseg"><button data-env="sandbox" class="'+(S.env==='sandbox'?'on':'')+'">Sandbox</button><button data-env="production" class="'+(S.env==='production'?'on':'')+'">Production</button></div></div><p class="pdesc">Keys shown are <b>mock examples</b> for this prototype. Never expose secret keys in frontend code or public client SDKs.</p>'+
+   '<div class="keyrow"><div><div class="kl">Publishable / client key</div><code>pk_'+S.env+'_DEMO_7fa2c9b1e4</code></div><span class="chip Sandbox">'+(S.env==='sandbox'?'Sandbox':'Production')+'</span><button class="btn btn-ghost sm" data-copykey="pk_'+S.env+'_DEMO_7fa2c9b1e4">Copy</button></div>'+
+   '<div class="keyrow"><div><div class="kl">Secret key (server-side only)</div><code id="secretk">sk_'+S.env+'_••••••••••••••••</code></div><button class="btn btn-ghost sm" data-revealkey>Reveal</button><button class="btn btn-ghost sm" data-toast="Secret key rotated (demo)">Rotate</button></div>'+
+   '<div class="note warn" style="margin:12px 0 0">Secret keys must stay on your server. This prototype only ever shows masked, mock values.</div></div>'+
+  '<div class="tabs" id="api-tabs">'+SDK.map(function(s){return '<button data-apitab="'+s[0]+'" class="'+(s[0]===active?'on':'')+'">'+s[1]+'</button>'}).join('')+'</div>'+
+  '<div class="panel" id="api-body">'+sdkContent(active)+'</div>'+
+  '<div class="panel"><h3>API documentation</h3><p class="pdesc">Full references (placeholder links in this prototype).</p><div class="cta-row"><button class="btn btn-ghost sm" data-toast="Opening REST reference (demo)">REST reference</button><button class="btn btn-ghost sm" data-toast="Opening SDK guides (demo)">SDK guides</button><button class="btn btn-ghost sm" data-do="app:none" data-toast="Webhook settings below">Webhooks</button></div></div>'}
+
+function vBilling(){$('#v-billing').innerHTML='<h1>Billing &amp; Subscription</h1><p class="sub">Purchasing, payment and subscription management run entirely through VaaS. <span class="badge demo">SAMPLE</span></p>'+
+ '<div class="panel"><div class="panel-h"><h3>Address Fill subscription</h3><span class="chip '+(S.purchased?'Live':'SetupRequired')+'">'+(S.purchased?'Active':'Not purchased')+'</span></div><div class="pay" style="margin-top:6px"><div><span>Product</span><b>Address Fill</b></div><div><span>Pricing</span><b>Configured by BigShip · shown at VaaS checkout</b></div><div><span>Integration</span><b>WooCommerce</b></div><div><span>Connected stores</span><b>'+S.stores.length+'</b></div></div><div class="cta-row" style="margin-top:16px"><button class="btn btn-ghost sm" data-toast="Plan &amp; pricing are managed in VaaS checkout (no sample prices shown)">Manage plan in VaaS</button><button class="btn btn-ghost sm" data-toast="Payment methods are handled by VaaS (prototype)">Payment method</button></div></div>'+
+ '<div class="note blue">VaaS is the only platform for purchase, payment and subscription management. Exact pricing is configured by BigShip and shown at checkout — no sample prices are shown here.</div>'}
+
+function vSettings(){var KS=['Not Started','In Progress','Verified','Action Required'];
+ $('#v-settings').innerHTML='<h1>Settings</h1><p class="sub">Business profile, account and verification.</p>'+
+  '<div class="panel"><h3>'+esc(S.biz||'Demo Brand')+'</h3><p class="pdesc">'+(S.existing?'Linked to your existing BigShip account':'BigShip Address Fill account')+'</p><div class="pay"><div><span>BigShip Merchant ID</span><b>'+(S.mid||'BS-DEMO')+'</b></div><div><span>Account type</span><b>'+(S.existing?'Existing BigShip merchant':'New merchant')+'</b></div><div><span>Business email</span><b>'+(S.email||EX.email)+'</b></div><div><span>Country</span><b>'+(S.country||'India')+'</b></div></div></div>'+
+  '<div class="panel"><h3>Business verification</h3><p class="pdesc">Carried forward from BigShip where available.</p><div>'+KS.map(function(k){return '<span class="chip '+(k===S.verif?cls(k):'')+'" style="margin-right:6px;'+(k===S.verif?'':'opacity:.45')+'">'+k+'</span>'}).join('')+'</div>'+(S.verif!=='Verified'?'<button class="btn btn-ghost sm" style="margin-top:14px" data-toast="Verification is handled in BigShip (demo)">Complete verification</button>':'')+'</div>'+
+  '<div class="panel"><h3>Account</h3><p class="pdesc">Manage your session.</p><button class="btn btn-ghost sm" data-do="logout" data-nav="home" style="border-color:#e5484d;color:#b42318">Log out</button></div>'}
+
+function vHelp(){$('#v-help').innerHTML='<h1>Help &amp; Support</h1><p class="sub">Guides, docs and ways to reach us.</p>'+
+ '<div class="helpgrid">'+[
+  ['Help centre','Setup and usage answers for Address Fill.'],['Integration guides','Shopify, WooCommerce, custom and mobile.'],
+  ['Developer docs','SDK references, REST APIs and webhooks.'],['Privacy & security','Consent, recognition and data isolation.'],
+  ['Status','Service status (sample).'],['Contact support','Reach the BigShip team.']
+ ].map(function(h){return '<div class="panel" style="margin:0"><h3 style="font-size:17px">'+h[0]+'</h3><p class="pdesc" style="margin-bottom:12px">'+h[1]+'</p><button class="btn btn-ghost sm" data-toast="'+h[0]+' — sample content in this prototype">Open</button></div>'}).join('')+'</div>'+
+ '<div class="note" style="margin-top:18px">This is a prototype. Help content and contact actions are illustrative.</div>'}
+
+/* ---------- EVENTS ---------- */
+document.addEventListener('change',function(e){var t=e.target;
+ if(t.closest('.filters')){dash();return}
+ if(t.dataset.idsel){S.idset[t.dataset.idsel]=t.value.replace(/\D/g,'')||t.value;saveS();return}
+ if(t.dataset.pol){S.cxPolicy[t.dataset.pol]=t.value;saveS();renderApp();return}});
+document.addEventListener('click',function(e){var t=e.target,a;
+ if((a=t.closest('[data-soon]'))){e.preventDefault();var mod=a.dataset.soon;info(mod,(SOON[mod]||'')+' This module is coming soon — Address Fill is the live product today.','COMING SOON');return}
+ if(t.closest('[data-close]')){modal('#modal',false);modal('#wz',false);return}
+ if((a=t.closest('[data-nav]'))){e.preventDefault();go(a.dataset.nav,a.dataset.do);return}
+ if(t.closest('#burger')){var o=!$('#mobile').classList.contains('open');$('#mobile').classList.toggle('open',o);document.body.style.overflow=o?'hidden':'';return}
+ if((a=t.closest('[data-authtab]'))){startTab(a.dataset.authtab);return}
+ if((a=t.closest('[data-plat]'))){var q=a.dataset.plat,j=S.plats.indexOf(q);j>-1?S.plats.splice(j,1):S.plats.push(q);pan('connect');return}
+ if((a=t.closest('[data-conn]'))){S.conn[a.dataset.conn]=true;pan('store');toast(platLabel(a.dataset.conn)+' connected (simulated)');return}
+ if((a=t.closest('[data-feat]'))){var k=a.dataset.feat;S.feat[k]=!S.feat[k];a.classList.toggle('on',S.feat[k]);
+   saveS();if(t.closest('#v-identity'))renderApp();return}
+ if((a=t.closest('[data-mod]'))){var mk=a.dataset.mod;S.modules[mk]=!S.modules[mk];a.classList.toggle('on',S.modules[mk]);saveS();return}
+ if((a=t.closest('[data-cfg2]'))){var pp=a.dataset.cfg2.split('.');var st=pp[0]==='ai'?S.aiCfg:S.cxCfg;st[pp[1]]=!st[pp[1]];a.classList.toggle('on',st[pp[1]]);saveS();if(t.closest('#v-cxrisk')||t.closest('#v-addressint'))renderApp();return}
+ if((a=t.closest('[data-af]'))){var nv=afSet(a.dataset.af);a.classList.toggle('on',nv);saveS();return}
+ if((a=t.closest('[data-idset]'))){var ik=a.dataset.idset;S.idset[ik]=!S.idset[ik];a.classList.toggle('on',S.idset[ik]);saveS();return}
+ if((a=t.closest('[data-do]'))){act(a.dataset.do);return}
+ if((a=t.closest('[data-dev]'))){renderDevTabs(a.dataset.dev);return}
+ if((a=t.closest('[data-apitab]'))){S.apiTab=a.dataset.apitab;$$('#api-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.apitab===a.dataset.apitab)});$('#api-body').innerHTML=sdkContent(a.dataset.apitab);saveS();return}
+ if((a=t.closest('[data-env]'))){S.env=a.dataset.env;saveS();renderApp();return}
+ if(t.closest('[data-revealkey]')){var sk=$('#secretk');sk.textContent='sk_'+S.env+'_DEMO_do_not_ship_9d4';t.closest('[data-revealkey]').textContent='Hide';info('Secret key','This is a masked mock value for the prototype. In production, secret keys live only on your server and are never shown in the browser.','SECURITY');return}
+ if((a=t.closest('[data-copy]'))){var code=a.parentNode.textContent.replace(/^Copy/,'');copy(code);return}
+ if((a=t.closest('[data-copykey]'))){copy(a.dataset.copykey);return}
+ if((a=t.closest('[data-wiz]'))){S.choose=false;wiz(a.dataset.wiz,a.dataset.name);return}
+ if(t.closest('[data-wnext]')){W.i++;drawWiz();return}
+ if(t.closest('[data-wdone]')){var exist=S.stores.filter(function(s){return s.name===W.name})[0];
+   if(exist){exist.af='Live';exist.conn='Connected'}else{var ns=newStore(W.k,W.name);S.stores.push(ns)}
+   if(S.plats.indexOf(W.k)<0)S.plats.push(W.k);S.live=true;S.cfgDone=true;
+   modal('#wz',false);renderApp();toast('Address Fill live on '+W.name+' (simulated)');return}
+ if((a=t.closest('[data-aisel]'))){S.aiSel=+a.dataset.aisel;renderApp();return}
+ if((a=t.closest('[data-cxsel]'))){S.cxSel=+a.dataset.cxsel;renderApp();return}
+ if((a=t.closest('[data-manage]'))){manageStore(+a.dataset.manage);return}
+ if((a=t.closest('[data-toast]'))){toast(a.dataset.toast);return}
+ if(t.classList.contains('modal'))t.classList.remove('open')});
+function copy(txt){try{navigator.clipboard.writeText(txt);toast('Copied')}catch(e){toast('Copy not available')}}
+
+window.addEventListener('scroll',function(){$('#hdr').classList.toggle('scrolled',scrollY>8)});
+
+/* init */
+var start=(location.hash||'#home').slice(1);
+if(start==='app'&&!S.authed)start='start';
+show(start);
+})();
+</script>
+</body>
+</html>

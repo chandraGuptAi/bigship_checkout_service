@@ -1,0 +1,216 @@
+{
+  "run_at": "2026-11-30T05:19:56Z",
+  "mocked": [
+    "VaaS merchant login",
+    "VaaS subscriptions"
+  ],
+  "passed": true,
+  "steps": [
+    {
+      "step": "service ready",
+      "ok": true
+    },
+    {
+      "step": "wordpress reachable",
+      "ok": true
+    },
+    {
+      "step": "uninstall of previous copy revokes its BigShip connection",
+      "ok": true,
+      "connected_before": "0",
+      "connected_after": "0"
+    },
+    {
+      "step": "fresh state: plugin not installed",
+      "ok": true
+    },
+    {
+      "step": "MOCK VaaS: purchase ADDRESS_FILL",
+      "ok": true
+    },
+    {
+      "step": "download ZIP via single-use token; SHA-256 + Ed25519 signature verified",
+      "ok": true,
+      "version": "0.1.0",
+      "bytes": 22391
+    },
+    {
+      "step": "download token is single-use",
+      "ok": true
+    },
+    {
+      "step": "download did not create or activate an installation",
+      "ok": true
+    },
+    {
+      "step": "upload ZIP through WP Admin and install",
+      "ok": true
+    },
+    {
+      "step": "activate plugin (activation hook)",
+      "ok": true
+    },
+    {
+      "step": "activation registered the installation (REGISTERED, unbound)",
+      "ok": true,
+      "row": "REGISTERED|0.1.0|t|t|true"
+    },
+    {
+      "step": "compatibility checks pass in WP Admin",
+      "ok": true
+    },
+    {
+      "step": "CSRF: connect without nonce rejected",
+      "ok": true,
+      "status": 403
+    },
+    {
+      "step": "permissions: subscriber cannot open BigShip settings",
+      "ok": true
+    },
+    {
+      "step": "permissions: subscriber cannot run BigShip actions",
+      "ok": true
+    },
+    {
+      "step": "Connect button redirects to the BigShip (mock VaaS) consent screen",
+      "ok": true
+    },
+    {
+      "step": "consent screen shows store and is labelled MOCK",
+      "ok": true
+    },
+    {
+      "step": "merchant authorises; browser redirected to WP callback with code+state",
+      "ok": true
+    },
+    {
+      "step": "WP exchanged the code server-side and shows Connected + ACTIVE",
+      "ok": true,
+      "connect_flow_ms": 2447
+    },
+    {
+      "step": "integration checklist passed (client + server checks)",
+      "ok": true
+    },
+    {
+      "step": "no credentials rendered in admin HTML",
+      "ok": true
+    },
+    {
+      "step": "credentials stored encrypted in wp_options",
+      "ok": true
+    },
+    {
+      "step": "product cards: Address Fill purchased + licence valid + implementation pending",
+      "ok": true
+    },
+    {
+      "step": "product cards: Address Intelligence and CX Risk not purchased",
+      "ok": true
+    },
+    {
+      "step": "backend: store connected, installation ACTIVE + healthy, capabilities recorded",
+      "ok": true,
+      "capabilities": {
+        "classic_checkout": true,
+        "checkout_blocks": true,
+        "hpos": true
+      },
+      "wp": "7.1.5",
+      "wc": "11.3.1",
+      "php": "8.2.36"
+    },
+    {
+      "step": "backend: heartbeat persisted",
+      "ok": true,
+      "heartbeats": 1
+    },
+    {
+      "step": "backend: audit trail recorded",
+      "ok": true,
+      "actions": "connect.approved,connect.token_issued,plugin.activation"
+    },
+    {
+      "step": "MOCK VaaS purchase of CX Risk appears after sync (no reinstall)",
+      "ok": true
+    },
+    {
+      "step": "checkout (Blocks / Store API) works while connected; COD unchanged",
+      "ok": true,
+      "label": "connected/blocks-store-api",
+      "status": 200,
+      "order_id": 34,
+      "order_status": "processing",
+      "payment_method": "cod",
+      "checkout_ms": 277
+    },
+    {
+      "step": "checkout (Classic) works while connected; COD offered",
+      "ok": true,
+      "label": "connected/classic",
+      "result": "success",
+      "gateways_offered": [
+        "cod"
+      ],
+      "checkout_ms": 217,
+      "order_received": true
+    },
+    {
+      "step": "BigShip API DOWN: Blocks checkout still completes",
+      "ok": true,
+      "label": "bigship-down/blocks-store-api",
+      "status": 200,
+      "order_id": 36,
+      "order_status": "processing",
+      "payment_method": "cod",
+      "checkout_ms": 268
+    },
+    {
+      "step": "BigShip API DOWN: Classic checkout still completes",
+      "ok": true,
+      "label": "bigship-down/classic",
+      "result": "success",
+      "gateways_offered": [
+        "cod"
+      ],
+      "checkout_ms": 189,
+      "order_received": true
+    },
+    {
+      "step": "BigShip API DOWN: admin shows graceful failure, still connected locally",
+      "ok": true
+    },
+    {
+      "step": "WP deactivation -> backend INACTIVE (credentials kept)",
+      "ok": true
+    },
+    {
+      "step": "WP reactivation -> authenticated heartbeat restores ACTIVE",
+      "ok": true
+    },
+    {
+      "step": "Disconnect in WP Admin",
+      "ok": true
+    },
+    {
+      "step": "backend: store disconnected, all credential families revoked, installation DISCONNECTED",
+      "ok": true,
+      "families": "revoked"
+    },
+    {
+      "step": "WP: credentials removed from wp_options",
+      "ok": true
+    },
+    {
+      "step": "checkout works after disconnect",
+      "ok": true,
+      "label": "disconnected/blocks-store-api",
+      "status": 200,
+      "order_id": 38,
+      "order_status": "processing",
+      "payment_method": "cod",
+      "checkout_ms": 220
+    }
+  ]
+}

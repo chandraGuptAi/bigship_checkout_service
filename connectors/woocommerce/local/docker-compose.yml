@@ -1,0 +1,56 @@
+# Local WordPress + WooCommerce for real connector integration tests (separate Compose project "bsc-wp").
+# Ports: WordPress on 127.0.0.1:18180 only; the database has no host port. Nothing here touches other projects.
+# The WordPress container reaches the BigShip API on the host at http://host.docker.internal:18100.
+name: bsc-wp
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db:3306
+  WORDPRESS_DB_NAME: wordpress
+  WORDPRESS_DB_USER: wp
+  WORDPRESS_DB_PASSWORD: ${WP_DB_PASSWORD:?run scripts/wp_local_setup.sh}
+  WORDPRESS_CONFIG_EXTRA: |
+    define( 'WP_HOME', 'http://localhost:18180' );
+    define( 'WP_SITEURL', 'http://localhost:18180' );
+    define( 'BIGSHIP_CHECKOUT_API_BASE', 'http://host.docker.internal:18100/api/v1' );
+    define( 'BIGSHIP_CHECKOUT_ALLOW_HTTP', true );            /* LOCAL DEVELOPMENT ONLY */
+    define( 'BIGSHIP_CHECKOUT_CONNECT_HOSTS', 'localhost' );  /* mock VaaS consent page host */
+    define( 'BIGSHIP_CHECKOUT_ENVIRONMENT', 'sandbox' );
+    define( 'DISABLE_WP_CRON', false );
+
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wp
+      MARIADB_PASSWORD: ${WP_DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes: [wpdb:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  wordpress:
+    image: wordpress:php8.2-apache  # current WordPress (WooCommerce latest requires WP 7.0+)
+    environment: *wp-env
+    ports: ["127.0.0.1:18180:80"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: [wpdata:/var/www/html]
+    depends_on:
+      db: {condition: service_healthy}
+
+  wpcli:
+    image: wordpress:cli-php8.2
+    profiles: ["tools"]
+    user: "33:33"
+    environment: *wp-env
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: [wpdata:/var/www/html]
+    depends_on:
+      db: {condition: service_healthy}
+
+volumes:
+  wpdb:
+  wpdata:

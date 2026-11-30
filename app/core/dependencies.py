@@ -1,0 +1,91 @@
+"""Application container and FastAPI dependency providers.
+
+Everything stateful is built once in the lifespan and stored on ``app.state.container``. Tests substitute pieces with
+``app.dependency_overrides`` or by building their own :class:`Container`.
+"""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from dataclasses import dataclass, field
+from typing import Annotated, Any
+
+from fastapi import Depends, Request
+from redis.asyncio import Redis
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+
+from app.core.config import Settings
+from app.core.database import create_engine, create_session_factory, session_scope
+from app.core.encryption import BlindIndexer, EnvelopeCipher, build_key_provider
+from app.core.rate_limit import RateLimiter
+from app.core.redis import create_redis
+from app.core.security import AccessTokenService, build_access_token_service, hash_secret
+
+
+@dataclass
+class Container:
+    settings: Settings
+    engine: AsyncEngine
+    session_factory: async_sessionmaker[AsyncSession]
+    redis: Redis
+    cipher: EnvelopeCipher
+    blind_indexer: BlindIndexer
+    tokens: AccessTokenService
+    identity_provider: Any = None  # merchant.interfaces.IdentityProvider
+    artifact_store: Any = None  # plugin_management.artifacts.ArtifactStore
+    rate_limiter: RateLimiter = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.rate_limiter = RateLimiter(self.redis)
+
+    @property
+    def pepper(self) -> bytes:
+        return self.settings.token_pepper.get_secret_value().encode()
+
+    @classmethod
+    def build(cls, settings: Settings) -> Container:
+        from app.integrations.bigship_vaas.identity import build_identity_provider
+        from app.modules.plugin_management.artifacts import LocalArtifactStore
+
+        engine = create_engine(settings)
+        return cls(
+            settings=settings,
+            engine=engine,
+            session_factory=create_session_factory(engine),
+            redis=create_redis(settings),
+            cipher=EnvelopeCipher(build_key_provider(settings)),
+            blind_indexer=BlindIndexer(settings.blind_index_key_map(), settings.active_blind_index_version),
+            tokens=build_access_token_service(settings),
+            identity_provider=build_identity_provider(settings),
+            artifact_store=LocalArtifactStore(settings.plugin_artifact_dir),
+        )
+
+    async def close(self) -> None:
+        await self.redis.aclose()
+        await self.engine.dispose()
+
+
+def get_container(request: Request) -> Container:
+    container: Container = request.app.state.container
+    return container
+
+
+async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
+    async for session in session_scope(get_container(request).session_factory):
+        yield session
+
+
+def get_redis(request: Request) -> Redis:
+    return get_container(request).redis
+
+
+def client_ip_hash(request: Request) -> str:
+    """Keyed hash of the client IP, used for rate-limit subjects and audit. The raw IP is never stored."""
+    ip = request.client.host if request.client else "unknown"
+    return hash_secret(ip, pepper=get_container(request).pepper, purpose="client-ip")[:32]
+
+
+# ``scope="function"``: commit/rollback completes BEFORE the response is sent, so a failed commit can never be
+# reported to the connector as success.
+SessionDep = Annotated[AsyncSession, Depends(get_session, scope="function")]
+ContainerDep = Annotated[Container, Depends(get_container)]

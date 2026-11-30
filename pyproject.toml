@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bigship-checkout-service"
+version = "0.1.0"
+description = "BigShip Checkout Intelligence backend: Address Fill, Address Intelligence, CX Risk and WooCommerce connector lifecycle."
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.30,<1.0",
+    "pydantic>=2.8,<3.0",
+    "pydantic-settings>=2.4,<3.0",
+    "sqlalchemy[asyncio]>=2.0.32,<2.1",
+    "asyncpg>=0.29,<1.0",
+    "alembic>=1.13,<2.0",
+    "redis>=5.0,<6.0",
+    "httpx>=0.27,<1.0",
+    "cryptography>=43,<46",
+    "pyjwt>=2.9,<3.0",
+    "prometheus-client>=0.20,<1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9.0",
+    "pytest-asyncio>=0.26,<2.0",
+    "ruff>=0.6",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+markers = [
+    "integration: needs PostgreSQL and Redis (see README: docker compose up -d postgres redis)",
+]
+filterwarnings = ["error::pytest.PytestUnraisableExceptionWarning"]
+
+[tool.ruff]
+line-length = 160
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S104", "S105", "S106", "S311"]
+"migrations/versions/*" = ["E501"]
+"app/integrations/bigship_vaas/mock_ui.py" = ["E501"]
+# Local test tooling only (never shipped): fixed docker/psql argv; SQL uses validated server-issued UUIDs.
+"scripts/{wp_integration_test,benchmark_phase2,wp_screenshots}.py" = ["S603", "S607", "S608", "E501"]

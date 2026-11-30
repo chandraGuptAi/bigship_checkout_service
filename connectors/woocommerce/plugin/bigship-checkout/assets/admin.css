@@ -1,0 +1,10 @@
+.bsc .bsc-version{font-size:13px;color:#646970;font-weight:400}
+.bsc-banner{background:#f0f6fc;border-left:4px solid #2271b1;padding:10px 14px;margin:12px 0}
+.bsc-steps{display:flex;gap:16px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.bsc-steps li{padding:6px 12px;border-radius:14px;background:#f0f0f1}.bsc-steps li.done{background:#d1f0d6}.bsc-steps li.done::before{content:"✓ "}
+.bsc-grid,.bsc-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:12px}
+.bsc-card{background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:14px 16px}
+.bsc-kv th{width:42%}.bsc-muted{color:#646970}
+.bsc-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;margin:2px 4px 2px 0;background:#f0f0f1}
+.bsc-ok{background:#d1f0d6;color:#0a5b1d}.bsc-bad{background:#fbe3e4;color:#8a1f11}.bsc-pending{background:#fcf0d1;color:#7a4b00}.bsc-muted.bsc-badge{background:#f0f0f1}
+.bsc-inline{display:inline-block;margin:4px 6px 0 0}.bsc-checklist li.ok{color:#0a5b1d}.bsc-checklist li.bad{color:#8a1f11}

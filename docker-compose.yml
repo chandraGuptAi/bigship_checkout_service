@@ -1,0 +1,67 @@
+# Local development only. Host ports are deliberately non-default (45432, 46379, 18100) so this stack does not
+# collide with other BigShip projects already using 5432 / 6379 / 8000 on developer machines.
+# Host ports sit below 49152 because Windows (Hyper-V/WinNAT) reserves random blocks of the dynamic range after reboots;
+# 55432 was reserved that way on 2026-11-30. Override with BSC_LOCAL_PG_HOST_PORT / BSC_LOCAL_REDIS_HOST_PORT.
+#
+# Database roles: "bsc" owns the schema and runs migrations; the API connects as "bsc_app" (non-superuser,
+# no BYPASSRLS), so PostgreSQL row-level security is enforced locally exactly as in production.
+name: bsc
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bsc
+      POSTGRES_USER: bsc
+      POSTGRES_PASSWORD: ${BSC_LOCAL_DB_PASSWORD:?run scripts/generate_dev_env.py first}
+      BSC_LOCAL_APP_DB_PASSWORD: ${BSC_LOCAL_APP_DB_PASSWORD:?run scripts/generate_dev_env.py first}
+    ports: ["127.0.0.1:${BSC_LOCAL_PG_HOST_PORT:-45432}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+      - ./scripts/sql:/provision:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bsc -d bsc"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--requirepass", "${BSC_LOCAL_REDIS_PASSWORD:?run scripts/generate_dev_env.py first}"]
+    ports: ["127.0.0.1:${BSC_LOCAL_REDIS_HOST_PORT:-46379}:6379"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    environment:
+      REDIS_PASSWORD: ${BSC_LOCAL_REDIS_PASSWORD}
+
+  migrate:
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      BSC_MIGRATION_DATABASE_URL: postgresql+asyncpg://bsc:${BSC_LOCAL_DB_PASSWORD}@postgres:5432/bsc
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: "no"
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      BSC_DATABASE_URL: postgresql+asyncpg://bsc_app:${BSC_LOCAL_APP_DB_PASSWORD}@postgres:5432/bsc
+      BSC_REDIS_URL: redis://:${BSC_LOCAL_REDIS_PASSWORD}@redis:6379/0
+      BSC_PLUGIN_ARTIFACT_DIR: /srv/var/plugin-artifacts
+    volumes:
+      - ./var/plugin-artifacts:/srv/var/plugin-artifacts:ro
+    ports: ["127.0.0.1:18100:8000"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+
+volumes:
+  pgdata:
