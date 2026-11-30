@@ -1,0 +1,18 @@
+circlename,regionname,divisionname,officename,pincode,officetype,delivery,district,statename,latitude,longitude
+Fixture Circle,Fixture Region,Fixture Division,Fixture Sea View SO,400050,SO,Delivery,Mumbai,MAHARASHTRA,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture Hill Road BO,400050,BO,Delivery,Mumbai,MAHARASHTRA,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture Lotus Nagar SO,400050,SO,Delivery,Mumbai,MAHARASHTRA,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture Lotus Nagar SO,400050,SO,Delivery,Mumbai,MAHARASHTRA,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture Fort GPO,400001,HO,Delivery,Mumbai,MAHARASHTRA,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture Camp SO,411001,SO,Delivery,Pune,MAHARASHTRA,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture MG Road SO,560001,SO,Delivery,Bengaluru,KARNATAKA,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture Parliament Street HO,110001,HO,Delivery,New Delhi,DELHI,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture George Town SO,600001,SO,Delivery,Chennai,TAMIL NADU,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture Gonda HO,271001,HO,Delivery,Gonda,UTTAR PRADESH,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture Rampur BO,271001,BO,Delivery,Gonda,UTTAR PRADESH,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture Bhojpur BO,845401,BO,Delivery,East Champaran,BIHAR,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture Panaji HO,403001,HO,Delivery,North Goa,GOA,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture Port Blair HO,744101,HO,Delivery,South Andaman,ANDAMAN & NICOBAR ISLANDS,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture Sector 15 SO,382015,SO,Delivery,Gandhinagar,GUJARAT,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture Salt Lake SO,700091,SO,Delivery,North 24 Parganas,WEST BENGAL,NA,NA
+Fixture Circle,Fixture Region,Fixture Division,Fixture Bidhannagar SO,700091,SO,Delivery,Kolkata,WEST BENGAL,NA,NA

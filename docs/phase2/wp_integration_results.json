@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-11-30T06:10:39Z",
+  "run_at": "2026-11-30T06:54:37Z",
   "mocked": [
     "VaaS merchant login",
     "VaaS subscriptions"
@@ -87,7 +87,7 @@
     {
       "step": "WP exchanged the code server-side and shows Connected + ACTIVE",
       "ok": true,
-      "connect_flow_ms": 2476
+      "connect_flow_ms": 2446
     },
     {
       "step": "integration checklist passed (client + server checks)",
@@ -140,10 +140,10 @@
       "ok": true,
       "label": "connected/blocks-store-api",
       "status": 200,
-      "order_id": 61,
+      "order_id": 75,
       "order_status": "processing",
       "payment_method": "cod",
-      "checkout_ms": 237
+      "checkout_ms": 258
     },
     {
       "step": "checkout (Classic) works while connected; COD offered",
@@ -153,7 +153,7 @@
       "gateways_offered": [
         "cod"
       ],
-      "checkout_ms": 368,
+      "checkout_ms": 185,
       "order_received": true
     },
     {
@@ -161,10 +161,10 @@
       "ok": true,
       "label": "bigship-down/blocks-store-api",
       "status": 200,
-      "order_id": 63,
+      "order_id": 77,
       "order_status": "processing",
       "payment_method": "cod",
-      "checkout_ms": 355
+      "checkout_ms": 236
     },
     {
       "step": "BigShip API DOWN: Classic checkout still completes",
@@ -174,7 +174,7 @@
       "gateways_offered": [
         "cod"
       ],
-      "checkout_ms": 187,
+      "checkout_ms": 345,
       "order_received": true
     },
     {
@@ -207,10 +207,10 @@
       "ok": true,
       "label": "disconnected/blocks-store-api",
       "status": 200,
-      "order_id": 65,
+      "order_id": 79,
       "order_status": "processing",
       "payment_method": "cod",
-      "checkout_ms": 224
+      "checkout_ms": 232
     }
   ]
 }

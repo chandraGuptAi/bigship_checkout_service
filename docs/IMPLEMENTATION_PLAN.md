@@ -78,9 +78,32 @@ Baseline check before Phase 3 (2026-11-30, run fresh, not taken from the Phase 2
 | 3G WooCommerce Address Fill | Same plugin, v0.2.0: Classic and Blocks implemented separately; server-to-server REST proxy; encrypted HttpOnly session cookie; CSRF bound to an HttpOnly checkout cookie; gating (entitlement, config, capability, backend health) + circuit breaker; unticked consent; fail-open order hooks; HPOS-safe PII-free order meta | ✅ | `docs/WOOCOMMERCE_ADDRESS_FILL.md` |
 | 3H Release v0.2.0 + verification | Reproducible signed `dist/bigship-checkout-v0.2.0.zip` (v0.1.0 preserved); install + upgrade in real WordPress; 36-step Chromium E2E; Phase 2 suite 39/39 on v0.2.0; 227 Python tests; local benchmarks | ✅ | `docs/phase3/*`, `docs/PHASE_3_REPORT.md` |
 
-## Phase 4: Address Intelligence ⏳
-PIN directory import (source 🔒 Q8), deterministic rules, scoring with reasons, review workflow, provider adapter for
-`Address_Subscription_api`. The AI path stays disabled until Q9 is resolved.
+## Phase 4: Address Intelligence 🟡 (in progress, started 2026-11-30)
+
+Baseline check before Phase 4 (run fresh on 2026-11-30):
+
+| Check | Result |
+|---|---|
+| Python tests | 227/227 passed |
+| `ruff` | clean |
+| Migration head | `0005` |
+| `/health/ready` | ready |
+| WordPress Phase 2 suite | 39/39 passed |
+| Address Fill E2E | **35/36 on the first run.** The "consent revocation" step timed out right after the Phase 2 suite. 36/36 on an immediate rerun. Tracked as a flake |
+| Ports | 45432, 46379, 18100 and 18180 all verified |
+
+| Sub-phase | Scope | Status | Evidence |
+|---|---|---|---|
+| 4A Shared address domain | `app/shared/address/`. Typed interfaces (structured, normalized, context, reference evidence, check result, assessment, correction, provider capability). Normalisation moved from Address Fill, with no duplicated logic. Deterministic parser (house, building, street, locality, village, landmark, commercial unit), address type and placeholder detection | ✅ | `test_phase4_address_domain.py` |
+| 4B PIN directory | Versioned datasets (staged/active/retired/failed), atomic activation, rollback, data.gov.in CSV importer (both layouts, schema and row validation, duplicate merge, reject threshold, checksum idempotency), indexed lookup with a bounded cache, health, read-only RLS for the runtime role. **No official dataset is bundled.** A synthetic fixture is provided for tests | ✅ (🔒 official dataset: Q8) | migration `0006`; `test_phase4_pin_directory.py` |
+| 4C Validation engine | | ⏳ | |
+| 4D Scoring engine | | ⏳ | |
+| 4E Provider integration | | ⏳ | |
+| 4F Assessments and review | | ⏳ | |
+| 4G APIs, entitlement, metering | | ⏳ | |
+| 4H WooCommerce | | ⏳ | |
+| 4I Analytics | | ⏳ | |
+| 4J Release v0.3.0 + verification | | ⏳ | |
 
 ## Phase 5: CX Risk ⏳
 Order-event ingestion (idempotent, ordered), ERP adapter (mock 🔒 Q7), features (merchant scope; network scope 🔒 Q6),

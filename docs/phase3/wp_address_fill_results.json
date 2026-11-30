@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-11-30T06:14:31Z",
+  "run_at": "2026-11-30T07:00:37Z",
   "mocked": [
     "VaaS merchant login",
     "VaaS subscriptions",
@@ -97,7 +97,7 @@
     {
       "step": "Blocks: real order placed with manual address; saved with consent",
       "ok": true,
-      "order_id": 68,
+      "order_id": 87,
       "meta": "manual+saved"
     },
     {
@@ -121,14 +121,14 @@
         "address_1": "Flat 21, Sea Breeze Apartments",
         "city": "Mumbai",
         "postcode": "400050",
-        "phone": "9959498071",
+        "phone": "9982615163",
         "state": "MH"
       }
     },
     {
       "step": "Blocks: real order placed with the autofilled saved address",
       "ok": true,
-      "order_id": 69,
+      "order_id": 88,
       "meta": "saved"
     },
     {
@@ -146,7 +146,7 @@
     {
       "step": "Classic: real order with edited address; source 'edited', edited version saved as a second address",
       "ok": true,
-      "order_id": 70,
+      "order_id": 89,
       "meta": "edited+saved",
       "addresses": "2"
     },
@@ -185,12 +185,12 @@
     {
       "step": "subscription expired: normal order still completes",
       "ok": true,
-      "order_id": 71
+      "order_id": 90
     },
     {
       "step": "BigShip API DOWN: widget falls back, Blocks order completes",
       "ok": true,
-      "order_id": 72
+      "order_id": 91
     },
     {
       "step": "BigShip API DOWN: Classic order completes",
@@ -200,7 +200,7 @@
       "gateways_offered": [
         "cod"
       ],
-      "checkout_ms": 183,
+      "checkout_ms": 204,
       "order_received": true
     },
     {
@@ -210,7 +210,7 @@
     {
       "step": "real WooCommerce orders exist",
       "ok": true,
-      "orders": 42
+      "orders": 56
     }
   ]
 }
