@@ -1,8 +1,10 @@
 """Imports every ORM model so ``Base.metadata`` is complete (Alembic, tests). Import order follows FK dependencies."""
 
+from app.modules.address_fill import models as address_fill_models  # noqa: F401
 from app.modules.audit import models as audit_models  # noqa: F401
 from app.modules.authentication import models as auth_models  # noqa: F401
 from app.modules.configuration import models as configuration_models  # noqa: F401
+from app.modules.consent import models as consent_models  # noqa: F401
 from app.modules.customer_identity import models as customer_identity_models  # noqa: F401
 from app.modules.entitlement import models as entitlement_models  # noqa: F401
 from app.modules.merchant import models as merchant_models  # noqa: F401

@@ -39,6 +39,18 @@ EXPECTED_ROUTES = {
     ("POST", f"{V1}/customers/session/refresh"),
     ("POST", f"{V1}/customers/session/revoke"),
     ("POST", f"{V1}/stores/{{store_id}}/customer-sessions/revoke"),
+    # Phase 3D-3E: consent, address vault, Address Fill
+    ("GET", f"{V1}/address-fill/addresses"),
+    ("POST", f"{V1}/address-fill/addresses"),
+    ("POST", f"{V1}/address-fill/addresses/{{address_id}}/select"),
+    ("PATCH", f"{V1}/address-fill/addresses/{{address_id}}"),
+    ("DELETE", f"{V1}/address-fill/addresses/{{address_id}}"),
+    ("POST", f"{V1}/address-fill/addresses/{{address_id}}/default"),
+    ("POST", f"{V1}/address-fill/assist"),
+    ("POST", f"{V1}/address-fill/confirm"),
+    ("POST", f"{V1}/consents"),
+    ("GET", f"{V1}/consents"),
+    ("DELETE", f"{V1}/consents/{{consent_id}}"),
 }
 
 

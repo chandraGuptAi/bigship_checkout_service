@@ -161,3 +161,12 @@ Q6 is answered for now by D8: cross-merchant history stays disabled pending lega
 | N4 | Mock VaaS consent defaults to merchant `DEMO001`. Real VaaS must bind the logged-in merchant, never a typed reference | VaaS | Q2 |
 | N5 | Production release signing key custody (HSM/KMS) | Security | Q10 |
 | N6 | Release `production_ready` is never set automatically. A human release process (approval, staged rollout) is needed | Product/Platform | Release |
+
+## 8. Register update (Phase 3, 2026-11-30)
+
+| # | Item | Owner | Blocks |
+|---|---|---|---|
+| Q5 | Answered for Phase 3 by design: nothing is imported from historical shipment or order addresses. The vault holds only customer-saved, consented addresses | Product/Legal (confirm) | — |
+| N7 | `Address_Subscription_api` has no PIN-lookup endpoint. Its `/api/v1/address/verify` needs a seller's BigShip token (no service credential exists) and forwards address text to Gemini, Ola Maps and Photon. Reuse needs (a) a service-to-service credential, (b) a rules-only or no-external-AI mode or a DPA (Q9), and ideally (c) a cheap PIN-lookup endpoint | Address team / Legal | Provider-backed assistance (adapter built, disabled) |
+| N8 | Notice text for `address_save` consent (version `2026-11-v1`) needs legal wording | Legal | Production |
+| N9 | Customer-initiated "delete my data" across all stores of a merchant (DPDP erasure request) is not exposed yet; per-address delete and consent revocation exist | Product/Legal | Production |

@@ -72,8 +72,8 @@ Baseline check before Phase 3 (2026-11-30, run fresh, not taken from the Phase 2
 | 3A Customer identity | Merchant-scoped customers (ADR-010), E.164, encrypted phone, merchant-keyed blind index with lazy key-version upgrade, RLS, DTO interfaces | ✅ | migration `0003`; `test_phase3_identity.py`, `test_phase3_identity_logic.py` |
 | 3B OTP authentication | 6-digit CSPRNG codes, keyed hash only, TTL, attempts, cooldown and supersede, per phone/store/checkout/IP limits, atomic consumption, store + checkout binding, provider port, mock provider + dev inbox (🔒 Q4) | ✅ | same |
 | 3C Trusted sessions | Store-bound, ≤ 30 days, rotation without extension, reuse detection, logout, merchant revoke-all, disconnect revokes, fixation defence, step-up re-authentication | ✅ | same; `docs/CUSTOMER_AUTHENTICATION.md` |
-| 3D Consent + address vault | | ⏳ | |
-| 3E Address Fill APIs | | ⏳ | |
+| 3D Consent + address vault | Versioned, revocable `address_save` consent per (customer, store); grants per (address, store); encrypted vault (AAD per row/field); dedupe; default; limit; erasure on delete or revocation (CHECK-enforced); retention purge; KEK + blind-index rotation with re-wrap job | ✅ | migration `0004`; `test_phase3_address_fill.py`; `docs/ADDRESS_VAULT_SECURITY.md`, `docs/CONSENT_MANAGEMENT.md` |
+| 3E Address Fill APIs | Recognition (`GET /customers/session`), eligible retrieval (masked), select (reveal), save/edit/delete/default, basic normalisation + required-field validation (`/assist`), confirmation with manual fallback, entitlement + merchant feature toggles; `Address_Subscription_api` adapter (disabled by default: external AI, no service credential) | ✅ | same |
 | 3F Usage metering | | ⏳ | |
 | 3G WooCommerce Address Fill | | ⏳ | |
 | 3H Release v0.2.0 + verification | | ⏳ | |
