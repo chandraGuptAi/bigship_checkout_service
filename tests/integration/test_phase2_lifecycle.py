@@ -41,12 +41,14 @@ async def test_full_plugin_lifecycle(harness: Harness) -> None:
     assert [i["status"] for i in inst_list["items"]] == ["AUTHORIZED"]
     assert inst_list["items"][0]["health"] == "awaiting_first_heartbeat"
 
-    # Entitlements: purchased, licensed, but never operational (implementation pending in Phase 2).
+    # Entitlements: purchased and licensed. Since Phase 3 Address Fill is implemented, but it stays non-operational
+    # until the merchant enables it. Address Intelligence and CX Risk remain implementation-pending.
     ent = await h.c.get(f"{V1}/stores/{conn.store_id}/entitlements", headers=conn.headers)
     assert ent.status_code == 200
     af = ent.json()["products"]["ADDRESS_FILL"]
     assert af["purchased"] and af["licence_valid"] and af["assigned"] and af["licensed"]
-    assert af["implementation_ready"] is False and af["operational"] is False and af["reason"] == "implementation_pending"
+    assert af["implementation_ready"] is True and af["operational"] is False and af["reason"] == "disabled_by_merchant"
+    assert ent.json()["products"]["ADDRESS_INTELLIGENCE"]["implementation_ready"] is False
     assert ent.json()["products"]["CX_RISK"]["reason"] == "not_purchased"
     assert ent.json()["subscription_source_is_mock"] is True
     etag = ent.headers["etag"]
@@ -64,7 +66,8 @@ async def test_full_plugin_lifecycle(harness: Harness) -> None:
     )
     assert patch.status_code == 200, patch.text
     assert patch.json()["modules"]["ADDRESS_FILL"]["settings"]["trusted_session_days"] == 14
-    assert patch.json()["modules"]["ADDRESS_FILL"]["operational"] is False  # enabling grants nothing
+    # Operational only because the licence is valid; enabling never grants a licence (test_entitlement_enforcement...).
+    assert patch.json()["modules"]["ADDRESS_FILL"]["operational"] is True and patch.json()["checkout_hooks_active"] is True
 
     # Heartbeat, then activation (client checklist plus server checks).
     hb = await h.heartbeat(conn, config_revision=patch.json()["revision"])

@@ -32,6 +32,7 @@ from app.modules.customer_identity.schemas import (
 from app.modules.customer_identity.service import CustomerIdentityService
 from app.modules.customer_identity.sessions import SessionService
 from app.modules.entitlement.dependencies import require_product
+from app.modules.entitlement.usage import UsageMeter
 from app.modules.merchant.dependencies import MerchantDep
 from app.modules.store.service import StoreService
 
@@ -61,9 +62,14 @@ async def otp_send(body: OtpSendIn, request: Request, principal: StoreDep, custo
         raise FeatureDisabled()
     if body.purpose == "reauth" and customer is None:
         raise OtpInvalid()
+    meter = UsageMeter(session)
+
+    async def on_usage(metric: str, key: str) -> None:  # runs before delivery, so an exhausted quota sends nothing
+        await meter.record(principal, product="ADDRESS_FILL", metric=metric, idempotency_key=key)
+
     result = await _otp(session, c).send(
         merchant_id=principal.merchant_id, store_id=principal.store_id, phone=body.phone, checkout_session=body.checkout_session,
-        purpose=body.purpose, customer=customer, shopper_ip=shopper_ip(request),
+        purpose=body.purpose, customer=customer, shopper_ip=shopper_ip(request), on_usage=on_usage,
     )
     await _audit(session, c, principal, "customer.otp_sent", purpose=body.purpose)
     return OtpSendOut(challenge_id=result.challenge_id, expires_in_s=result.expires_in_s, resend_after_s=result.resend_after_s)
@@ -104,6 +110,7 @@ async def otp_verify(
     token, sess = await sessions.issue(
         merchant_id=principal.merchant_id, store_id=principal.store_id, customer_id=customer.id, lifetime=lifetime, now=now
     )
+    await UsageMeter(session).record(principal, product="ADDRESS_FILL", metric="customer_login", idempotency_key=f"customer_login:{body.challenge_id}")
     await _audit(session, c, principal, "customer.login", new_customer=created, trusted=trusted)
     return SessionOut(session_token=token, expires_at=sess.expires_at, authenticated_at=sess.authenticated_at,
                       returning_customer=not created, trusted=trusted)

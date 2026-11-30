@@ -47,6 +47,7 @@ from app.modules.consent.interfaces import ConsentService
 from app.modules.customer_identity.dependencies import CustomerDep, OptionalCustomerDep
 from app.modules.customer_identity.interfaces import CustomerSession
 from app.modules.entitlement.dependencies import require_product
+from app.modules.entitlement.usage import UsageMeter
 
 router = APIRouter(prefix="/address-fill", tags=["address-fill"], dependencies=[Depends(require_product("ADDRESS_FILL"))])
 consent_router = APIRouter(prefix="/consents", tags=["address-fill"], dependencies=[Depends(require_product("ADDRESS_FILL"))])
@@ -118,6 +119,9 @@ async def select_address(
     await _require_retrieval(session, customer.store_id)
     vault = _vault(session, c)
     row = await vault.get_eligible(address_id, customer)
+    # One retrieval per (checkout session, address): re-selecting in the same checkout is not counted twice.
+    key = hash_secret(f"{principal.store_id}|{body.checkout_session}|{row.id}", pepper=c.pepper, purpose="usage-retrieval")
+    await UsageMeter(session).record(principal, product="ADDRESS_FILL", metric="address_retrieval", idempotency_key=f"address_retrieval:{key}")
     await vault.mark_used(row)
     await _audit(session, c, principal, "address.selected", str(row.id))
     return vault.full(row)
@@ -203,6 +207,7 @@ async def confirm(body: ConfirmIn, principal: StoreDep, customer: OptionalCustom
     row.provider_status = validation.provider_status
     row.updated_at = datetime.now(UTC)
     await session.flush()
+    await UsageMeter(session).record(principal, product="ADDRESS_FILL", metric="address_confirmation", idempotency_key=f"address_confirmation:{checkout_ref}")
     return ConfirmOut(confirmation_id=row.id, source=row.source, validation=validation)
 
 

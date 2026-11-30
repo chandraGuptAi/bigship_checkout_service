@@ -221,10 +221,17 @@ async def test_entitlement_enforcement_cannot_be_bypassed(harness: Harness) -> N
     assert (await h.c.get("/_t/needs-af", headers=conn.headers)).status_code == 200
     await h.mock_vaas_subscription("ENT001", "ADDRESS_FILL", status="expired")
     assert (await h.c.get("/_t/needs-af", headers=conn.headers)).status_code == 403
-    # Operational access stays denied in Phase 2 (implementation pending), even with a valid licence.
+    # A module whose implementation is pending is never operational, even with a valid licence (CX Risk until Phase 5).
+    h.app.add_api_route("/_t/needs-cx-op", lambda: {"ok": True}, dependencies=[__import__("fastapi").Depends(require_product("CX_RISK"))])  # type: ignore[attr-defined]
+    await h.mock_vaas_subscription("ENT001", "CX_RISK", status="active")
+    cfg = await h.c.get(f"{V1}/stores/{conn.store_id}/config", headers=conn.headers)
+    await h.c.patch(f"{V1}/stores/{conn.store_id}/config", headers={**mock_merchant("ENT001"), "If-Match": cfg.headers["etag"]},
+                    json={"modules": {"CX_RISK": {"enabled": True}}})
+    assert (await h.c.get("/_t/needs-cx-op", headers=conn.headers)).json()["error"]["details"][0]["issue"] == "implementation_pending"
+    # Phase 3: Address Fill is implemented, so a valid licence + merchant enablement makes it operational.
     h.app.add_api_route("/_t/needs-af-op", lambda: {"ok": True}, dependencies=[__import__("fastapi").Depends(require_product("ADDRESS_FILL"))])  # type: ignore[attr-defined]
     await h.mock_vaas_subscription("ENT001", "ADDRESS_FILL", status="active")
-    assert (await h.c.get("/_t/needs-af-op", headers=conn.headers)).json()["error"]["details"][0]["issue"] == "implementation_pending"
+    assert (await h.c.get("/_t/needs-af-op", headers=conn.headers)).status_code == 200
 
 
 async def test_grace_period_only_when_configured(harness: Harness) -> None:

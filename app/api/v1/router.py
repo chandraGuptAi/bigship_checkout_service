@@ -9,6 +9,7 @@ from app.modules.configuration.router import router as configuration_router
 from app.modules.customer_identity.router import merchant_router as customer_sessions_merchant_router
 from app.modules.customer_identity.router import router as customer_router
 from app.modules.entitlement.router import router as entitlement_router
+from app.modules.entitlement.router import usage_router
 from app.modules.merchant.router import router as merchant_router
 from app.modules.plugin_management.router import router as plugin_router
 from app.modules.store.router import router as store_router
@@ -27,3 +28,4 @@ api_router.include_router(customer_router)
 api_router.include_router(customer_sessions_merchant_router)
 api_router.include_router(address_fill_router)
 api_router.include_router(consent_router)
+api_router.include_router(usage_router)

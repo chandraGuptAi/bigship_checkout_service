@@ -51,6 +51,9 @@ EXPECTED_ROUTES = {
     ("POST", f"{V1}/consents"),
     ("GET", f"{V1}/consents"),
     ("DELETE", f"{V1}/consents/{{consent_id}}"),
+    # Phase 3F: usage metering
+    ("GET", f"{V1}/stores/{{store_id}}/usage"),
+    ("GET", f"{V1}/usage"),
 }
 
 
