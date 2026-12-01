@@ -123,6 +123,12 @@ class Settings(BaseSettings):
     address_provider_timeout_s: float = Field(default=1.5, gt=0, le=5)
     address_provider_external_ai_approved: bool = False  # must be set deliberately once Q9 (DPA) is resolved
 
+    # --- address intelligence (Phase 4) ----------------------------------------------------------------------
+    address_scoring_rule_version: str = "1.0.0"  # must name a released rule set (app/modules/address_intelligence/rules.py)
+    address_assessment_snapshot_days: int = Field(default=90, ge=7, le=365)  # encrypted order-address snapshot kept this long; scores stay
+    # Address Intelligence's own switch for external evidence providers (default off; see address_intelligence/providers.py).
+    address_intelligence_external_evidence: bool = False
+
     # --- outbound ------------------------------------------------------------------------------------------
     outbound_allow_private_hosts: bool = False
     outbound_timeout_s: float = Field(default=4.0, gt=0, le=30)
@@ -229,6 +235,15 @@ class Settings(BaseSettings):
             self.otp_country_codes()
         except ValueError as exc:
             problems.append(str(exc))
+        from app.modules.address_intelligence.rules import RULES
+
+        if self.address_scoring_rule_version not in RULES:
+            problems.append("BSC_ADDRESS_SCORING_RULE_VERSION must name a released rule set")
+        if self.address_intelligence_external_evidence and self.is_production_like:
+            problems.append(
+                "BSC_ADDRESS_INTELLIGENCE_EXTERNAL_EVIDENCE is forbidden outside local/test: no address provider is approved for "
+                "production (Q9: contract, service credential and DPA pending)"
+            )
         if self.address_provider == "address_subscription_api":
             if not self.address_provider_base_url or not self.address_provider_token:
                 problems.append("BSC_ADDRESS_PROVIDER_BASE_URL and BSC_ADDRESS_PROVIDER_TOKEN are required for address_subscription_api")

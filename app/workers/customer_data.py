@@ -24,6 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import system_context
 from app.core.encryption import EncryptionError, EnvelopeCipher
 from app.modules.address_fill.models import ENCRYPTED_FIELDS, AddressConfirmation, CustomerAddress
+from app.modules.address_intelligence.models import AddressAssessment, AddressReviewAction
 from app.modules.customer_identity.models import CustomerIdentity, OtpChallenge, TrustedSession
 
 logger = logging.getLogger("app.workers.customer_data")
@@ -33,6 +34,8 @@ ENCRYPTED_COLUMNS: tuple[tuple[type, tuple[str, ...]], ...] = (
     (CustomerIdentity, ("value_enc",)),
     (OtpChallenge, ("phone_enc",)),
     (CustomerAddress, tuple(f"{f}_enc" for f in ENCRYPTED_FIELDS)),
+    (AddressAssessment, ("address_snapshot_enc",)),
+    (AddressReviewAction, ("note_enc",)),
 )
 
 

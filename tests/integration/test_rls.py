@@ -63,7 +63,8 @@ async def test_rls_isolates_merchants_at_the_database_layer(harness: Harness, ap
 
 async def test_every_tenant_table_has_forced_rls(owner_engine) -> None:  # type: ignore[no-untyped-def]
     expected = {"merchants", "stores", "plugin_installations", "plugin_downloads", "plugin_heartbeats", "authorization_requests",
-                "authorization_codes", "refresh_token_families", "store_credentials", "subscriptions", "entitlements", "module_configurations"}
+                "authorization_codes", "refresh_token_families", "store_credentials", "subscriptions", "entitlements", "module_configurations",
+                "address_assessments", "address_assessment_reasons", "address_reviews", "address_review_actions"}
     async with owner_engine.connect() as c:
         rows = (await c.execute(text("SELECT relname FROM pg_class WHERE relrowsecurity AND relforcerowsecurity AND relkind = 'r'"))).all()
         assert expected <= {r[0] for r in rows}

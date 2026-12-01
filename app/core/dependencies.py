@@ -36,9 +36,13 @@ class Container:
     otp_sender: Any = None  # customer_identity.interfaces.OtpSender, or None when no provider is configured
     address_provider: Any = None  # address_fill.interfaces.AddressProvider
     rate_limiter: RateLimiter = field(init=False)
+    provider_registry: Any = field(init=False)  # address_intelligence.providers.ProviderRegistry
 
     def __post_init__(self) -> None:
+        from app.modules.address_intelligence.providers import build_registry
+
         self.rate_limiter = RateLimiter(self.redis)
+        self.provider_registry = build_registry(self.settings, self.address_provider)
 
     @property
     def pepper(self) -> bytes:

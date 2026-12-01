@@ -31,8 +31,11 @@ class AddressFillSettings(_Strict):
 
 
 class AddressIntelligenceSettings(_Strict):
-    flag_low_quality_addresses: bool = True
-    hold_incomplete_addresses: bool = False
+    flag_low_quality_addresses: bool = True  # open a merchant review for order addresses that are not HIGH_QUALITY
+    hold_incomplete_addresses: bool = False  # reserved; v0.3.0 connector never holds orders (advisory mode only)
+    checkout_assistance: bool = True  # show correction suggestions at checkout (customer must confirm each one)
+    order_review: bool = True  # assess the address of each new order for merchant review
+    block_checkout_on_low_quality: Literal[False] = False  # strict enforcement is not available (advisory by design)
 
 
 class CxRiskSettings(_Strict):
