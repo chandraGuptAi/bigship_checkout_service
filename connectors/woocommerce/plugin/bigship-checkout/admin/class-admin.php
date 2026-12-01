@@ -38,6 +38,10 @@ final class BigShip_Checkout_Admin {
 
 	public static function assets( $hook ) {
 		if ( false === strpos( (string) $hook, self::PAGE ) ) {
+			// Order screens (legacy and HPOS) get the Address Intelligence panel styles.
+			if ( in_array( (string) $hook, array( 'post.php', 'woocommerce_page_wc-orders' ), true ) ) {
+				wp_enqueue_style( 'bigship-ai', plugins_url( 'assets/address-intelligence.css', BIGSHIP_CHECKOUT_FILE ), array(), BIGSHIP_CHECKOUT_VERSION );
+			}
 			return;
 		}
 		wp_enqueue_style( 'bigship-checkout-admin', plugins_url( 'assets/admin.css', BIGSHIP_CHECKOUT_FILE ), array(), BIGSHIP_CHECKOUT_VERSION );
@@ -168,7 +172,7 @@ final class BigShip_Checkout_Admin {
 			<?php if ( $mock ) : ?>
 				<div class="notice notice-warning"><p><strong><?php esc_html_e( 'Development mode:', 'bigship-checkout' ); ?></strong> <?php esc_html_e( 'VaaS login and subscriptions are MOCKED by the local BigShip service. Not real purchases.', 'bigship-checkout' ); ?></p></div>
 			<?php endif; ?>
-			<div class="bsc-banner"><?php esc_html_e( 'Address Fill adds a phone-verification and saved-address widget to checkout only while it is purchased, enabled in BigShip and reachable. COD and payment availability are not changed. If BigShip is unavailable, your normal WooCommerce checkout works exactly as before.', 'bigship-checkout' ); ?></div>
+			<div class="bsc-banner"><?php esc_html_e( 'Address Fill adds a phone-verification and saved-address widget, and Address Intelligence adds advisory address feedback and an order review panel, only while each is purchased, enabled in BigShip and reachable. Neither blocks checkout, holds orders or changes COD and payment availability. If BigShip is unavailable, your normal WooCommerce checkout works exactly as before.', 'bigship-checkout' ); ?></div>
 
 			<h2><?php esc_html_e( 'Setup', 'bigship-checkout' ); ?></h2>
 			<ol class="bsc-steps">

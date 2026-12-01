@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-11-30T07:00:37Z",
+  "run_at": "2026-12-01T04:33:56Z",
   "mocked": [
     "VaaS merchant login",
     "VaaS subscriptions",
@@ -97,7 +97,7 @@
     {
       "step": "Blocks: real order placed with manual address; saved with consent",
       "ok": true,
-      "order_id": 87,
+      "order_id": 152,
       "meta": "manual+saved"
     },
     {
@@ -121,14 +121,14 @@
         "address_1": "Flat 21, Sea Breeze Apartments",
         "city": "Mumbai",
         "postcode": "400050",
-        "phone": "9982615163",
+        "phone": "9945426637",
         "state": "MH"
       }
     },
     {
       "step": "Blocks: real order placed with the autofilled saved address",
       "ok": true,
-      "order_id": 88,
+      "order_id": 153,
       "meta": "saved"
     },
     {
@@ -146,7 +146,7 @@
     {
       "step": "Classic: real order with edited address; source 'edited', edited version saved as a second address",
       "ok": true,
-      "order_id": 89,
+      "order_id": 154,
       "meta": "edited+saved",
       "addresses": "2"
     },
@@ -161,6 +161,16 @@
     {
       "step": "isolation: a different verified phone sees none of this customer's addresses",
       "ok": true
+    },
+    {
+      "step": "consent revocation precondition: saved addresses loaded with an active consent",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "step": "consent revocation request accepted by the store REST proxy",
+      "ok": true,
+      "status": 200
     },
     {
       "step": "consent revocation erases the saved addresses (wiped tombstones)",
@@ -185,12 +195,12 @@
     {
       "step": "subscription expired: normal order still completes",
       "ok": true,
-      "order_id": 90
+      "order_id": 155
     },
     {
       "step": "BigShip API DOWN: widget falls back, Blocks order completes",
       "ok": true,
-      "order_id": 91
+      "order_id": 156
     },
     {
       "step": "BigShip API DOWN: Classic order completes",
@@ -200,7 +210,7 @@
       "gateways_offered": [
         "cod"
       ],
-      "checkout_ms": 204,
+      "checkout_ms": 191,
       "order_received": true
     },
     {
@@ -210,7 +220,7 @@
     {
       "step": "real WooCommerce orders exist",
       "ok": true,
-      "orders": 56
+      "orders": 106
     }
   ]
 }

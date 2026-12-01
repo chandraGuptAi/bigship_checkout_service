@@ -113,4 +113,16 @@ New cross-module calls:
 | address_fill | consent (`ConsentService`), customer_identity (DTO, phone normaliser) | grants decide eligibility; consent routes live in address_fill because revocation erases addresses |
 | workers.customer_data | customer_identity, address_fill, consent models | re-wrap and retention (named `system_context`) |
 
-Not implemented: `address_intelligence`, `cx_risk`, `order_events`, `analytics`.
+Phase 4 additions:
+
+| Caller | Callee | Why |
+|---|---|---|
+| address_intelligence | entitlement (`require_product`, `ensure_product`, `UsageMeter`) | `ADDRESS_INTELLIGENCE` gate (operational for new assessments, licensed for reads and review actions) and metering |
+| address_intelligence | configuration (`address_intelligence_settings`) | merchant switches (`checkout_assistance`, `order_review`, `flag_low_quality_addresses`) |
+| address_intelligence | store (`StoreService`), audit (`AuditService`), core encryption | ownership checks, review audit events, encrypted snapshots and notes |
+| address_intelligence | address_fill (`ProviderAddress`, `ProviderResult` DTOs only) | the provider port is shared; **no** Address Fill business logic is called, and Address Fill never calls Address Intelligence |
+| workers.customer_data | address_intelligence models | KEK re-wrap of `address_snapshot_enc` and `note_enc` |
+| scripts.customer_data_maintenance | address_intelligence (`purge_expired_snapshots`) | snapshot retention |
+
+Not implemented: `cx_risk`, `order_events`. `analytics` exists only as the Address Intelligence analytics endpoints
+(`address_intelligence/analytics.py`); the cross-product analytics module is Phase 6.

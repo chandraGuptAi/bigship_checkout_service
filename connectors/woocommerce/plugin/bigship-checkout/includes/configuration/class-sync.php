@@ -56,7 +56,8 @@ final class BigShip_Checkout_Sync {
 	/**
 	 * True when every BigShip callback on a checkout or payment hook belongs to an active, bundled module. A module
 	 * that is not operational (or not bundled) must never touch checkout. Payment availability hooks stay forbidden
-	 * for every module in this release (CX Risk is not implemented).
+	 * for every module in this release (CX Risk is not implemented), and Address Intelligence may never hook checkout
+ * validation (it is advisory and must not block an order).
 	 */
 	public static function checkout_unaffected() {
 		global $wp_filter;
@@ -79,8 +80,10 @@ final class BigShip_Checkout_Sync {
 					if ( 0 !== stripos( $id, 'BigShip_Checkout' ) ) {
 						continue;
 					}
-					$allowed = 'BigShip_Checkout_Address_Fill' === $id && BigShip_Checkout_Modules::is_active( 'ADDRESS_FILL' )
-						&& 'woocommerce_available_payment_gateways' !== $hook;
+					$owners  = array( 'BigShip_Checkout_Address_Fill' => 'ADDRESS_FILL', 'BigShip_Checkout_Address_Intelligence' => 'ADDRESS_INTELLIGENCE' );
+					$allowed = isset( $owners[ $id ] ) && BigShip_Checkout_Modules::is_active( $owners[ $id ] )
+						&& 'woocommerce_available_payment_gateways' !== $hook
+						&& ! ( 'BigShip_Checkout_Address_Intelligence' === $id && in_array( $hook, array( 'woocommerce_after_checkout_validation', 'woocommerce_checkout_process' ), true ) );
 					if ( ! $allowed ) {
 						return false;
 					}

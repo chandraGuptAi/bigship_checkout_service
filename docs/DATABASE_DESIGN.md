@@ -212,6 +212,28 @@ Provisioning is `scripts/sql/provision_roles.sql` (run by the local Postgres ini
 runtime role in `tests/integration/test_rls.py`: no context means zero rows; a foreign tenant's write fails WITH CHECK;
 the setting does not leak across pooled transactions.
 
+## 10. As implemented in Phase 4 (migrations `0006`–`0008`)
+
+| Migration | Contents |
+|---|---|
+| `0006` | `postal_datasets`, `postal_records`: public reference data, read-all RLS, writes only inside the maintenance bypass; one active dataset (partial unique index) |
+| `0007` | `address_scoring_rules` (reference, seeded `1.0.0`), `address_assessments`, `address_assessment_reasons`, `address_reviews`, `address_review_actions` (tenant tables, forced RLS) |
+| `0008` | `products.ADDRESS_INTELLIGENCE.implementation_status = 'available'`, every store's `config_version` bumped (ADR-007) |
+
+Tenant tables of `0007` (all carry `merchant_id`, `tenant_isolation` policy, forced RLS):
+
+| Table | Notes |
+|---|---|
+| `address_assessments` | score 0-100 or NULL, status, confidence, consistency, completeness, address type, recommended action, `rule_version` FK, `reference_dataset_version/kind`, provider status and provenance (PII-free JSONB), per-dimension points, `suggestion_fields` (field, reason, source, confidence; no values), suggestion outcome, `supersedes_id`; `address_snapshot_enc` (envelope, row-bound) with `snapshot_expires_at` / `snapshot_purged_at`; HMAC `input_fingerprint`, `checkout_ref`; unique `(store_id, idempotency_key)` where not null. CHECKs: enum columns, score range, snapshot needs an expiry, a purged snapshot is empty, an order reference needs an `order`/`review` source |
+| `address_assessment_reasons` | one row per check: code, dimension, status, severity, field, fixed message (never customer text) |
+| `address_reviews` | state (6 values), `version` (optimistic concurrency), `overridden` (only with `RESOLVED`), `closed_at` iff terminal; unique per origin assessment; **unique open review per `(store_id, order_ref)`** |
+| `address_review_actions` | append-only history: action, from/to state, actor, encrypted `note_enc`, new assessment, `notification_status` (`not_applicable` / `not_sent`), `correction_source` (`customer_confirmed`), unique `(review_id, idempotency_key)` |
+
+Triggers: `bsc_ai_store_matches_merchant` (store must belong to the row's merchant; also holds inside the bypass) and
+`bsc_ai_review_actions_append_only` (UPDATE/DELETE rejected; the maintenance bypass may DELETE for merchant purge and UPDATE only `note_enc` for KEK re-wrap).
+Retention: `purge_expired_snapshots` (via `scripts/customer_data_maintenance purge`) nulls expired snapshots and keeps scores, reasons and history.
+Indexes: `(merchant_id, created_at)`, `(store_id, created_at)`, `(store_id, order_ref)`, partial `snapshot_expires_at`, `(merchant_id, code)` on reasons, `(merchant_id, state)` and `(merchant_id, opened_at)` on reviews.
+
 ## 9. As implemented in Phase 3 (migrations `0003`–`0005`)
 
 All tables below carry `merchant_id` with forced RLS (`tenant_isolation`), because the customer domain is

@@ -37,6 +37,17 @@ The row lock taken by the upsert serialises concurrent increments. Test: 20 para
 Which metrics are billable, and whether exhaustion is a hard stop or soft overage, is Q12. The mechanism supports
 any metric present in `subscriptions.quota`. Hard stop is the only behaviour implemented.
 
+## 3b. Address Intelligence metrics (Phase 4G)
+
+| Metric | Counted when | Idempotency key |
+|---|---|---|
+| `checkout_assessment` | a checkout-time call (`verify`, `normalize`, `suggest` or `score` with `checkout_session`) | once **per checkout session** however many edits or endpoints |
+| `order_assessment` | `POST /address-intelligence/orders/assess` | once **per store and order** (re-sending the order is free) |
+| `api_assessment` | the same four calls without `checkout_session` | per `Idempotency-Key` (replays are free); one unit per call when no key is sent |
+
+Review actions, reads, suggestion outcomes and analytics are not metered. Quotas come only from the VaaS subscription
+(`quota.checkout_assessment` ...). The key is an HMAC (`usage-ai` purpose), so checkout sessions and order references are never stored in clear.
+
 ## 4. Reading usage
 
 | Method | Path | Auth | Returns |

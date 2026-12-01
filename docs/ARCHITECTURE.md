@@ -153,7 +153,7 @@ Approved by the project owner as **technical implementation decisions**. They do
 | D1 | Three products only: Address Fill, Address Intelligence, CX Risk | `products` CHECK constraint + seed |
 | D2 | WooCommerce is the only platform. Legacy products, Shopify, mobile SDKs and `pk_`/`sk_` keys are out of scope | `stores.platform` CHECK; no such routes |
 | D3 | Address Fill includes basic address assistance. Address Intelligence is the separate paid engine | Config schema; entitlement per product |
-| D4 | Reuse `Address_Subscription_api` through an adapter (Phase 4), unmodified | `integrations/address_provider` |
+| D4 | Reuse `Address_Subscription_api` through an adapter (Phase 4), unmodified. **Phase 4 outcome:** the adapter is registered but disabled everywhere (Q9); deterministic validation needs no provider | `integrations/address_provider`, `address_intelligence/providers.py` |
 | D5 | OTP has at least 6 digits | `generate_numeric_code` refuses fewer |
 | D6 | Trusted sessions: default 30 days and a platform maximum, with revocation | `BSC_TRUSTED_SESSION_MAX_DAYS`; config validation |
 | D7 | OTP required at each new store. A future SSO may use a first-party redirect flow | Phase 3 design |

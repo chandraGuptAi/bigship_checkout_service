@@ -42,10 +42,74 @@ RESULTS: list[dict[str, Any]] = []
 NOTICE = "2026-11-v1"
 
 
+class Recorder:
+    """Browser-side evidence for a page: BigShip/WordPress REST responses with timings, failed requests, console messages.
+
+    Kept in memory (last 300 events) and dumped only when a step fails, so a flaky failure arrives with the network trace
+    instead of just a timeout.
+    """
+
+    def __init__(self, page: Page, label: str) -> None:
+        self.label, self.events = label, []
+        page.on("response", self._response)
+        page.on("requestfailed", lambda r: self._add("requestfailed", url=r.url[:160], error=r.failure))
+        page.on("console", lambda m: self._add("console", type=m.type, text=m.text[:200]) if m.type in ("error", "warning") else None)
+
+    def _add(self, kind: str, **kw: Any) -> None:
+        self.events.append({"t": round(time.time(), 2), "kind": kind, **kw})
+        del self.events[:-300]
+
+    def _response(self, r: Any) -> None:
+        if "bigship-checkout/v1" in r.url or "wc/store" in r.url or "wc-ajax" in r.url:
+            t = r.request.timing
+            self._add("response", method=r.request.method, url=r.url.split("?")[0][-90:], status=r.status,
+                      ms=round(t["responseEnd"]) if t.get("responseEnd", -1) > 0 else None)
+
+
+RECORDERS: list[Recorder] = []
+RUN_STARTED = time.time()
+
+
+def attach(page: Page, label: str = "page") -> Page:
+    RECORDERS.append(Recorder(page, f"{label}#{len(RECORDERS)}"))
+    return page
+
+
+def api_access_summary(since_s: float) -> dict[str, Any]:
+    """Service-side view: 5xx/4xx and the slowest requests since ``since_s`` ago (access log, no payloads)."""
+    r = subprocess.run(["docker", "logs", "bsc-api-1", "--since", f"{int(since_s)}s"], capture_output=True, text=True)
+    rows = []
+    for line in (r.stdout + r.stderr).splitlines():
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if d.get("logger") == "app.access":
+            c = d.get("ctx", {})
+            rows.append({"route": c.get("route"), "method": c.get("method"), "status": c.get("status"), "ms": c.get("duration_ms")})
+    slow = sorted(rows, key=lambda x: -(x["ms"] or 0))[:8]
+    return {"requests": len(rows), "5xx": [x for x in rows if (x["status"] or 0) >= 500], "slowest": slow,
+            "max_ms": max((x["ms"] or 0 for x in rows), default=0)}
+
+
+def diagnose(name: str) -> dict[str, Any]:
+    diag: dict[str, Any] = {"failed_step": name, "af_backoff_transient": p2.wpcli("transient", "get", "bigship_checkout_af_backoff") or None,
+                            "api": api_access_summary(time.time() - RUN_STARTED + 30),
+                            "browser": {rec.label: rec.events[-40:] for rec in RECORDERS}}
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "wp_address_fill_failure_diagnostics.json").write_text(json.dumps(diag, indent=2), encoding="utf-8")
+    return diag
+
+
 def step(name: str, ok: bool, **detail: Any) -> None:
     RESULTS.append({"step": name, "ok": bool(ok), **detail})
     print(("PASS " if ok else "FAIL ") + name + (f"  {detail}" if detail and not ok else ""))
     if not ok:
+        try:
+            d = diagnose(name)
+            print("DIAGNOSTICS", json.dumps({k: d[k] for k in ("af_backoff_transient", "api")}))
+        except Exception as exc:  # noqa: BLE001  diagnostics must never mask the real failure
+            print("diagnostics unavailable:", type(exc).__name__)
         raise SystemExit(finish(failed=True))
 
 
@@ -119,6 +183,9 @@ def product_id() -> int:
 
 
 def open_checkout(page: Page, path: str = "/checkout/") -> None:
+    if not getattr(page, "_bs_recorded", False):
+        attach(page)
+        page._bs_recorded = True  # type: ignore[attr-defined]
     page.goto(f"{WP}/?add-to-cart={product_id()}")
     page.goto(f"{WP}{path}")
 
@@ -367,10 +434,18 @@ def main() -> int:
         other.close()
 
         # ---- 8. consent revocation from checkout ("forget my saved addresses") ---------------------------------
+        # Deterministic: the widget must have finished loading the customer's addresses (the list request completed) before
+        # the button exists; the click is bound to the /af/forget response; only then is the confirmation text awaited.
         page2.goto(f"{WP}/?add-to-cart={product_id()}")
-        page2.goto(f"{WP}/checkout/")
-        page2.wait_for_selector("#bigship-af-forget", timeout=20000)
-        page2.click("#bigship-af-forget")
+        with page2.expect_response(lambda r: "/af/addresses" in r.url and r.request.method == "GET", timeout=30000) as listing:
+            page2.goto(f"{WP}/checkout/")
+        step("consent revocation precondition: saved addresses loaded with an active consent",
+             listing.value.status == 200 and listing.value.json().get("has_consent") is True, status=listing.value.status)
+        page2.wait_for_selector("#bigship-af-forget", state="visible", timeout=20000)
+        with page2.expect_response(lambda r: "/af/forget" in r.url, timeout=30000) as forget:
+            page2.click("#bigship-af-forget")
+        step("consent revocation request accepted by the store REST proxy",
+             forget.value.status == 200 and forget.value.json().get("ok") is True, status=forget.value.status)
         page2.wait_for_selector("text=Your saved addresses were removed", timeout=15000)
         n_addr = p2.sql(f"select count(*) from customer_addresses where origin_store_id = '{sid}' and status = 'active'")
         wiped = p2.sql(f"select count(*) from customer_addresses where origin_store_id = '{sid}' and status = 'deleted' and line1_enc is null")

@@ -18,6 +18,7 @@ final class BigShip_Checkout_Plugin {
 		}
 		// Checkout hooks only for modules that ship in this build AND that BigShip reports operational (fail-open).
 		BigShip_Checkout_Address_Fill::init();
+		BigShip_Checkout_Address_Intelligence::init(); // independent of Address Fill (separate entitlement)
 	}
 
 	public static function activate() {

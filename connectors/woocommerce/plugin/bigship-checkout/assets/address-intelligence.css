@@ -1,0 +1,45 @@
+/* BigShip Address Intelligence checkout panel. Inherits theme fonts; works from 320px wide. */
+.bigship-ai {
+	margin: 1em 0;
+	padding: 12px 14px;
+	border: 1px solid #d4d7dc;
+	border-left-width: 4px;
+	border-radius: 6px;
+	background: #fff;
+	color: #1d2327;
+	font-size: 0.95em;
+	line-height: 1.45;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+.bigship-ai--good { border-left-color: #1a7f37; }
+.bigship-ai--attention { border-left-color: #b45309; }
+.bigship-ai--info { border-left-color: #2563eb; }
+.bigship-ai__title { margin: 0 0 4px; font-weight: 600; }
+.bigship-ai__status { margin: 0 0 6px; }
+.bigship-ai__reasons, .bigship-ai__suggestions { margin: 0 0 8px 1.2em; padding: 0; }
+.bigship-ai__reasons li, .bigship-ai__suggestions li { margin: 2px 0; }
+.bigship-ai__suggestions li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.bigship-ai__sugg-text { font-weight: 600; overflow-wrap: anywhere; }
+.bigship-ai__sugg-reason { flex-basis: 100%; color: #50575e; font-size: 0.9em; }
+.bigship-ai__actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.bigship-ai .button, .bigship-ai__keep {
+	min-height: 40px;
+	padding: 6px 12px;
+	cursor: pointer;
+}
+.bigship-ai__keep { background: none; border: 0; text-decoration: underline; color: inherit; }
+.bigship-ai button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.bigship-ai__note:empty { display: none; }
+.bigship-ai__optional { margin: 6px 0 0; color: #50575e; font-size: 0.85em; }
+@media (prefers-color-scheme: dark) {
+	.bigship-ai { background: #1e1e1e; color: #f0f0f1; border-color: #3c434a; }
+	.bigship-ai__sugg-reason, .bigship-ai__optional { color: #c3c4c7; }
+}
+/* Admin order panel */
+.bigship-ai-admin__score { font-size: 1.15em; margin: 0 0 6px; }
+.bigship-ai-admin__badge { padding: 2px 8px; border-radius: 10px; background: #f0f0f1; }
+.bigship-ai-admin__badge--high_quality { background: #d1fae5; }
+.bigship-ai-admin__badge--needs_attention, .bigship-ai-admin__badge--incomplete { background: #fef3c7; }
+.bigship-ai-admin__flash { padding: 6px 10px; background: #f0f6fc; border-left: 4px solid #2271b1; }
+.bigship-ai-admin__btn { margin: 2px 4px 2px 0 !important; }

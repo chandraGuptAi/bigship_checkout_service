@@ -55,4 +55,4 @@ ignore = ["S101"]
 "migrations/versions/*" = ["E501"]
 "app/integrations/bigship_vaas/mock_ui.py" = ["E501"]
 # Local test tooling only (never shipped): fixed docker/psql argv; SQL uses validated server-issued UUIDs.
-"scripts/{wp_integration_test,benchmark_phase2,wp_screenshots,wp_address_fill_e2e,benchmark_phase3}.py" = ["S603", "S607", "S608", "E501"]
+"scripts/{wp_integration_test,benchmark_phase2,wp_screenshots,wp_address_fill_e2e,benchmark_phase3,wp_address_intelligence_e2e,wp_e2e_stability,benchmark_phase4}.py" = ["S603", "S607", "S608", "E501"]

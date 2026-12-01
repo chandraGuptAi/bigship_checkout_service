@@ -169,3 +169,23 @@ Address Fill for Classic Checkout and Checkout Blocks is documented in `WOOCOMME
 cookies, the REST proxy, order hooks and failure behaviour. The connector still registers no payment-gateway hooks.
 Address Intelligence and CX Risk remain "implementation pending" in the plugin, and `IMPLEMENTED` contains only
 `ADDRESS_FILL`.
+
+## 10. Phase 4 connector (v0.3.0, development pre-release)
+
+`IMPLEMENTED` is now `ADDRESS_FILL` and `ADDRESS_INTELLIGENCE`; CX Risk stays pending. Address Intelligence is independent of Address Fill:
+each registers its own hooks only when its own entitlement is operational, the merchant enabled it, the build implements it, the
+connector capability exists and BigShip answered recently (60 s circuit breaker, fail-open).
+
+| Area | Behaviour |
+|---|---|
+| Classic Checkout | `woocommerce_checkout_after_customer_details` renders `#bigship-ai`; fields are read from `#billing_*` / `#shipping_*` |
+| Checkout Blocks | `render_block_woocommerce/checkout` adds the container; fields are read and written through `wc/store/cart` |
+| Browser to WordPress | `POST /wp-json/bigship-checkout/v1/ai/assess` and `/ai/outcome`. CSRF token bound to the HttpOnly `bigship_ai_cs` cookie, same-origin `Origin` check. BigShip sees only an HMAC of that cookie |
+| WordPress to BigShip | server-side with the store credential: `POST /address-intelligence/score` (checkout), `/orders/assess` (order), `GET /orders/{id}` and `POST /reviews/{id}/actions` (order screen) |
+| JavaScript | debounced 900 ms; `AbortController` plus a sequence number so a stale response never replaces a newer one; `textContent` only; no change to any field without the shopper's click; panel is `aria-live="polite"`, buttons are real `<button>`s, usable at 320 px |
+| Order hooks | `woocommerce_checkout_order_processed` (Classic) and `woocommerce_store_api_checkout_order_processed` (Blocks); result stored with `WC_Order::update_meta_data('_bigship_address_intelligence', ...)` (score, status, ids, rule version, time; no address). HPOS-safe |
+| Order screen | meta box on `woocommerce_page_wc-orders` (HPOS) and `shop_order` (legacy): score, category, reasons, recommended action, freshness (rules, dataset, stale marker), review state and history, and review actions behind `edit_shop_orders` plus a per-action nonce; sends `If-Match` and an `Idempotency-Key` |
+| Never | block checkout, hook `woocommerce_after_checkout_validation` or `woocommerce_checkout_process`, hook payment gateways, change an address, hold an order, message the customer |
+| Activation check | `checkout_unaffected` allows hooks of operational bundled modules only; Address Intelligence is additionally refused on checkout-validation hooks |
+
+State suggestions come from BigShip as names and are mapped to WooCommerce state codes before they are offered; an unmappable value is dropped.

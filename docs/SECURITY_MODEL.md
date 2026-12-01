@@ -153,6 +153,22 @@ and payload idempotency.
 | Mock OTP provider and dev inbox impossible outside local/test | ✅ | config + contract tests |
 | `Address_Subscription_api` adapter disabled unless external-AI egress is explicitly approved (Q9) | ✅ | config tests; ADDRESS_VAULT_SECURITY §6 |
 
+## 10. Phase 4 controls (2026-12-01)
+
+| Control | Status | Evidence |
+|---|---|---|
+| Every external provider disabled: a call needs the AI-specific switch (rejected outside local/test), DPA approval, production approval, the declared capability and a closed breaker; hard timeout, strict response validation, failure classes, privacy-safe logs | ✅ | `test_phase4_providers.py` |
+| Deterministic validation works with no external service; missing postal reference is "unavailable", never "invalid PIN"; synthetic fixture ignored in staging/production | ✅ | `test_phase4_assessments.py`, `test_phase4_engine.py` |
+| Assessment snapshot and review notes envelope-encrypted with row-bound context; reasons, suggestion metadata, audit metadata and analytics are PII-free; retention purge; KEK re-wrap covers both columns | ✅ | `test_phase4_assessments.py`, `test_phase4_analytics.py` (leak tests) |
+| Forced RLS on 4 new tenant tables; store-belongs-to-merchant trigger holds under the bypass; append-only review history trigger; scoring rules read-only | ✅ | `test_rls.py`, `test_phase4_assessments.py` |
+| Cross-merchant and cross-store access is `404`; analytics cannot be filtered to another merchant's store | ✅ | `test_phase4_api.py`, `test_phase4_analytics.py` |
+| Review override only for merchant owner/admin with a reason; store credentials and staff get 403; review concurrency (`412`) and idempotency | ✅ | `test_phase4_assessments.py`, `test_phase4_api.py` |
+| Advisory by design: nothing blocks checkout or edits an order; `block_checkout_on_low_quality` is pinned `false`; AI never hooks checkout validation; `request_improvement` never claims delivery | ✅ | contract tests; `wp_address_intelligence_e2e.py` |
+| WordPress: per-checkout HttpOnly cookie + CSRF token + Origin check on the checkout proxy; order-screen actions need `edit_shop_orders` and a per-action nonce; `textContent`-only UI; no credential or customer data in page JS | see PHASE_4_REPORT | `wp_address_intelligence_e2e.py` |
+
+Residual risks (Phase 4) are listed in PHASE_4_REPORT. The main ones: rule weights are uncalibrated; the official PIN dataset (Q8) and an approved
+provider (Q9) do not exist; the per-IP OTP limit and shared checkout IPs are unchanged from Phase 3.
+
 Residual risks for Phase 3 are in PHASE_3_REPORT §10:
 - **F4**: shoppers behind a shared NAT share the per-IP OTP limit.
 - **F8**: a stolen session cookie works at that store until it is revoked or expires.
