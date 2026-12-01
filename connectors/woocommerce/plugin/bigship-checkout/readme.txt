@@ -4,7 +4,7 @@ Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 7.4
 WC requires at least: 8.0
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: Proprietary
 
 Connects a WooCommerce store to BigShip Checkout (Address Fill, Address Intelligence, CX Risk).
@@ -26,7 +26,7 @@ It provides:
   checkout, never holds an order and never changes an address by itself. It does not require Address Fill.
 
 All BigShip requests are made server-side by WordPress. No BigShip credential reaches the shopper's browser.
-COD and payment availability are not changed. CX Risk is implementation pending.
+CX Risk (0.4.0): explainable order risk (LOW / MEDIUM / HIGH / INSUFFICIENT_DATA) from this store's own order history. Advisory by default; COD is hidden and refused only when the merchant enables risk-based COD controls. Prepaid is never restricted. New customers are neutral.
 
 Not distributed through the WordPress.org directory. Download it from VaaS. This build is a development
 pre-release and is not production-ready.
@@ -42,6 +42,11 @@ Add to wp-config.php:
     // define( 'BIGSHIP_CHECKOUT_ENVIRONMENT', 'sandbox' );
 
 == Changelog ==
+
+= 0.4.0 =
+* CX Risk for Classic Checkout and Checkout Blocks: order placed / cancelled events to BigShip, optional risk-based COD
+  restriction enforced server-side (payment list and final order validation), optional prepaid incentive message.
+* Fail-open on any BigShip error. Delivery and RTO are never reported by the plugin. Cross-merchant data is not shared.
 
 = 0.3.0 =
 * Address Intelligence for Classic Checkout and Checkout Blocks: debounced, stale-response-safe address feedback;

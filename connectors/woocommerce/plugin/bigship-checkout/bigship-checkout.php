@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       BigShip Checkout
  * Plugin URI:        https://bigship.in/
- * Description:       Connects this WooCommerce store to BigShip Checkout. Address Fill (phone verification, consented saved addresses, autofill) and Address Intelligence (advisory address quality feedback and merchant review) for Classic Checkout and Checkout Blocks; CX Risk is implementation pending. Normal checkout always continues if BigShip is unavailable.
- * Version:           0.3.0
+ * Description:       Connects this WooCommerce store to BigShip Checkout. Address Fill (phone verification, consented saved addresses, autofill) and Address Intelligence (advisory address quality feedback and merchant review) and CX Risk (explainable order risk with merchant-configured COD and prepaid policies, advisory by default) for Classic Checkout and Checkout Blocks. Normal checkout always continues if BigShip is unavailable.
+ * Version:           0.4.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BIGSHIP_CHECKOUT_VERSION', '0.3.0' );
+define( 'BIGSHIP_CHECKOUT_VERSION', '0.4.0' );
 define( 'BIGSHIP_CHECKOUT_FILE', __FILE__ );
 define( 'BIGSHIP_CHECKOUT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BIGSHIP_CHECKOUT_MIN_PHP', '7.4' );
@@ -36,6 +36,7 @@ require_once BIGSHIP_CHECKOUT_DIR . 'includes/heartbeat/class-heartbeat.php';
 require_once BIGSHIP_CHECKOUT_DIR . 'includes/modules/class-modules.php';
 require_once BIGSHIP_CHECKOUT_DIR . 'includes/address-fill/class-address-fill.php';
 require_once BIGSHIP_CHECKOUT_DIR . 'includes/address-intelligence/class-address-intelligence.php';
+require_once BIGSHIP_CHECKOUT_DIR . 'includes/cx-risk/class-cx-risk.php';
 require_once BIGSHIP_CHECKOUT_DIR . 'includes/core/class-plugin.php';
 
 if ( is_admin() ) {

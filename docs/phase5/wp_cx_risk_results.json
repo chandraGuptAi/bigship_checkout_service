@@ -1,0 +1,163 @@
+{
+  "run_at": "2026-12-01T05:07:38Z",
+  "mocked": [
+    "VaaS merchant login",
+    "VaaS subscriptions",
+    "delivery/RTO outcomes posted with a merchant credential (no ERP)"
+  ],
+  "real": [
+    "WordPress",
+    "WooCommerce (HPOS)",
+    "plugin ZIP v0.4.0",
+    "Chromium",
+    "PostgreSQL (RLS)",
+    "WooCommerce orders"
+  ],
+  "passed": true,
+  "passed_steps": 31,
+  "total_steps": 31,
+  "steps": [
+    {
+      "step": "service ready",
+      "ok": true
+    },
+    {
+      "step": "migration head is 0009",
+      "ok": true
+    },
+    {
+      "step": "v0.4.0 artifact present and registered locally, NOT production-ready",
+      "ok": true
+    },
+    {
+      "step": "v0.4.0 installed and connected",
+      "ok": true
+    },
+    {
+      "step": "merchant enables CX Risk with defaults: advisory, no COD restriction, no cross-merchant history",
+      "ok": true
+    },
+    {
+      "step": "cross-merchant history cannot be enabled",
+      "ok": true
+    },
+    {
+      "step": "admin: CX Risk is Available / Active (no longer 'Implementation pending')",
+      "ok": true
+    },
+    {
+      "step": "plugin sent 2 real order events to BigShip (idempotent order_placed)",
+      "ok": true
+    },
+    {
+      "step": "verified RTO outcome 238 accepted from the merchant credential",
+      "ok": true
+    },
+    {
+      "step": "verified RTO outcome 239 accepted from the merchant credential",
+      "ok": true
+    },
+    {
+      "step": "a replayed plugin event is idempotent",
+      "ok": true
+    },
+    {
+      "step": "the delivery/RTO outcomes were stored from a verified source, not the plugin",
+      "ok": true
+    },
+    {
+      "step": "ADVISORY: a HIGH-risk customer still sees COD and can place a COD order",
+      "ok": true
+    },
+    {
+      "step": "risk level for the repeat-RTO customer is HIGH, explainable, with the decision still advisory",
+      "ok": true
+    },
+    {
+      "step": "merchant explicitly enables risk-based COD controls (HIGH only) and a prepaid incentive",
+      "ok": true
+    },
+    {
+      "step": "CLASSIC: COD hidden for the HIGH-risk customer; prepaid still offered",
+      "ok": true,
+      "gateways": [
+        "bacs"
+      ]
+    },
+    {
+      "step": "CLASSIC: prepaid incentive message shown for the HIGH-risk customer, not for a new one",
+      "ok": true
+    },
+    {
+      "step": "CLASSIC: a NEW customer is neutral: COD still offered",
+      "ok": true
+    },
+    {
+      "step": "CLASSIC server-side enforcement: a forged COD submission is refused",
+      "ok": true,
+      "got": {
+        "result": "failure",
+        "messages": "\n \n\t \n\t\t  \n\t \n\t \n\t\t\t\t\t The following problems were found: \n\t\t\t \n\t\t\t\t\t\t\t \n\t\t\t\t\tInvalid payment method.\t\t\t\t \n\t\t\t\t\t\t\t \n\t\t\t\t\tCash on delivery is not available for this order. Please choose an online payment method.\t\t\t\t \n\t\t\t\t\t\t \n\t\t\t\t \n \n",
+        "redirect": ""
+      }
+    },
+    {
+      "step": "CLASSIC: prepaid order from the same customer is accepted (prepaid never restricted)",
+      "ok": true
+    },
+    {
+      "step": "CLASSIC: a new customer can still place a COD order",
+      "ok": true
+    },
+    {
+      "step": "hook level: validate_classic adds bigship_cod_restricted",
+      "ok": true
+    },
+    {
+      "step": "BLOCKS: COD hidden for the HIGH-risk customer, prepaid offered",
+      "ok": true,
+      "methods": [
+        "bacs"
+      ]
+    },
+    {
+      "step": "BLOCKS server-side enforcement: a forged Store API COD checkout is refused (gateway no longer available)",
+      "ok": true,
+      "got": "{\"code\":\"woocommerce_rest_checkout_payment_method_disabled\",\"message\":\"Cash on delivery is not available for this order\u2014please choose a different payment method\"}"
+    },
+    {
+      "step": "BLOCKS hook level: validate_blocks refuses COD at order creation (second line of defence)",
+      "ok": true,
+      "got": "blocked:bigship_cod_restricted"
+    },
+    {
+      "step": "BACKEND DOWN: the HIGH-risk customer can still place a COD order (checkout never blocked)",
+      "ok": true,
+      "got": {
+        "result": "success",
+        "messages": "",
+        "redirect": "http://localhost:18180/checkout/order-received/244/?key=wc_order_JTJAwiqQ55gCn"
+      }
+    },
+    {
+      "step": "BACKEND DOWN: COD is offered (fail-open)",
+      "ok": true
+    },
+    {
+      "step": "service recovered",
+      "ok": true
+    },
+    {
+      "step": "analytics computed from persisted data: orders, verified RTO and evaluations by level",
+      "ok": true
+    },
+    {
+      "step": "another merchant sees no data from this store",
+      "ok": true
+    },
+    {
+      "step": "usage metered: one risk_evaluation per checkout reference",
+      "ok": true
+    }
+  ]
+}

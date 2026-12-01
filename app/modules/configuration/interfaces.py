@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.configuration.models import ModuleConfiguration
-from app.modules.configuration.schemas import AddressFillSettings, AddressIntelligenceSettings
+from app.modules.configuration.schemas import AddressFillSettings, AddressIntelligenceSettings, CxRiskSettings
 
 
 async def address_fill_settings(session: AsyncSession, store_id: uuid.UUID) -> AddressFillSettings:
@@ -29,3 +29,13 @@ async def address_intelligence_settings(session: AsyncSession, store_id: uuid.UU
         )
     )
     return AddressIntelligenceSettings.model_validate(raw or {})
+
+
+async def cx_risk_settings(session: AsyncSession, store_id: uuid.UUID) -> CxRiskSettings:
+    """The store's CX Risk policy (defaults when never saved): advisory, no COD restriction until explicitly enabled."""
+    raw = await session.scalar(
+        select(ModuleConfiguration.settings).where(
+            ModuleConfiguration.store_id == store_id, ModuleConfiguration.product_code == "CX_RISK"
+        )
+    )
+    return CxRiskSettings.model_validate(raw or {})

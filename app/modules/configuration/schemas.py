@@ -39,8 +39,15 @@ class AddressIntelligenceSettings(_Strict):
 
 
 class CxRiskSettings(_Strict):
+    """Advisory by default: the risk level is shown to the merchant and nothing at checkout changes. COD is restricted
+    only when ``risk_based_cod_controls`` is switched on. Prepaid is never restricted. New customers are neutral."""
+
     risk_based_cod_controls: bool = False
-    prepaid_incentive_on_medium_risk: bool = False
+    restrict_cod_on: list[Literal["MEDIUM", "HIGH"]] = Field(default_factory=lambda: ["HIGH"], max_length=2)
+    prepaid_incentive_on_medium_risk: bool = False  # a message nudging towards prepaid (no price change)
+    prepaid_incentive_on_high_risk: bool = False
+    prepaid_incentive_text: str = Field(default="Pay online and get priority dispatch.", min_length=1, max_length=120)
+    use_address_quality: bool = True  # optional signal from Address Intelligence when it exists; never required
     network_order_history: Literal[False] = False  # cross-merchant history disabled pending approval
 
 

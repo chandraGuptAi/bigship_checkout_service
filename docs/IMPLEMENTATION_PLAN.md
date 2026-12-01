@@ -105,9 +105,17 @@ Baseline check before Phase 4 (run fresh on 2026-11-30):
 | 4I Analytics | `GET /address-intelligence/analytics/overview` and `/daily` (merchant credential). Computed only from persisted assessments, reasons, reviews, review actions and usage records: totals and averages, status breakdown (all assessments and latest per order), common validation reasons, review counts and resolution rate, correction acceptance rate, product usage and quota position, store and date filters. Empty ranges give `null` rates and `data_available: false`; no RTO, delivery or revenue figure exists. Another merchant's store is `404`; no customer text in any response | ✅ | `analytics.py`; `test_phase4_analytics.py` (5 tests) |
 | 4J Release v0.3.0 + verification | | ⏳ | |
 
-## Phase 5: CX Risk ⏳
-Order-event ingestion (idempotent, ordered), ERP adapter (mock 🔒 Q7), features (merchant scope; network scope 🔒 Q6),
-versioned rule engine, policies, checkout decisions plus decision tokens, server-side revalidation, override.
+## Phase 5: CX Risk ✅ (2026-12-01), see `docs/PHASE_5_REPORT.md`, `docs/CX_RISK.md`
+
+| Part | Scope | Status |
+|---|---|---|
+| Order events | Idempotent placed / cancelled events (store) and verified delivered / RTO (merchant credential / ERP), out-of-order safe, migration `0009` | ✅ |
+| Job queue | Minimal PostgreSQL queue (`SKIP LOCKED`, backoff); first consumer: ERP outcome checks (`scripts/run_jobs.py`) | ✅ |
+| ERP adapter | `disabled` by default, `mock` local/test only; real contract 🔒 Q7 | ✅ (mock) |
+| Rule engine | v1.0.0, LOW / MEDIUM / HIGH / INSUFFICIENT_DATA, reason codes, new customer neutral, optional address signal | ✅ |
+| Policy | Advisory by default; COD restriction only when enabled; prepaid never restricted; no cross-merchant history | ✅ |
+| APIs | evaluate, order events, logistics events, policy, analytics; existing auth, entitlement, metering (`risk_evaluation`) | ✅ |
+| WooCommerce v0.4.0 | Classic + Blocks, server-side enforcement, fail-open, 31-step E2E | ✅ |
 
 ## Phase 6: Analytics and hardening ⏳
 Usage and analytics APIs, OpenTelemetry, partitioning and retention (🔒 Q13), circuit breakers, load tests with **measured**

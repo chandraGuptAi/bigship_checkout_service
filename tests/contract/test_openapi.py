@@ -71,6 +71,11 @@ EXPECTED_ROUTES = {
     # Phase 4I: Address Intelligence analytics (merchant)
     ("GET", f"{V1}/address-intelligence/analytics/overview"),
     ("GET", f"{V1}/address-intelligence/analytics/daily"),
+    ("POST", f"{V1}/cx-risk/evaluate"),
+    ("POST", f"{V1}/cx-risk/orders/events"),
+    ("GET", f"{V1}/cx-risk/policy"),
+    ("POST", f"{V1}/cx-risk/logistics/events"),
+    ("GET", f"{V1}/cx-risk/analytics/overview"),
 }
 
 

@@ -35,6 +35,8 @@ ADDRESS_FILL_METRICS = ("otp_send", "customer_login", "address_retrieval", "addr
 # Address Intelligence (Phase 4G): one checkout counts once however often the customer edits; one order counts once;
 # a plain API call counts once per Idempotency-Key (or per call without one). Merchant review actions are not metered.
 ADDRESS_INTELLIGENCE_METRICS = ("checkout_assessment", "order_assessment", "api_assessment")
+# CX Risk (Phase 5): one evaluation counts once per checkout or order reference, however often it is re-evaluated.
+CX_RISK_METRICS = ("risk_evaluation",)
 
 
 class QuotaExceeded(Forbidden):

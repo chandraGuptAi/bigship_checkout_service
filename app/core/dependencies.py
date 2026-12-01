@@ -35,6 +35,7 @@ class Container:
     artifact_store: Any = None  # plugin_management.artifacts.ArtifactStore
     otp_sender: Any = None  # customer_identity.interfaces.OtpSender, or None when no provider is configured
     address_provider: Any = None  # address_fill.interfaces.AddressProvider
+    erp_adapter: Any = None  # integrations.bigship_erp.ErpAdapter (None = disabled)
     rate_limiter: RateLimiter = field(init=False)
     provider_registry: Any = field(init=False)  # address_intelligence.providers.ProviderRegistry
 
@@ -51,6 +52,7 @@ class Container:
     @classmethod
     def build(cls, settings: Settings) -> Container:
         from app.integrations.address_provider import build_address_provider
+        from app.integrations.bigship_erp import build_erp_adapter
         from app.integrations.bigship_vaas.identity import build_identity_provider
         from app.integrations.otp_provider import build_otp_sender
         from app.modules.plugin_management.artifacts import LocalArtifactStore
@@ -64,6 +66,7 @@ class Container:
             redis=redis,
             otp_sender=build_otp_sender(settings, redis),
             address_provider=build_address_provider(settings),
+            erp_adapter=build_erp_adapter(settings),
             cipher=EnvelopeCipher(build_key_provider(settings)),
             blind_indexer=BlindIndexer(settings.blind_index_key_map(), settings.active_blind_index_version),
             tokens=build_access_token_service(settings),

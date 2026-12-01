@@ -121,6 +121,7 @@ class Settings(BaseSettings):
     address_provider_base_url: str | None = None
     address_provider_token: SecretStr | None = None
     address_provider_timeout_s: float = Field(default=1.5, gt=0, le=5)
+    erp_adapter: Literal["disabled", "mock"] = "disabled"  # BigShip ERP outcomes (Q7); mock is local/test only
     address_provider_external_ai_approved: bool = False  # must be set deliberately once Q9 (DPA) is resolved
 
     # --- address intelligence (Phase 4) ----------------------------------------------------------------------
@@ -244,6 +245,8 @@ class Settings(BaseSettings):
                 "BSC_ADDRESS_INTELLIGENCE_EXTERNAL_EVIDENCE is forbidden outside local/test: no address provider is approved for "
                 "production (Q9: contract, service credential and DPA pending)"
             )
+        if self.erp_adapter == "mock" and self.is_production_like:
+            problems.append("BSC_ERP_ADAPTER=mock is forbidden outside local/test (the real ERP contract is pending, Q7)")
         if self.address_provider == "address_subscription_api":
             if not self.address_provider_base_url or not self.address_provider_token:
                 problems.append("BSC_ADDRESS_PROVIDER_BASE_URL and BSC_ADDRESS_PROVIDER_TOKEN are required for address_subscription_api")

@@ -12,7 +12,7 @@ require_once __DIR__ . '/includes/core/class-store.php';
 require_once __DIR__ . '/includes/api/class-api-client.php';
 
 if ( ! defined( 'BIGSHIP_CHECKOUT_VERSION' ) ) {
-	define( 'BIGSHIP_CHECKOUT_VERSION', '0.3.0' );
+	define( 'BIGSHIP_CHECKOUT_VERSION', '0.4.0' );
 }
 if ( BigShip_Checkout_Store::is_connected() ) {
 	BigShip_Checkout_Api_Client::request( 'POST', '/connect/revoke', null, array( 'timeout' => 5 ) );

@@ -3,8 +3,7 @@
  * Product module registry.
  *
  * A module may only attach checkout hooks when (a) the server reports it operational and (b) its implementation
- * ships in this plugin. Since 0.3.0 Address Fill and Address Intelligence ship; CX Risk stays pending and never
- * registers hooks, whatever the server says.
+ * ships in this plugin. Since 0.4.0 Address Fill, Address Intelligence and CX Risk all ship.
  *
  * @package BigShipCheckout
  */
@@ -14,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 final class BigShip_Checkout_Modules {
 
 	/** Implementations bundled in this plugin build. */
-	const IMPLEMENTED = array( 'ADDRESS_FILL', 'ADDRESS_INTELLIGENCE' );
+	const IMPLEMENTED = array( 'ADDRESS_FILL', 'ADDRESS_INTELLIGENCE', 'CX_RISK' );
 
 	public static function definitions() {
 		return array(
@@ -28,7 +27,7 @@ final class BigShip_Checkout_Modules {
 			),
 			'CX_RISK'              => array(
 				'name'        => __( 'CX Risk', 'bigship-checkout' ),
-				'description' => __( 'Explainable order risk with merchant-configured COD and prepaid policies.', 'bigship-checkout' ),
+				'description' => __( 'Explainable order risk from the order history of this store, with merchant-configured COD and prepaid policies. Advisory by default; COD is restricted only when you enable it.', 'bigship-checkout' ),
 			),
 		);
 	}

@@ -1331,6 +1331,37 @@
         "title": "ConsentOut",
         "type": "object"
       },
+      "CustomerIn": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "title": "CustomerIn",
+        "type": "object"
+      },
       "DecisionIn": {
         "properties": {
           "connect_request_id": {
@@ -1514,6 +1545,73 @@
           "computed_at"
         ],
         "title": "EntitlementsOut",
+        "type": "object"
+      },
+      "EvaluateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "address_quality": {
+            "anyOf": [
+              {
+                "enum": [
+                  "HIGH_QUALITY",
+                  "NEEDS_ATTENTION",
+                  "INCOMPLETE",
+                  "UNABLE_TO_ASSESS"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address Quality"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/CustomerIn"
+          },
+          "eval_ref": {
+            "maxLength": 100,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Eval Ref",
+            "type": "string"
+          },
+          "order_ref": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9._:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Ref"
+          },
+          "payment_method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "COD",
+                  "PREPAID"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Method"
+          }
+        },
+        "required": [
+          "eval_ref",
+          "customer"
+        ],
+        "title": "EvaluateIn",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -2037,6 +2135,58 @@
         "title": "LiveResponse",
         "type": "object"
       },
+      "LogisticsEventIn": {
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "maxLength": 100,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_type": {
+            "enum": [
+              "delivered",
+              "rto"
+            ],
+            "title": "Event Type",
+            "type": "string"
+          },
+          "occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred At"
+          },
+          "order_ref": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Order Ref",
+            "type": "string"
+          },
+          "store_id": {
+            "format": "uuid",
+            "title": "Store Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "store_id",
+          "event_id",
+          "event_type",
+          "order_ref"
+        ],
+        "title": "LogisticsEventIn",
+        "type": "object"
+      },
       "MerchantOut": {
         "properties": {
           "bigship_merchant_ref": {
@@ -2312,6 +2462,104 @@
           "address"
         ],
         "title": "OrderAssessIn",
+        "type": "object"
+      },
+      "OrderEventIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "assessment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "customer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CustomerIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "event_id": {
+            "maxLength": 100,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_type": {
+            "enum": [
+              "order_placed",
+              "order_cancelled"
+            ],
+            "title": "Event Type",
+            "type": "string"
+          },
+          "occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred At"
+          },
+          "order_ref": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Order Ref",
+            "type": "string"
+          },
+          "payment_method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "COD",
+                  "PREPAID"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Method"
+          }
+        },
+        "required": [
+          "event_id",
+          "event_type",
+          "order_ref"
+        ],
+        "title": "OrderEventIn",
         "type": "object"
       },
       "OtpSendIn": {
@@ -5949,6 +6197,244 @@
         "summary": "Sign the customer out at this store",
         "tags": [
           "address-fill"
+        ]
+      }
+    },
+    "/api/v1/cx-risk/analytics/overview": {
+      "get": {
+        "operationId": "analytics_overview_api_v1_cx_risk_analytics_overview_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "store_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Store Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Analytics Overview Api V1 Cx Risk Analytics Overview Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Risk levels, COD restrictions and verified outcomes from persisted data (merchant)",
+        "tags": [
+          "cx-risk"
+        ]
+      }
+    },
+    "/api/v1/cx-risk/evaluate": {
+      "post": {
+        "operationId": "evaluate_api_v1_cx_risk_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Evaluate Api V1 Cx Risk Evaluate Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Explainable risk level and payment decision (advisory unless COD controls are on)",
+        "tags": [
+          "cx-risk"
+        ]
+      }
+    },
+    "/api/v1/cx-risk/logistics/events": {
+      "post": {
+        "operationId": "logistics_event_api_v1_cx_risk_logistics_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogisticsEventIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Logistics Event Api V1 Cx Risk Logistics Events Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verified delivery / RTO outcome (BigShip ERP or merchant credential)",
+        "tags": [
+          "cx-risk"
+        ]
+      }
+    },
+    "/api/v1/cx-risk/orders/events": {
+      "post": {
+        "operationId": "order_event_api_v1_cx_risk_orders_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderEventIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Order Event Api V1 Cx Risk Orders Events Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Idempotent order event from the store (placed / cancelled)",
+        "tags": [
+          "cx-risk"
+        ]
+      }
+    },
+    "/api/v1/cx-risk/policy": {
+      "get": {
+        "operationId": "policy_api_v1_cx_risk_policy_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Policy Api V1 Cx Risk Policy Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Effective policy for this store (advisory unless COD controls are enabled)",
+        "tags": [
+          "cx-risk"
         ]
       }
     },

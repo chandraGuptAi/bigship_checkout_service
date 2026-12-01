@@ -19,6 +19,7 @@ final class BigShip_Checkout_Plugin {
 		// Checkout hooks only for modules that ship in this build AND that BigShip reports operational (fail-open).
 		BigShip_Checkout_Address_Fill::init();
 		BigShip_Checkout_Address_Intelligence::init(); // independent of Address Fill (separate entitlement)
+		BigShip_Checkout_Cx_Risk::init(); // independent of both; advisory unless the merchant enables COD controls
 	}
 
 	public static function activate() {

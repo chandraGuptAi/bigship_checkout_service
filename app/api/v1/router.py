@@ -9,6 +9,7 @@ from app.modules.authentication.router import router as connect_router
 from app.modules.configuration.router import router as configuration_router
 from app.modules.customer_identity.router import merchant_router as customer_sessions_merchant_router
 from app.modules.customer_identity.router import router as customer_router
+from app.modules.cx_risk.router import router as cx_risk_router
 from app.modules.entitlement.router import router as entitlement_router
 from app.modules.entitlement.router import usage_router
 from app.modules.merchant.router import router as merchant_router
@@ -32,3 +33,5 @@ api_router.include_router(consent_router)
 api_router.include_router(usage_router)
 # Phase 4: Address Intelligence
 api_router.include_router(address_intelligence_router)
+# Phase 5: CX Risk
+api_router.include_router(cx_risk_router)

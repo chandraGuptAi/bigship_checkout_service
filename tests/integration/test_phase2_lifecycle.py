@@ -51,7 +51,7 @@ async def test_full_plugin_lifecycle(harness: Harness) -> None:
     assert af["implementation_ready"] is True and af["operational"] is False and af["reason"] == "disabled_by_merchant"
     assert ent.json()["products"]["ADDRESS_INTELLIGENCE"]["implementation_ready"] is True
     assert ent.json()["products"]["ADDRESS_INTELLIGENCE"]["reason"] == "not_purchased"
-    assert ent.json()["products"]["CX_RISK"]["implementation_ready"] is False
+    assert ent.json()["products"]["CX_RISK"]["implementation_ready"] is True
     assert ent.json()["products"]["CX_RISK"]["reason"] == "not_purchased"
     assert ent.json()["subscription_source_is_mock"] is True
     etag = ent.headers["etag"]
