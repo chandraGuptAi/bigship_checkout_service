@@ -54,6 +54,20 @@ EXPECTED_ROUTES = {
     # Phase 3F: usage metering
     ("GET", f"{V1}/stores/{{store_id}}/usage"),
     ("GET", f"{V1}/usage"),
+    # Phase 4G: Address Intelligence
+    ("GET", f"{V1}/address-intelligence/status"),
+    ("POST", f"{V1}/address-intelligence/verify"),
+    ("POST", f"{V1}/address-intelligence/normalize"),
+    ("POST", f"{V1}/address-intelligence/suggest"),
+    ("POST", f"{V1}/address-intelligence/score"),
+    ("POST", f"{V1}/address-intelligence/orders/assess"),
+    ("GET", f"{V1}/address-intelligence/orders/{{order_ref}}"),
+    ("GET", f"{V1}/address-intelligence/assessments"),
+    ("GET", f"{V1}/address-intelligence/assessments/{{assessment_id}}"),
+    ("POST", f"{V1}/address-intelligence/assessments/{{assessment_id}}/suggestion-outcome"),
+    ("GET", f"{V1}/address-intelligence/reviews"),
+    ("GET", f"{V1}/address-intelligence/reviews/{{review_id}}"),
+    ("POST", f"{V1}/address-intelligence/reviews/{{review_id}}/actions"),
 }
 
 
@@ -85,3 +99,15 @@ async def test_error_schema_is_consistent_for_auth_failures(client_factory) -> N
         r = await c.request(method, path, json={} if method == "POST" else None)
         assert r.status_code in (401, 422), (path, r.status_code)
         assert set(r.json()["error"]) >= {"code", "message", "request_id"}
+
+
+async def test_address_intelligence_contract_is_advisory(client_factory) -> None:
+    c = await client_factory(build_settings())
+    spec = (await c.get("/openapi.json")).json()
+    schemas = spec["components"]["schemas"]
+    for name in ("AssessmentOut", "VerifyOut"):
+        assert schemas[name]["properties"]["deliverability_guaranteed"]["const"] is False
+    assert "quality_score" not in schemas["VerifyOut"]["properties"]  # verify: status and reasons, no score
+    assert schemas["StatusOut"]["properties"]["advisory_only"]["const"] is True
+    actions = schemas["ReviewActionIn"]["properties"]["action"]["enum"]
+    assert set(actions) == {"confirm", "request_improvement", "record_correction", "reassess", "resolve", "close", "cancel", "override"}

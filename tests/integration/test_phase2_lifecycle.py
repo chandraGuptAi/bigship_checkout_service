@@ -42,13 +42,16 @@ async def test_full_plugin_lifecycle(harness: Harness) -> None:
     assert inst_list["items"][0]["health"] == "awaiting_first_heartbeat"
 
     # Entitlements: purchased and licensed. Since Phase 3 Address Fill is implemented, but it stays non-operational
-    # until the merchant enables it. Address Intelligence and CX Risk remain implementation-pending.
+    # until the merchant enables it. Address Intelligence (Phase 4) is implemented too but not purchased here; CX Risk is
+    # implementation-pending.
     ent = await h.c.get(f"{V1}/stores/{conn.store_id}/entitlements", headers=conn.headers)
     assert ent.status_code == 200
     af = ent.json()["products"]["ADDRESS_FILL"]
     assert af["purchased"] and af["licence_valid"] and af["assigned"] and af["licensed"]
     assert af["implementation_ready"] is True and af["operational"] is False and af["reason"] == "disabled_by_merchant"
-    assert ent.json()["products"]["ADDRESS_INTELLIGENCE"]["implementation_ready"] is False
+    assert ent.json()["products"]["ADDRESS_INTELLIGENCE"]["implementation_ready"] is True
+    assert ent.json()["products"]["ADDRESS_INTELLIGENCE"]["reason"] == "not_purchased"
+    assert ent.json()["products"]["CX_RISK"]["implementation_ready"] is False
     assert ent.json()["products"]["CX_RISK"]["reason"] == "not_purchased"
     assert ent.json()["subscription_source_is_mock"] is True
     etag = ent.headers["etag"]

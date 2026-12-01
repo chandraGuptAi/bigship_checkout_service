@@ -232,3 +232,47 @@ New validation detail issues:
 - Phone: `invalid_format`, `not_a_mobile_number`, `country_not_supported`
 - Address: `required`, `too_short`, `unknown_state`, `pincode_state_mismatch`
 - Consent: `notice_outdated`
+
+## 6. Implemented in Phase 4 (2026-12-01)
+
+The authoritative contract is `docs/openapi.json` (59 operations). These 13 Address Intelligence endpoints were added. They
+never require `ADDRESS_FILL`, and Address Fill never requires `ADDRESS_INTELLIGENCE`. Everything is advisory: no endpoint
+blocks a checkout, holds an order, or edits a WooCommerce order or a saved address.
+
+| Method | Path | Credential | Entitlement | Metered |
+|---|---|---|---|---|
+| GET | `/address-intelligence/status` | merchant or store | store: licensed | no |
+| POST | `/address-intelligence/verify` | store | operational | yes |
+| POST | `/address-intelligence/normalize` | store | operational | yes |
+| POST | `/address-intelligence/suggest` | store | operational | yes |
+| POST | `/address-intelligence/score` | store | operational | yes |
+| POST | `/address-intelligence/orders/assess` | store | operational + `order_review` | `order_assessment`, once per order |
+| GET | `/address-intelligence/orders/{order_ref}` | store | licensed | no |
+| GET | `/address-intelligence/assessments` | merchant or store | store: licensed | no |
+| GET | `/address-intelligence/assessments/{id}` | merchant or own store | store: licensed | no |
+| POST | `/address-intelligence/assessments/{id}/suggestion-outcome` | store | operational | no |
+| GET | `/address-intelligence/reviews` | merchant or store | store: licensed | no |
+| GET | `/address-intelligence/reviews/{id}` | merchant or own store | store: licensed | no |
+| POST | `/address-intelligence/reviews/{id}/actions` | merchant or own store | licensed (both credentials) | no |
+
+Metering of the four checkout/API endpoints: with `checkout_session` the call counts as `checkout_assessment` **once per
+checkout session** however often the customer edits; without it, as `api_assessment` once per `Idempotency-Key` (or once per
+call without one). Quotas come from the VaaS subscription (`quota.checkout_assessment` etc.) through the Phase 3 meter.
+
+Refinements against §2:
+- **Δ** `verify`, `normalize`, `suggest` and `score` share one body: `{address, checkout_session?}`. `score` persists an
+  assessment (`201`; an identical replay returns `200` with `replayed: true`). Within one checkout the same address replays
+  automatically; outside a checkout, `Idempotency-Key` provides replay, and the same key with another address is `409 idempotency_key_reused`.
+- **Δ** The review action endpoint is `POST /reviews/{id}/actions` with `{action, note?, reason?, corrected_address?,
+  customer_confirmed?, expected_version?}`. Actions: `confirm`, `request_improvement`, `record_correction`, `reassess`,
+  `resolve` (alias `close`), `cancel`, `override`. `If-Match: W/"rv-<version>"` or `expected_version` gives optimistic
+  concurrency (`412` when stale). `Idempotency-Key` replays an action without a second transition.
+- **Δ added** `orders/assess`, `orders/{order_ref}`, `assessments`, `suggestion-outcome` and `status` (connector order
+  screen, correction acceptance analytics, readiness).
+- `override` needs a merchant user with role `owner` or `admin` and a reason (≥ 10 chars). A store credential can never override.
+- `request_improvement` is recorded with `notification_status: "not_sent"`: no customer message is sent by this service.
+- Every response carries `deliverability_guaranteed: false`; `reference_is_test_data: true` whenever the synthetic postal
+  fixture was used.
+
+New error codes: `idempotency_key_reused` (assessment and review action), `invalid_state_transition`, `snapshot_purged`,
+`role_required`, `no_suggestions`, `outcome_already_recorded`, `precondition_failed` (stale review version).

@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.configuration.models import ModuleConfiguration
-from app.modules.configuration.schemas import AddressFillSettings
+from app.modules.configuration.schemas import AddressFillSettings, AddressIntelligenceSettings
 
 
 async def address_fill_settings(session: AsyncSession, store_id: uuid.UUID) -> AddressFillSettings:
@@ -19,3 +19,13 @@ async def address_fill_settings(session: AsyncSession, store_id: uuid.UUID) -> A
         )
     )
     return AddressFillSettings.model_validate(raw or {})
+
+
+async def address_intelligence_settings(session: AsyncSession, store_id: uuid.UUID) -> AddressIntelligenceSettings:
+    """The store's Address Intelligence settings (defaults when never saved). Advisory-only values are pinned."""
+    raw = await session.scalar(
+        select(ModuleConfiguration.settings).where(
+            ModuleConfiguration.store_id == store_id, ModuleConfiguration.product_code == "ADDRESS_INTELLIGENCE"
+        )
+    )
+    return AddressIntelligenceSettings.model_validate(raw or {})

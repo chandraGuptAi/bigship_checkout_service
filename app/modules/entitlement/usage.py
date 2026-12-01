@@ -32,6 +32,9 @@ from app.modules.subscription.service import is_valid
 from app.shared.ids import uuid7
 
 ADDRESS_FILL_METRICS = ("otp_send", "customer_login", "address_retrieval", "address_confirmation")
+# Address Intelligence (Phase 4G): one checkout counts once however often the customer edits; one order counts once;
+# a plain API call counts once per Idempotency-Key (or per call without one). Merchant review actions are not metered.
+ADDRESS_INTELLIGENCE_METRICS = ("checkout_assessment", "order_assessment", "api_assessment")
 
 
 class QuotaExceeded(Forbidden):
