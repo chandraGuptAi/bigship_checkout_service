@@ -73,12 +73,28 @@ final class BigShip_Checkout_Admin {
 		if ( ! current_user_can( self::CAPABILITY ) ) {
 			return;
 		}
+		// One-click start from the BigShip console (?bigship_autoconnect=1). The merchant still approves in BigShip.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- starts only the consent flow; nothing is changed without approval.
+		if ( ! empty( $_GET['bigship_autoconnect'] ) && ! BigShip_Checkout_Store::is_connected() && BigShip_Checkout_Requirements::all_ok() ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$return = isset( $_GET['bigship_return'] ) ? esc_url_raw( wp_unslash( $_GET['bigship_return'] ) ) : '';
+			$url    = BigShip_Checkout_Connect::start( $return );
+			if ( is_wp_error( $url ) ) {
+				self::done( 'error', $url->get_error_message() );
+			}
+			wp_redirect( $url ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- validated BigShip consent URL.
+			exit;
+		}
 		$result = BigShip_Checkout_Connect::callback();
 		if ( null === $result ) {
 			return;
 		}
 		if ( is_wp_error( $result ) ) {
 			self::done( 'error', $result->get_error_message() );
+		}
+		if ( BigShip_Checkout_Connect::$return_url ) {
+			wp_redirect( BigShip_Checkout_Connect::$return_url ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- host validated at start().
+			exit;
 		}
 		$state     = BigShip_Checkout_Store::state();
 		$activated = ! empty( $state['last_checklist']['activated'] );

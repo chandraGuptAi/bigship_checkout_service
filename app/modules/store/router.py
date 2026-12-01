@@ -87,14 +87,20 @@ async def disconnect(store_id: uuid.UUID, principal: MerchantDep, session: Sessi
 @router.get("/{store_id}/activation-checklist", response_model=ChecklistOut, summary="R-M4 onboarding checklist (computed)")
 async def activation_checklist(store_id: uuid.UUID, principal: MerchantDep, session: SessionDep, c: ContainerDep) -> ChecklistOut:
     store = await StoreService(session, c.redis).get(store_id, merchant_id=principal.merchant_id)
-    access = await EntitlementService(session, c.redis, cache_ttl_s=c.settings.entitlement_cache_ttl_s).access(store)
+    items = await compute_checklist(session, c, principal, store)
+    return ChecklistOut(store_id=store.id, items=items, complete=all(items.values()))
+
+
+async def compute_checklist(session, c, principal, store) -> dict[str, bool]:  # type: ignore[no-untyped-def]
+    """Activation checklist for one store (also used by the onboarding status)."""
+    access =await EntitlementService(session, c.redis, cache_ttl_s=c.settings.entitlement_cache_ttl_s).access(store)
     inst = await session.get(PluginInstallation, store.current_installation_id) if store.current_installation_id else None
     health = (
         installation_health(inst, now=datetime.now(UTC), stale_after=timedelta(hours=c.settings.heartbeat_stale_after_h),
                             min_supported=access.min_supported_version)
         if inst else "not_connected"
     )
-    items = {
+    return {
         "account_ready": True,
         "product_purchased": await SubscriptionService(session).has_valid(principal.merchant_id, store.environment),
         "connector_downloaded": await DownloadService(session, pepper=c.pepper, ttl_s=1).merchant_has_downloaded(principal.merchant_id),
@@ -104,4 +110,3 @@ async def activation_checklist(store_id: uuid.UUID, principal: MerchantDep, sess
         "heartbeat_received": health in ("healthy", "degraded"),
         "connector_active": bool(inst and inst.status == "ACTIVE"),
     }
-    return ChecklistOut(store_id=store.id, items=items, complete=all(items.values()))

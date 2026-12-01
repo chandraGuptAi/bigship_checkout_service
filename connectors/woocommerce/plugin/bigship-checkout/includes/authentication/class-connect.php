@@ -17,6 +17,9 @@ final class BigShip_Checkout_Connect {
 
 	const TRANSIENT_PREFIX = 'bigship_checkout_connect_';
 
+	/** Console URL to return to after a successful connection started from the BigShip console (empty otherwise). */
+	public static $return_url = '';
+
 	private static function b64url( $bytes ) {
 		return rtrim( strtr( base64_encode( $bytes ), '+/', '-_' ), '=' );
 	}
@@ -31,7 +34,7 @@ final class BigShip_Checkout_Connect {
 	}
 
 	/** @return string|WP_Error URL to send the admin's browser to. */
-	public static function start() {
+	public static function start( $return_url = '' ) {
 		$reg = BigShip_Checkout_Installation::register();
 		if ( 201 !== $reg['status'] ) {
 			return new WP_Error( 'bigship_unreachable', self::describe_failure( $reg ) );
@@ -61,7 +64,12 @@ final class BigShip_Checkout_Connect {
 		}
 		set_transient(
 			self::TRANSIENT_PREFIX . hash( 'sha256', $state ),
-			array( 'verifier' => $verifier, 'user_id' => get_current_user_id() ),
+			array(
+				'verifier' => $verifier,
+				'user_id'  => get_current_user_id(),
+				// Where to send the admin after approval: only the BigShip console host(s), never an arbitrary URL.
+				'return'   => ( $return_url && self::is_allowed_authorize_url( $return_url ) ) ? $return_url : '',
+			),
 			10 * MINUTE_IN_SECONDS
 		);
 		return $url;
@@ -121,6 +129,7 @@ final class BigShip_Checkout_Connect {
 			return new WP_Error( 'bigship_token', self::describe_failure( $res ) );
 		}
 		BigShip_Checkout_Api_Client::store_tokens( $res['body'] );
+		self::$return_url = isset( $pending['return'] ) ? (string) $pending['return'] : '';
 		BigShip_Checkout_Store::update_state(
 			array(
 				'connection_status' => 'connected',

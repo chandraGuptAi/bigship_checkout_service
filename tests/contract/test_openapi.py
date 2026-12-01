@@ -74,6 +74,9 @@ EXPECTED_ROUTES = {
     ("POST", f"{V1}/cx-risk/evaluate"),
     ("POST", f"{V1}/cx-risk/orders/events"),
     ("GET", f"{V1}/cx-risk/policy"),
+    ("GET", f"{V1}/plans"),
+    ("POST", f"{V1}/plans/{{plan_id}}/purchase"),
+    ("GET", f"{V1}/onboarding/status"),
     ("POST", f"{V1}/cx-risk/logistics/events"),
     ("GET", f"{V1}/cx-risk/analytics/overview"),
 }
