@@ -207,3 +207,28 @@ class StatusOut(BaseModel):
     providers: list[dict[str, Any]]
     external_evidence_enabled: bool
     advisory_only: Literal[True] = True
+
+
+class AnalyticsOverviewOut(BaseModel):
+    """All figures come from persisted rows. A rate with no denominator is null. No delivery, RTO or revenue figures exist."""
+
+    filters: dict[str, Any]
+    data_available: bool
+    assessments: dict[str, Any]
+    orders: dict[str, Any]
+    common_reasons: list[dict[str, Any]]
+    reviews: dict[str, Any]
+    suggestions: dict[str, Any]
+    usage: dict[str, Any]
+    reference_data: dict[str, Any]
+    note: str
+
+
+class AnalyticsDailyOut(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    from_: datetime = Field(alias="from")
+    to: datetime
+    store_id: uuid.UUID | None
+    days: list[dict[str, Any]]
+

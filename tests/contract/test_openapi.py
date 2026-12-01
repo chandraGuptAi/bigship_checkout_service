@@ -68,6 +68,9 @@ EXPECTED_ROUTES = {
     ("GET", f"{V1}/address-intelligence/reviews"),
     ("GET", f"{V1}/address-intelligence/reviews/{{review_id}}"),
     ("POST", f"{V1}/address-intelligence/reviews/{{review_id}}/actions"),
+    # Phase 4I: Address Intelligence analytics (merchant)
+    ("GET", f"{V1}/address-intelligence/analytics/overview"),
+    ("GET", f"{V1}/address-intelligence/analytics/daily"),
 }
 
 

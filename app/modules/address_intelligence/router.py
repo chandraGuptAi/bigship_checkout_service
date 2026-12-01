@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, Query, Response
@@ -25,11 +25,14 @@ from app.core.dependencies import Container, ContainerDep, SessionDep
 from app.core.exceptions import FeatureDisabled, Forbidden, ValidationFailed
 from app.core.principals import StorePrincipal
 from app.core.security import hash_secret
+from app.modules.address_intelligence.analytics import MAX_RANGE_DAYS, AnalyticsService
 from app.modules.address_intelligence.directory import PinDirectory
 from app.modules.address_intelligence.engine import normalize
 from app.modules.address_intelligence.models import AddressAssessment, AddressReview
 from app.modules.address_intelligence.reviews import OVERRIDE_ROLES, TERMINAL, TRANSITIONS, ReviewActor, ReviewService
 from app.modules.address_intelligence.schemas import (
+    AnalyticsDailyOut,
+    AnalyticsOverviewOut,
     AssessIn,
     AssessmentListOut,
     AssessmentOut,
@@ -55,6 +58,7 @@ from app.modules.authentication.dependencies import Actor, ActorDep, StoreDep
 from app.modules.configuration.interfaces import address_intelligence_settings
 from app.modules.entitlement.dependencies import ensure_product, require_product
 from app.modules.entitlement.usage import UsageMeter
+from app.modules.merchant.dependencies import MerchantDep
 from app.modules.store.service import StoreService
 
 PRODUCT = "ADDRESS_INTELLIGENCE"
@@ -421,3 +425,38 @@ async def review_action(
     return ReviewActionOut(review=await _review_out(r, a, result.review, actor, detail=True), action_id=result.action.id,
                            replayed=result.replayed, notification_status=result.action.notification_status,
                            new_assessment_id=result.new_assessment.id if result.new_assessment else None)
+
+
+# ------------------------------------------------------------------------------------------------ analytics (4I)
+
+
+async def _range(session: AsyncSession, c: Container, principal: Any, store_id: uuid.UUID | None, date_from: datetime | None,
+                 date_to: datetime | None) -> tuple[datetime, datetime]:
+    end = (date_to or datetime.now(UTC)).astimezone(UTC)
+    start = (date_from or end - timedelta(days=30)).astimezone(UTC)
+    if start >= end:
+        raise ValidationFailed(details=[{"field": "from", "issue": "must_be_before_to"}])
+    if end - start > timedelta(days=MAX_RANGE_DAYS):
+        raise ValidationFailed(details=[{"field": "from", "issue": f"range_exceeds_{MAX_RANGE_DAYS}_days"}])
+    if store_id is not None:
+        await StoreService(session, c.redis).get(store_id, merchant_id=principal.merchant_id)  # another merchant's store: 404
+    return start, end
+
+
+@router.get("/analytics/overview", response_model=AnalyticsOverviewOut,
+            summary="Address quality, reasons, reviews, suggestion acceptance and usage from persisted assessments (merchant)")
+async def analytics_overview(principal: MerchantDep, session: SessionDep, c: ContainerDep, store_id: uuid.UUID | None = None,
+                             date_from: FromQuery = None, date_to: ToQuery = None,
+                             top_reasons: Annotated[int, Query(ge=1, le=25)] = 10) -> AnalyticsOverviewOut:
+    start, end = await _range(session, c, principal, store_id, date_from, date_to)
+    data = await AnalyticsService(session).overview(principal.merchant_id, start=start, end=end, store_id=store_id, top_reasons=top_reasons)
+    return AnalyticsOverviewOut(**data)
+
+
+@router.get("/analytics/daily", response_model=AnalyticsDailyOut, summary="Assessments per UTC day (days without data are omitted)")
+async def analytics_daily(principal: MerchantDep, session: SessionDep, c: ContainerDep, store_id: uuid.UUID | None = None,
+                          date_from: FromQuery = None, date_to: ToQuery = None) -> AnalyticsDailyOut:
+    start, end = await _range(session, c, principal, store_id, date_from, date_to)
+    days = await AnalyticsService(session).daily(principal.merchant_id, start=start, end=end, store_id=store_id)
+    return AnalyticsDailyOut(**{"from": start, "to": end}, store_id=store_id, days=days)
+

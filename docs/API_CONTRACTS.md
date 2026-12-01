@@ -235,7 +235,7 @@ New validation detail issues:
 
 ## 6. Implemented in Phase 4 (2026-12-01)
 
-The authoritative contract is `docs/openapi.json` (59 operations). These 13 Address Intelligence endpoints were added. They
+The authoritative contract is `docs/openapi.json` (61 operations). These 13 Address Intelligence endpoints (plus 2 analytics endpoints below) were added. They
 never require `ADDRESS_FILL`, and Address Fill never requires `ADDRESS_INTELLIGENCE`. Everything is advisory: no endpoint
 blocks a checkout, holds an order, or edits a WooCommerce order or a saved address.
 
@@ -273,6 +273,19 @@ Refinements against §2:
 - `request_improvement` is recorded with `notification_status: "not_sent"`: no customer message is sent by this service.
 - Every response carries `deliverability_guaranteed: false`; `reference_is_test_data: true` whenever the synthetic postal
   fixture was used.
+
+### Analytics (Phase 4I, merchant credential only)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/address-intelligence/analytics/overview` | Filters: `store_id` (other merchant's store: `404`), `from`, `to` (RFC 3339, default last 30 days, at most 366 days), `top_reasons` (1-25) |
+| GET | `/address-intelligence/analytics/daily` | One row per UTC day that has assessments; days without data are omitted, not zero-filled |
+
+`overview` returns, from persisted rows only: assessment totals by status, average score, orders (latest assessment per order), the most common
+validation reasons (issues only, with fixed messages), review counts by state, resolution rate (`resolved / (opened - cancelled)`), median hours to
+resolve, customer-confirmed corrections, suggestion outcomes and acceptance rates (`(accepted + partially_accepted) / outcomes recorded`), product
+usage in the range and the current period's quota position, and how many assessments used test reference data. A rate with no denominator is `null`;
+`data_available` is `false` for an empty range. No delivery, RTO or revenue figure is computed or implied.
 
 New error codes: `idempotency_key_reused` (assessment and review action), `invalid_state_transition`, `snapshot_purged`,
 `role_required`, `no_suggestions`, `outcome_already_recorded`, `precondition_failed` (stale review version).

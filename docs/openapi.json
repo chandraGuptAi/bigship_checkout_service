@@ -484,6 +484,118 @@
         "title": "AddressPreview",
         "type": "object"
       },
+      "AnalyticsDailyOut": {
+        "properties": {
+          "days": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "from": {
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "store_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Store Id"
+          },
+          "to": {
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "store_id",
+          "days"
+        ],
+        "title": "AnalyticsDailyOut",
+        "type": "object"
+      },
+      "AnalyticsOverviewOut": {
+        "description": "All figures come from persisted rows. A rate with no denominator is null. No delivery, RTO or revenue figures exist.",
+        "properties": {
+          "assessments": {
+            "additionalProperties": true,
+            "title": "Assessments",
+            "type": "object"
+          },
+          "common_reasons": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Common Reasons",
+            "type": "array"
+          },
+          "data_available": {
+            "title": "Data Available",
+            "type": "boolean"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "title": "Filters",
+            "type": "object"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "orders": {
+            "additionalProperties": true,
+            "title": "Orders",
+            "type": "object"
+          },
+          "reference_data": {
+            "additionalProperties": true,
+            "title": "Reference Data",
+            "type": "object"
+          },
+          "reviews": {
+            "additionalProperties": true,
+            "title": "Reviews",
+            "type": "object"
+          },
+          "suggestions": {
+            "additionalProperties": true,
+            "title": "Suggestions",
+            "type": "object"
+          },
+          "usage": {
+            "additionalProperties": true,
+            "title": "Usage",
+            "type": "object"
+          }
+        },
+        "required": [
+          "filters",
+          "data_available",
+          "assessments",
+          "orders",
+          "common_reasons",
+          "reviews",
+          "suggestions",
+          "usage",
+          "reference_data",
+          "note"
+        ],
+        "title": "AnalyticsOverviewOut",
+        "type": "object"
+      },
       "AssessIn": {
         "additionalProperties": false,
         "description": "``checkout_session`` marks a checkout-time call (metered once per checkout); without it, the call is an API call.",
@@ -4345,6 +4457,186 @@
         "summary": "Record the customer-confirmed address source for this checkout",
         "tags": [
           "address-fill"
+        ]
+      }
+    },
+    "/api/v1/address-intelligence/analytics/daily": {
+      "get": {
+        "operationId": "analytics_daily_api_v1_address_intelligence_analytics_daily_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "store_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Store Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsDailyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Assessments per UTC day (days without data are omitted)",
+        "tags": [
+          "address-intelligence"
+        ]
+      }
+    },
+    "/api/v1/address-intelligence/analytics/overview": {
+      "get": {
+        "operationId": "analytics_overview_api_v1_address_intelligence_analytics_overview_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "store_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Store Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "top_reasons",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 25,
+              "minimum": 1,
+              "title": "Top Reasons",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsOverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Address quality, reasons, reviews, suggestion acceptance and usage from persisted assessments (merchant)",
+        "tags": [
+          "address-intelligence"
         ]
       }
     },
