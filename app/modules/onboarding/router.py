@@ -50,7 +50,8 @@ async def _products(session: Any, merchant_id: Any) -> list[dict[str, Any]]:
 
 
 def _mock_payment(c: ContainerDep) -> bool:
-    return c.settings.identity_provider == "mock" and not c.settings.is_production_like
+    """Local/test only: on with the mock identity, or explicitly with BSC_MOCK_PAYMENTS while logins are real."""
+    return not c.settings.is_production_like and (c.settings.identity_provider == "mock" or c.settings.mock_payments)
 
 
 @router.get("/plans", summary="Plan catalogue with the merchant's current plan state")
@@ -68,8 +69,9 @@ async def purchase(plan_id: str, body: PurchaseIn, principal: MerchantDep, sessi
         raise DependencyUnavailable(code="payment_not_configured", message="Plan purchase is completed in VaaS checkout (not connected yet).", fallback=False)
     for env in [body.environment] if body.environment else ["sandbox", "production"]:
         for code in plan["products"]:
+            # The event names the buyer's own identity provider, so the plan lands on this merchant (local, bigship or mock).
             event = subscription_event(merchant_ref=principal.bigship_merchant_ref, product_code=code, status="active",
-                                       environment=env, period_days=plan["duration_days"])
+                                       environment=env, period_days=plan["duration_days"], identity_provider=principal.identity_provider)
             raw = json.dumps(event).encode()
             await WebhookService(session, c).process(
                 VaasEnvelope.model_validate(event), body_sha256=hashlib.sha256(raw).hexdigest(),

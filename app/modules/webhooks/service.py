@@ -86,7 +86,7 @@ class WebhookService:
             if data.identity_provider == "mock" and (self._c.settings.is_production_like or self._c.settings.identity_provider != "mock"):
                 await self._mark(event_row_id, "ignored", "mock_identity_not_allowed")
                 return "ignored"
-            source = "mock" if data.identity_provider == "mock" else "vaas"
+            source = "mock" if source_label == "mock" or data.identity_provider == "mock" else "vaas"
             merchant = await MerchantService(self._s).get_or_create_by_ref(data.identity_provider, data.bigship_merchant_ref)
             sub, changed = await SubscriptionService(self._s).apply(merchant.id, data, source=source)
             if not changed:

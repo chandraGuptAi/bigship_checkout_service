@@ -1,0 +1,45 @@
+/* ZipSip Address Intelligence checkout panel. Inherits theme fonts; works from 320px wide. */
+.zipsip-ai {
+	margin: 1em 0;
+	padding: 12px 14px;
+	border: 1px solid #d4d7dc;
+	border-left-width: 4px;
+	border-radius: 6px;
+	background: #fff;
+	color: #1d2327;
+	font-size: 0.95em;
+	line-height: 1.45;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+.zipsip-ai--good { border-left-color: #1a7f37; }
+.zipsip-ai--attention { border-left-color: #b45309; }
+.zipsip-ai--info { border-left-color: #2563eb; }
+.zipsip-ai__title { margin: 0 0 4px; font-weight: 600; }
+.zipsip-ai__status { margin: 0 0 6px; }
+.zipsip-ai__reasons, .zipsip-ai__suggestions { margin: 0 0 8px 1.2em; padding: 0; }
+.zipsip-ai__reasons li, .zipsip-ai__suggestions li { margin: 2px 0; }
+.zipsip-ai__suggestions li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.zipsip-ai__sugg-text { font-weight: 600; overflow-wrap: anywhere; }
+.zipsip-ai__sugg-reason { flex-basis: 100%; color: #50575e; font-size: 0.9em; }
+.zipsip-ai__actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.zipsip-ai .button, .zipsip-ai__keep {
+	min-height: 40px;
+	padding: 6px 12px;
+	cursor: pointer;
+}
+.zipsip-ai__keep { background: none; border: 0; text-decoration: underline; color: inherit; }
+.zipsip-ai button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.zipsip-ai__note:empty { display: none; }
+.zipsip-ai__optional { margin: 6px 0 0; color: #50575e; font-size: 0.85em; }
+@media (prefers-color-scheme: dark) {
+	.zipsip-ai { background: #1e1e1e; color: #f0f0f1; border-color: #3c434a; }
+	.zipsip-ai__sugg-reason, .zipsip-ai__optional { color: #c3c4c7; }
+}
+/* Admin order panel */
+.zipsip-ai-admin__score { font-size: 1.15em; margin: 0 0 6px; }
+.zipsip-ai-admin__badge { padding: 2px 8px; border-radius: 10px; background: #f0f0f1; }
+.zipsip-ai-admin__badge--high_quality { background: #d1fae5; }
+.zipsip-ai-admin__badge--needs_attention, .zipsip-ai-admin__badge--incomplete { background: #fef3c7; }
+.zipsip-ai-admin__flash { padding: 6px 10px; background: #f0f6fc; border-left: 4px solid #2271b1; }
+.zipsip-ai-admin__btn { margin: 2px 4px 2px 0 !important; }

@@ -12,6 +12,7 @@ from app.modules.customer_identity.router import router as customer_router
 from app.modules.cx_risk.router import router as cx_risk_router
 from app.modules.entitlement.router import router as entitlement_router
 from app.modules.entitlement.router import usage_router
+from app.modules.merchant.auth_router import router as merchant_auth_router
 from app.modules.merchant.router import router as merchant_router
 from app.modules.onboarding.router import router as onboarding_router
 from app.modules.plugin_management.router import router as plugin_router
@@ -19,6 +20,7 @@ from app.modules.store.router import router as store_router
 from app.modules.webhooks.router import router as webhooks_router
 
 api_router = APIRouter()
+api_router.include_router(merchant_auth_router)
 api_router.include_router(merchant_router)
 api_router.include_router(onboarding_router)
 api_router.include_router(store_router)

@@ -22,7 +22,7 @@ class SubscriptionEventData(BaseModel):
 
     vaas_subscription_ref: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9._:-]+$")
     bigship_merchant_ref: str = Field(min_length=2, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
-    identity_provider: Literal["mock", "bigship"] = "bigship"
+    identity_provider: Literal["mock", "bigship", "local"] = "bigship"
     product_code: ProductCode
     environment: Literal["sandbox", "production"]
     status: SubStatus

@@ -32,6 +32,7 @@ class Container:
     blind_indexer: BlindIndexer
     tokens: AccessTokenService
     identity_provider: Any = None  # merchant.interfaces.IdentityProvider
+    login_provider: Any = None  # integrations.bigship_vaas.login.LoginProvider
     artifact_store: Any = None  # plugin_management.artifacts.ArtifactStore
     otp_sender: Any = None  # customer_identity.interfaces.OtpSender, or None when no provider is configured
     address_provider: Any = None  # address_fill.interfaces.AddressProvider
@@ -53,7 +54,8 @@ class Container:
     def build(cls, settings: Settings) -> Container:
         from app.integrations.address_provider import build_address_provider
         from app.integrations.bigship_erp import build_erp_adapter
-        from app.integrations.bigship_vaas.identity import build_identity_provider
+        from app.integrations.bigship_vaas.identity import LocalAwareIdentityProvider, build_identity_provider
+        from app.integrations.bigship_vaas.login import build_login_provider
         from app.integrations.otp_provider import build_otp_sender
         from app.modules.plugin_management.artifacts import LocalArtifactStore
 
@@ -70,7 +72,8 @@ class Container:
             cipher=EnvelopeCipher(build_key_provider(settings)),
             blind_indexer=BlindIndexer(settings.blind_index_key_map(), settings.active_blind_index_version),
             tokens=build_access_token_service(settings),
-            identity_provider=build_identity_provider(settings),
+            identity_provider=LocalAwareIdentityProvider(build_identity_provider(settings), build_access_token_service(settings)),
+            login_provider=build_login_provider(settings),
             artifact_store=LocalArtifactStore(settings.plugin_artifact_dir),
         )
 

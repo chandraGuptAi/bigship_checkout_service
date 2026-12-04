@@ -86,6 +86,39 @@ class BigShipSanctumIdentityProvider:
         )
 
 
+SESSION_AUDIENCE = "merchant-session"
+SESSION_TYPE = "merchant_session"
+
+
+class LocalAwareIdentityProvider:
+    """Accepts sessions this service issued to its own accounts (signed JWTs), and hands every other token to the real
+    provider (mock / BigShip Sanctum). A JWT that fails verification is rejected, never passed on."""
+
+    def __init__(self, inner: IdentityProvider, tokens: Any) -> None:
+        self._inner = inner
+        self._tokens = tokens
+        self.name = inner.name
+
+    async def verify(self, token: str) -> MerchantIdentity:
+        if token.startswith("eyJ") and token.count(".") == 2:
+            from app.core.security import TokenError
+
+            try:
+                claims = self._tokens.verify(token, audience=SESSION_AUDIENCE, token_type=SESSION_TYPE)
+            except TokenError as exc:
+                raise InvalidMerchantCredentials() from exc
+            ref = str(claims["sub"])
+            return MerchantIdentity(
+                provider="local",
+                bigship_merchant_ref=ref,
+                user_ref=f"local-user:{ref}",
+                display_name=claims.get("biz"),
+                kyc_status="not_started",
+                roles=frozenset({"owner"}),
+            )
+        return await self._inner.verify(token)
+
+
 def build_identity_provider(settings: Settings) -> IdentityProvider:
     if settings.identity_provider == "mock":
         return MockIdentityProvider(settings)

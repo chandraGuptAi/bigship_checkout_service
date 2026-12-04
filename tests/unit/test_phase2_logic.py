@@ -75,7 +75,8 @@ def test_installation_health(kw: dict, expected: str) -> None:
 
 def test_redirect_uri_must_be_fixed_callback_on_same_site() -> None:
     site = normalise_site_url("https://shop.example.in/store")
-    validate_redirect_uri("https://shop.example.in/store/wp-admin/admin.php?page=bigship-checkout", site)
+    validate_redirect_uri("https://shop.example.in/store/wp-admin/admin.php?page=bigship-checkout", site)  # connector <= 0.4.x
+    validate_redirect_uri("https://shop.example.in/store/wp-admin/admin.php?page=zipsip", site)  # ZipSip 0.5.0+
     for bad in ("https://shop.example.in/wp-admin/admin.php?page=bigship-checkout",  # wrong subdirectory
                 "https://SHOP.example.in.evil.com/store/wp-admin/admin.php?page=bigship-checkout",
                 "https://shop.example.in:8443/store/wp-admin/admin.php?page=bigship-checkout"):

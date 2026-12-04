@@ -1,6 +1,6 @@
 """Ed25519 release signatures.
 
-Signed message: ``bigship-checkout|<platform>|<version>|<sha256>``. The connector verifies it with libsodium
+Signed message: ``<plugin slug>|<platform>|<version>|<sha256>``. The connector verifies it with libsodium
 (``sodium_crypto_sign_verify_detached``) against public keys bundled in the plugin, before installing an update.
 """
 

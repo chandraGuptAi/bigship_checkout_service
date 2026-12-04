@@ -28,7 +28,7 @@ async def test_full_plugin_lifecycle(harness: Harness) -> None:
     zip_resp = await h.c.get(url)
     assert zip_resp.status_code == 200 and zip_resp.headers["content-type"] == "application/zip"
     assert sha256_hex(zip_resp.content) == tok["sha256"] == release.sha256
-    verify(h.signing_pub, release_message("bigship-checkout", "woocommerce", "0.1.0", tok["sha256"]), tok["signature"])
+    verify(h.signing_pub, release_message("zipsip", "woocommerce", "0.1.0", tok["sha256"]), tok["signature"])
     assert (await h.c.get(url)).status_code == 410  # single use
 
     # Downloading does not create or activate an installation.
@@ -102,7 +102,7 @@ async def test_full_plugin_lifecycle(harness: Harness) -> None:
     await h.publish("0.2.0", min_supported="0.1.0")
     upd = (await h.c.get(f"{V1}/plugins/update-check", params={"current_version": "0.1.0"}, headers=conn.headers)).json()
     assert upd["update_available"] is True and upd["latest_version"] == "0.2.0" and upd["package_url"]
-    verify(h.signing_pub, release_message("bigship-checkout", "woocommerce", "0.2.0", upd["sha256"]), upd["signature"])
+    verify(h.signing_pub, release_message("zipsip", "woocommerce", "0.2.0", upd["sha256"]), upd["signature"])
 
     # Merchant disconnects: credentials revoked immediately, installation DISCONNECTED.
     disc = await h.c.post(f"{V1}/stores/{conn.store_id}/disconnect", headers=mock_merchant(ref))

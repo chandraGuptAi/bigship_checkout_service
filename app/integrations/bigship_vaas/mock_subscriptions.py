@@ -20,6 +20,7 @@ def subscription_event(
     *, merchant_ref: str, product_code: str, status: str, environment: str = "sandbox",
     period_days: int = 30, grace_days: int | None = None, version: int | None = None,
     subscription_ref: str | None = None, features: dict[str, bool] | None = None, quota: dict[str, int] | None = None,
+    identity_provider: str = "mock",
 ) -> dict[str, Any]:
     now = datetime.now(UTC)
     end = now + timedelta(days=period_days)
@@ -30,7 +31,7 @@ def subscription_event(
         "data": {
             "vaas_subscription_ref": subscription_ref or f"mock-sub:{merchant_ref}:{product_code}:{environment}",
             "bigship_merchant_ref": merchant_ref,
-            "identity_provider": "mock",
+            "identity_provider": identity_provider,
             "product_code": product_code,
             "environment": environment,
             "status": status,

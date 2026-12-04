@@ -1,5 +1,6 @@
 """Imports every ORM model so ``Base.metadata`` is complete (Alembic, tests). Import order follows FK dependencies."""
 
+from app.modules.accounts import models as account_models  # noqa: F401
 from app.modules.address_fill import models as address_fill_models  # noqa: F401
 from app.modules.address_intelligence import models as address_intelligence_models  # noqa: F401
 from app.modules.address_intelligence import reference_models as postal_reference_models  # noqa: F401

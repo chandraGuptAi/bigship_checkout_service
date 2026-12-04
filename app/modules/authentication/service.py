@@ -38,7 +38,8 @@ logger = logging.getLogger("app.auth")
 
 CONNECTOR_SCOPES = "connector"
 CALLBACK_PATH = "/wp-admin/admin.php"
-CALLBACK_QUERY = "page=bigship-checkout"
+# The connector's admin page. "page=zipsip" since 0.5.0 (ZipSip); "page=bigship-checkout" for connectors up to 0.4.x.
+CALLBACK_QUERIES = frozenset({"page=zipsip", "page=bigship-checkout"})
 _STATE_RE = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
 _AUTHORIZE_ROLES = frozenset({"owner", "admin"})
 
@@ -71,7 +72,7 @@ def validate_redirect_uri(redirect_uri: str, site: SiteUrl) -> None:
     if (
         origin_site.origin != site.origin
         or parts.path != site.path + CALLBACK_PATH
-        or parts.query != CALLBACK_QUERY
+        or parts.query not in CALLBACK_QUERIES
         or parts.fragment
         or parts.username
         or parts.password

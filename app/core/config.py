@@ -82,6 +82,7 @@ class Settings(BaseSettings):
     jwt_signing_key: SecretStr
     jwt_verification_key: str | None = None  # PEM public key for asymmetric algorithms
     access_token_ttl_s: int = Field(default=900, ge=60, le=3_600)
+    merchant_session_ttl_s: int = Field(default=28_800, ge=300, le=86_400)  # console login for accounts created by this service
     webhook_tolerance_s: int = Field(default=300, ge=30, le=900)
 
     # --- encryption ----------------------------------------------------------------------------------------
@@ -137,6 +138,8 @@ class Settings(BaseSettings):
     # --- platform: identity, VaaS, connect flow (Phase 2) ------------------------------------------------
     # "mock" = development-only fake VaaS login. "bigship" = Sanctum profile adapter (contract unverified, Q2/Q3).
     identity_provider: Literal["mock", "bigship"] = "mock"
+    # Local/test only: allow the mock plan purchase while merchant logins are real (identity_provider=bigship).
+    mock_payments: bool = False
     bigship_identity_base_url: str | None = None
     identity_cache_ttl_s: int = Field(default=300, ge=0, le=900)
     vaas_connect_url: str = "http://localhost:4200/checkout/connect"  # VaaS consent screen (Q2)
@@ -245,6 +248,8 @@ class Settings(BaseSettings):
                 "BSC_ADDRESS_INTELLIGENCE_EXTERNAL_EVIDENCE is forbidden outside local/test: no address provider is approved for "
                 "production (Q9: contract, service credential and DPA pending)"
             )
+        if self.mock_payments and self.is_production_like:
+            problems.append("BSC_MOCK_PAYMENTS is forbidden outside local/test (real payments are owned by VaaS)")
         if self.erp_adapter == "mock" and self.is_production_like:
             problems.append("BSC_ERP_ADAPTER=mock is forbidden outside local/test (the real ERP contract is pending, Q7)")
         if self.address_provider == "address_subscription_api":

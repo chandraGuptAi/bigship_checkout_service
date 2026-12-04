@@ -186,10 +186,10 @@ async def test_download_authorization(harness: Harness, owner_engine) -> None:  
 async def test_release_signature_and_artifact_validation(harness: Harness) -> None:
     h = harness
     rel = await h.publish("0.3.0")
-    msg = release_message("bigship-checkout", "woocommerce", "0.3.0", rel.sha256)
+    msg = release_message("zipsip", "woocommerce", "0.3.0", rel.sha256)
     verify(h.signing_pub, msg, rel.signature)
     with pytest.raises(SignatureInvalid):  # tampered checksum
-        verify(h.signing_pub, release_message("bigship-checkout", "woocommerce", "0.3.0", "0" * 64), rel.signature)
+        verify(h.signing_pub, release_message("zipsip", "woocommerce", "0.3.0", "0" * 64), rel.signature)
     with pytest.raises(SignatureInvalid):  # signature from another key
         from tests.integration.phase2 import make_signing_key
 

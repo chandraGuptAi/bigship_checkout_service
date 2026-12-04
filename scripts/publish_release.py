@@ -1,6 +1,6 @@
 """Register a built connector ZIP in the LOCAL release registry (artifact store + plugin_releases, signed).
 
-    python scripts/publish_release.py dist/bigship-checkout-v0.1.0.zip [--channel dev]
+    python scripts/publish_release.py dist/zipsip-v0.5.0.zip [--channel dev]
 
 Releases are published with ``production_ready = false``. Marking a build production-ready is a human release
 decision and is not automated. The local Ed25519 signing key comes from .env
@@ -36,7 +36,7 @@ async def main() -> None:
 
     data = args.zip.read_bytes()
     with zipfile.ZipFile(args.zip) as z:
-        header = z.read("bigship-checkout/bigship-checkout.php")[:8192].decode()
+        header = z.read("zipsip/zipsip.php")[:8192].decode()
     field = lambda name: re.search(rf"^\s*\*\s*{name}:\s*(\S+)", header, re.MULTILINE).group(1)  # noqa: E731
     version = field("Version")
 

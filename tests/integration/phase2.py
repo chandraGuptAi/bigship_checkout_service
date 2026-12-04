@@ -36,8 +36,8 @@ def make_signing_key() -> tuple[str, str]:
 def plugin_zip(version: str) -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("bigship-checkout/bigship-checkout.php", f"<?php\n/**\n * Plugin Name: BigShip Checkout\n * Version: {version}\n */\n")
-        z.writestr("bigship-checkout/readme.txt", "=== BigShip Checkout ===\n")
+        z.writestr("zipsip/zipsip.php", f"<?php\n/**\n * Plugin Name: ZipSip\n * Version: {version}\n */\n")
+        z.writestr("zipsip/readme.txt", "=== ZipSip ===\n")
     return buf.getvalue()
 
 

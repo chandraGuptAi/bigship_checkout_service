@@ -23,8 +23,8 @@ from app.modules.plugin_management.state import Event, next_state
 from app.shared import semver
 from app.shared.url_safety import SiteUrl
 
-PLUGIN_SLUG = "bigship-checkout"
-PLUGIN_NAME = "BigShip Checkout"
+PLUGIN_SLUG = "zipsip"  # "bigship-checkout" up to connector 0.4.x
+PLUGIN_NAME = "ZipSip"
 PLATFORM = "woocommerce"
 API_CONTRACT_VERSION = "v1"
 

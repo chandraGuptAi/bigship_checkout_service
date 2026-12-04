@@ -9,7 +9,7 @@ from app.core.database import Base, TimestampMixin, UUIDPrimaryKeyMixin, check_i
 
 KYC_STATUSES = ("not_started", "in_progress", "verified", "action_required", "unknown")
 MERCHANT_STATUSES = ("active", "suspended", "closed")
-IDENTITY_PROVIDERS = ("mock", "bigship")
+IDENTITY_PROVIDERS = ("mock", "bigship", "local")
 
 
 class Merchant(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -23,7 +23,7 @@ class Merchant(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         CheckConstraint(check_in("status", MERCHANT_STATUSES), name="status"),
     )
 
-    identity_provider: Mapped[str] = mapped_column(String(16), nullable=False)
+    identity_provider: Mapped[str] = mapped_column(String(16), nullable=False)  # mock | bigship | local (own signup)
     bigship_merchant_ref: Mapped[str] = mapped_column(String(64), nullable=False)
     profile_ref: Mapped[str | None] = mapped_column(String(128))
     display_name: Mapped[str | None] = mapped_column(String(200))
