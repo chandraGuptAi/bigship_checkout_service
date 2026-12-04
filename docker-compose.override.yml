@@ -1,0 +1,44 @@
+# Server setup (aiuser VM), loaded automatically by `docker compose up`.
+# The API joins the Ai_box_backend network (ai-box_default) as "bsc-api", so the backend gateway forwards
+# https://voiceai.bigship.direct:8200/api/checkout/* to http://bsc-api:8203/api/checkout/*.
+# Port 8203 (host and container) follows the gateway sequence: 8200 nginx, 8201 gateway, 8202 WhatsApp.
+# 172.20.0.0/16 = ai-box_default: the gateway's X-Forwarded-For is trusted, so per-IP limits see the real caller.
+# The backend network also has a host called "postgres" (ai-box-postgres-1), so this stack's own database and
+# Redis are addressed by unique aliases (bsc-postgres, bsc-redis), never by the bare service names.
+services:
+  postgres:
+    restart: unless-stopped
+    networks:
+      default:
+        aliases: [bsc-postgres]
+  redis:
+    restart: unless-stopped
+    networks:
+      default:
+        aliases: [bsc-redis]
+  migrate:
+    environment:
+      BSC_MIGRATION_DATABASE_URL: postgresql+asyncpg://bsc:${BSC_LOCAL_DB_PASSWORD}@bsc-postgres:5432/bsc
+  api:
+    restart: unless-stopped
+    environment:
+      BSC_DATABASE_URL: postgresql+asyncpg://bsc_app:${BSC_LOCAL_APP_DB_PASSWORD}@bsc-postgres:5432/bsc
+      BSC_REDIS_URL: redis://:${BSC_LOCAL_REDIS_PASSWORD}@bsc-redis:6379/0
+    ports: !override ["127.0.0.1:8203:8203"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8203/health/live', timeout=2).status==200 else 1)"]
+      interval: 15s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+    command: ["uvicorn", "--factory", "app.main:create_app", "--host", "0.0.0.0", "--port", "8203", "--proxy-headers",
+              "--forwarded-allow-ips", "127.0.0.1,172.20.0.0/16", "--no-server-header"]
+    networks:
+      default: {}
+      ai-box:
+        aliases: [bsc-api]
+
+networks:
+  ai-box:
+    external: true
+    name: ai-box_default
