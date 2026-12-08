@@ -102,9 +102,10 @@ class Settings(BaseSettings):
     trusted_session_default_days: int = Field(default=30, ge=1, le=30)
     customer_reauth_window_s: int = Field(default=900, ge=60, le=3_600)  # fresh OTP needed for vault edits
     otp_dev_fixed_code: SecretStr | None = None
-    # "mock" = development-only provider (codes go to a local dev inbox, never to logs). "disabled" = no provider
-    # configured: OTP send answers 503 with fallback, so checkout continues normally. A real provider is Q4.
-    otp_provider: Literal["mock", "disabled"] = "disabled"
+    # "mock" = development-only provider (codes go to a local dev inbox, never to logs). "bigship_sms" = BigShip
+    # shared SMS API (api/get-auth-token + api/shared/send-sms). "disabled" = no provider configured: OTP send
+    # answers 503 with fallback, so checkout continues normally.
+    otp_provider: Literal["mock", "bigship_sms", "disabled"] = "disabled"
     otp_length: int = Field(default=6, ge=6, le=8)  # D5
     otp_ttl_s: int = Field(default=300, ge=60, le=900)
     otp_max_attempts: int = Field(default=5, ge=1, le=10)
@@ -115,6 +116,19 @@ class Settings(BaseSettings):
     otp_send_per_ip_hour: int = Field(default=10, ge=1)
     otp_send_per_checkout_10min: int = Field(default=5, ge=1)
     otp_verify_per_ip_10min: int = Field(default=30, ge=1)
+    # SMS cost caps. Each one counts SMS requests, so it limits the bill even when every other limit is passed
+    # (many phones, many shoppers). The global cap is a hard daily budget for the whole service: once it is used
+    # up, OTP send answers 503 with fallback (checkout continues without OTP) until the window resets.
+    otp_send_per_store_day: int = Field(default=1_000, ge=1)
+    otp_send_global_day: int = Field(default=10_000, ge=1)
+    # BigShip shared SMS API (BSC_OTP_PROVIDER=bigship_sms). Staging: https://intlstagingapi.bigship.in,
+    # production: https://appapi.bigship.direct. The account's API token is fetched and cached in memory.
+    bigship_sms_base_url: str | None = None
+    bigship_sms_email: str | None = None
+    bigship_sms_password: SecretStr | None = None
+    # The SMS template greets the recipient by name. At OTP time the shopper is not known yet, so this neutral
+    # name is sent (2-50 characters: letters, spaces, hyphens, dots, apostrophes).
+    bigship_sms_first_name: str = Field(default="Customer", min_length=2, max_length=50, pattern=r"^[A-Za-z .'\-]+$")
     otp_allowed_country_codes: str = "91"  # comma-separated E.164 country codes (DLT registration is India-only, Q4)
 
     # --- address fill (Phase 3) ---------------------------------------------------------------------------
@@ -278,6 +292,13 @@ class Settings(BaseSettings):
                     "set BSC_ADDRESS_PROVIDER_EXTERNAL_AI_APPROVED=true only after legal approval (Q9)"
                 )
 
+        if self.otp_provider == "bigship_sms" and not (
+            self.bigship_sms_base_url and self.bigship_sms_email and self.bigship_sms_password
+        ):
+            problems.append(
+                "BSC_BIGSHIP_SMS_BASE_URL, BSC_BIGSHIP_SMS_EMAIL and BSC_BIGSHIP_SMS_PASSWORD are required when "
+                "BSC_OTP_PROVIDER=bigship_sms"
+            )
         if self.identity_provider == "bigship" and not self.bigship_identity_base_url:
             problems.append("BSC_BIGSHIP_IDENTITY_BASE_URL is required when BSC_IDENTITY_PROVIDER=bigship")
         if self.identity_provider == "bigship" and not self.bigship_login_public_key:
@@ -298,6 +319,8 @@ class Settings(BaseSettings):
                 problems.append("BSC_OTP_DEV_FIXED_CODE is forbidden outside local/test")
             if self.otp_provider == "mock":
                 problems.append("the mock OTP provider is forbidden outside local/test")
+            if self.bigship_sms_base_url and not self.bigship_sms_base_url.startswith("https://"):
+                problems.append("BSC_BIGSHIP_SMS_BASE_URL must be https outside local/test")
             if self.address_provider_base_url and not self.address_provider_base_url.startswith("https://"):
                 problems.append("BSC_ADDRESS_PROVIDER_BASE_URL must be https outside local/test")
             if self.outbound_allow_private_hosts:

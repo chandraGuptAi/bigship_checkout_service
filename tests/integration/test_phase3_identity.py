@@ -162,6 +162,28 @@ async def test_rate_limits_per_phone_and_per_checkout(af: AfStore) -> None:
     assert per_checkout[:5] == [202] * 5 and per_checkout[5] == 429
 
 
+async def test_sms_cost_caps_per_store_day_and_global_budget(af: AfStore) -> None:
+    settings, redis = af.h.container.settings, af.h.container.redis
+    saved = (settings.otp_send_per_store_day, settings.otp_send_global_day)
+    budget_key = "bsc:rl:otp_send_global_d:all"
+    try:
+        settings.otp_send_per_store_day = 2
+        statuses = [(await af.otp_send(synthetic_phone(), checkout_session())).status_code for _ in range(3)]
+        assert statuses == [202, 202, 429]  # per-store daily cap
+
+        settings.otp_send_per_store_day = 1_000
+        await redis.delete(budget_key)
+        settings.otp_send_global_day = 1
+        assert (await af.otp_send(synthetic_phone(), checkout_session())).status_code == 202
+        r = await af.otp_send(synthetic_phone(), checkout_session())
+        # Budget used up: OTP becomes unavailable and checkout falls back, instead of retrying into a 429.
+        assert r.status_code == 503 and r.json()["error"]["code"] == "otp_budget_exhausted"
+        assert r.json()["error"]["fallback"] is True
+    finally:
+        settings.otp_send_per_store_day, settings.otp_send_global_day = saved
+        await redis.delete(budget_key)
+
+
 async def test_invalid_phone_is_rejected_without_echo(af: AfStore) -> None:
     for bad in ("12345", "+1 202 555 0100", "5123456789", "+91 98765 4321x"):
         r = await af.otp_send(bad, checkout_session())

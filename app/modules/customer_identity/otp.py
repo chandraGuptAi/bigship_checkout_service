@@ -7,6 +7,8 @@ Security properties (tested in tests/integration/test_phase3_identity.py):
   row is created before a successful verification.
 * Limits: resend cooldown and hourly/daily caps per phone, per store, per shopper IP (store-asserted, so only a
   secondary control) and per checkout session. Redis down means **fail closed** with ``fallback: true``.
+* SMS cost caps: a daily cap per store and a service-wide daily budget (``otp_send_global_day``). When the budget
+  is used up, send answers 503 with ``fallback: true`` so checkout continues without OTP.
 * Verification is one conditional ``UPDATE ... RETURNING``: it counts the attempt, burns the challenge after
   ``max_attempts``, and consumes it exactly once under concurrency (replay returns the generic failure).
 * A challenge is bound to the store and to the store's checkout session (an opaque value the connector derives
@@ -117,6 +119,17 @@ class OtpService:
         except RedisError as exc:
             raise OtpUnavailable() from exc
 
+    async def _budget(self) -> None:
+        """Service-wide daily SMS budget. Exhausted means OTP is unavailable (checkout falls back), not a 429."""
+        try:
+            result = await self._limiter.hit("otp_send_global_d", "all", limit=self._settings.otp_send_global_day, window_s=86_400)
+        except RedisError as exc:
+            raise OtpUnavailable() from exc
+        if not result.allowed:
+            if result.count == result.limit + 1:  # log once per window, not on every refused request
+                logger.error("daily SMS budget exhausted", extra={"ctx": {"limit": result.limit}})
+            raise OtpUnavailable(code="otp_budget_exhausted")
+
     # -------------------------------------------------------------------------------------------------- send
     async def send(
         self, *, merchant_id: uuid.UUID, store_id: uuid.UUID, phone: str | None, checkout_session: str,
@@ -150,6 +163,9 @@ class OtpService:
         ip_subject = shopper_ip_subject(shopper_ip, pepper=self._pepper)
         if ip_subject:
             await self._limit("otp_send_ip_h", ip_subject, limit=s.otp_send_per_ip_hour, window_s=3_600)
+        # SMS cost caps, checked last so requests stopped by the limits above do not use up the budget.
+        await self._limit("otp_send_store_d", str(store_id), limit=s.otp_send_per_store_day, window_s=86_400)
+        await self._budget()
 
         now = datetime.now(UTC)
         # A new code supersedes earlier pending ones for this phone at this store (resend).
