@@ -3,6 +3,9 @@
     python scripts/build_plugin_zip.py            -> dist/zipsip-v<version>.zip and .sha256   (production settings)
     python scripts/build_plugin_zip.py --label test --api-base https://x.ngrok-free.dev/api/checkout/v1 \\
         --connect-hosts localhost                 -> dist/zipsip-v<version>-test.zip            (test build)
+    add --publish to either                       -> also registers the ZIP as the latest release in the backend
+                                                     .env points to (BSC_DATABASE_URL), so the console download
+                                                     serves it. Bump 'Version:' in zipsip.php for every new build.
 
 * Where the plugin connects is built in (includes/core/build-config.php), so nobody edits wp-config.php. A test
   build rewrites that one file; the production build packages it unchanged.
@@ -106,10 +109,19 @@ if __name__ == "__main__":
     ap.add_argument("--label", default="", help="test build name, e.g. test (gives zipsip-v<version>-test.zip)")
     ap.add_argument("--api-base", default="", help="test build: BigShip API base URL (https)")
     ap.add_argument("--connect-hosts", default="", help="test build: console host(s) for approval, comma-separated")
+    ap.add_argument("--publish", action="store_true", help="register the ZIP as the latest release (console download)")
+    ap.add_argument("--channel", default="dev", choices=["dev", "beta", "stable"], help="with --publish")
     a = ap.parse_args()
     path, sha = build(a.label, a.api_base, a.connect_hosts)
     with zipfile.ZipFile(path) as z:
         names = z.namelist()
     print(f"built {path.relative_to(ROOT)} ({path.stat().st_size} bytes, {len(names)} files)")
     print(f"sha256 {sha}")
+    if a.publish:
+        import asyncio
+
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from publish_release import publish
+
+        asyncio.run(publish(path, channel=a.channel))
     sys.exit(0)

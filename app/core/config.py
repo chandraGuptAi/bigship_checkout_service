@@ -71,6 +71,11 @@ class Settings(BaseSettings):
     redis_socket_timeout_s: float = Field(default=1.0, gt=0)
     readiness_timeout_s: float = Field(default=2.0, gt=0)
 
+    # --- browser access (direct calls, no api-gateway in front) -------------------------------------------
+    # Comma-separated exact origins allowed to call the API from a browser, e.g.
+    # "https://checkout.bigship.in,http://localhost:4200". Empty: no CORS headers (same-origin or gateway only).
+    cors_allowed_origins: str = ""
+
     # --- gateway -------------------------------------------------------------------------------------------
     trusted_gateway_enabled: bool = False
     trusted_gateway_secret: SecretStr | None = None
@@ -141,6 +146,10 @@ class Settings(BaseSettings):
     # Local/test only: allow the mock plan purchase while merchant logins are real (identity_provider=bigship).
     mock_payments: bool = False
     bigship_identity_base_url: str | None = None
+    # RSA public key (PEM, SPKI) of BigShip's login endpoint. BigShip /api/login only accepts the body as an encrypted
+    # envelope (AES-256-GCM body, key wrapped with RSA-OAEP SHA-256), the same one the BigShip user panel sends.
+    # Literal "\n" escapes are accepted so the key fits on one .env line.
+    bigship_login_public_key: str | None = None
     identity_cache_ttl_s: int = Field(default=300, ge=0, le=900)
     vaas_connect_url: str = "http://localhost:4200/checkout/connect"  # VaaS consent screen (Q2)
     vaas_webhook_secrets: SecretStr | None = None  # JSON list of secrets; several allowed during rotation
@@ -183,6 +192,14 @@ class Settings(BaseSettings):
         if not isinstance(data, list) or not all(isinstance(s, str) and len(s.encode()) >= _MIN_SECRET_BYTES for s in data):
             raise ValueError("BSC_VAAS_WEBHOOK_SECRETS must be a JSON list of secrets of at least 32 bytes")
         return [s.encode() for s in data]
+
+    def cors_origins(self) -> list[str]:
+        """Exact origins (scheme://host[:port]). A wildcard is refused: the API takes Bearer credentials."""
+        origins = [o.strip().rstrip("/") for o in self.cors_allowed_origins.split(",") if o.strip()]
+        for o in origins:
+            if o == "*" or "://" not in o or o.count("/") != 2:
+                raise ValueError("BSC_CORS_ALLOWED_ORIGINS must list exact origins like https://app.example.com (no '*', no path)")
+        return origins
 
     def otp_country_codes(self) -> frozenset[str]:
         codes = frozenset(c.strip() for c in self.otp_allowed_country_codes.split(",") if c.strip())
@@ -263,6 +280,8 @@ class Settings(BaseSettings):
 
         if self.identity_provider == "bigship" and not self.bigship_identity_base_url:
             problems.append("BSC_BIGSHIP_IDENTITY_BASE_URL is required when BSC_IDENTITY_PROVIDER=bigship")
+        if self.identity_provider == "bigship" and not self.bigship_login_public_key:
+            problems.append("BSC_BIGSHIP_LOGIN_PUBLIC_KEY is required when BSC_IDENTITY_PROVIDER=bigship")
 
         if self.is_production_like:
             if self.identity_provider == "mock":

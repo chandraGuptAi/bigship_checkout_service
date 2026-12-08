@@ -44,7 +44,7 @@ Browser JS ──(same origin, X-BigShip-AF-Token)──► /wp-json/bigship-che
 | Item | Where it lives |
 |---|---|
 | Store access/refresh tokens | WordPress options, libsodium-encrypted (Phase 2). Never sent to the browser |
-| BigShip customer session token | Cookie `bigship_af`: `secretbox(json{t, e, i})` with a key derived from `AUTH_KEY`, `SECURE_AUTH_KEY` and the auth salt. **HttpOnly**, `SameSite=Lax`, `Secure` on HTTPS, expires with the session (≤ 30 days) |
+| BigShip customer session token | Cookie `bigship_af`: `secretbox(json{t, e, i, p})` (`p`: HMAC of the OTP-verified number) with a key derived from `AUTH_KEY`, `SECURE_AUTH_KEY` and the auth salt. **HttpOnly**, `SameSite=Lax`, `Secure` on HTTPS, expires with the session (≤ 30 days) |
 | Checkout identifier | Cookie `bigship_af_cs`: 256-bit random, HttpOnly, session cookie, set on `template_redirect` for checkout pages. BigShip only receives `HMAC(site key, cs)` as `checkout_session` |
 | Per-checkout state | Transient `bsaf_<hmac>` (2 h): challenge id, selected address id + field fingerprint (HMAC), save preference, notice version, consent id. No address text and no phone |
 | JS config (`window.BigShipAF`) | REST base, CSRF token, mode, `hasSession`, `retrieval`, store name, UI strings. Nothing else (E2E-verified allow-list) |
@@ -57,7 +57,8 @@ the `bigship_af_cs` cookie, and an `Origin` matching the site host when the brow
 | Route | Calls BigShip | Returns to the browser |
 |---|---|---|
 | `POST /af/otp/send {phone}` | `/customers/otp/send` | `{ok, resend_after_s, expires_in_s}` |
-| `POST /af/otp/verify {code}` | `/customers/otp/verify` (challenge id from state) | `{ok, returning_customer}`. Sets the session cookie |
+| `POST /af/otp/verify {code}` | `/customers/otp/verify` (challenge id from state) | `{ok, returning_customer}`. Sets the session cookie, which also carries `p` = HMAC of the verified number (never the number) |
+| `POST /af/recognize {phone}` | none | `{ok, match}`: `match` is true only when this device holds a live session whose `p` equals the HMAC of the typed number |
 | `GET /af/addresses` | `/address-fill/addresses` (session refreshed when older than 24 h) | Masked previews only |
 | `POST /af/addresses/{id}/select` | `/address-fill/addresses/{id}/select` | Address in WooCommerce field names (needed to fill the form) |
 | `POST /af/save {save}` | none | Records the opt-in for the order hook |
@@ -69,10 +70,14 @@ Backend errors are mapped to the plugin's own codes (`invalid_code`, `invalid_in
 
 ## 5. Shopper flow
 
-1. **Phone** → **code** (6 digits; resend button after the cooldown; "change number").
-2. **Returning shopper with a trusted session**: the saved-address list appears without OTP (masked: initials, the first
-   characters of line 1, city and PIN).
-3. **Use this address** fills billing (and shipping, when shown). The shopper can edit any field.
+1. **First visit (or a new device/browser)**: **phone** → **code** (6 digits; resend button after the cooldown; "change
+   number"). If the shopper has saved addresses at this store, the default (else the most recent) is filled at once.
+2. **Returning shopper on the same device (trusted session)**: "Welcome back" + **phone only** → **Continue**. If the number
+   matches the one this device verified (`/af/recognize`), the default saved address is filled **without OTP**. A
+   different number, or a session cookie from before this change (no `p`), goes through OTP as in step 1. A number alone
+   never unlocks an address on a device that has not verified it.
+3. After an autofill, **Use another saved address** (shown when there are several) opens the masked list; **Use this
+   address** fills billing (and shipping, when shown). The shopper can edit any field.
 4. **Enter a different address** keeps the shopper signed in and leaves the form to them (manual entry).
 5. **Save this address for faster checkout at this store**: an explicit checkbox, **unticked by default**, with the notice text.
 6. **Not you? Sign out** and **Forget my saved addresses** are always offered after sign-in.

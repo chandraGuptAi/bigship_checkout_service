@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.health import router as health_router
 from app.api.v1.router import api_router
@@ -90,5 +91,18 @@ def create_app(settings: Settings | None = None, *, container: Container | None 
     exempt = _DOCS_PATHS + (("/dev/mock-vaas",) if mock_vaas else ())
     app.add_middleware(RequestContextMiddleware, hsts=settings.is_production_like, docs_paths=exempt)
     app.add_middleware(RootPathMiddleware, root_path=settings.root_path)
+    origins = settings.cors_origins()
+    if origins:
+        # Outermost, so browser preflights (OPTIONS) are answered before auth, rate limits or routing.
+        # No cookies are used by the API (Bearer tokens only), so credentials stay off.
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=origins,
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+            allow_headers=["Authorization", "Content-Type", "If-Match", "Idempotency-Key", "X-BigShip-Site", "X-Request-Id"],
+            expose_headers=["ETag", "Retry-After", "X-Request-Id", "Content-Disposition"],
+            allow_credentials=False,
+            max_age=600,
+        )
     return app
 # Run with: uvicorn --factory app.main:create_app

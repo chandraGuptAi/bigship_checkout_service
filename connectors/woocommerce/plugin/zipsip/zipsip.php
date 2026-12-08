@@ -1,24 +1,24 @@
 <?php
 /**
- * Plugin Name:       ZipSip
+ * Plugin Name:       Zipsip
  * Plugin URI:        https://bigship.in/
- * Description:       Connects this WooCommerce store to ZipSip. Address Fill (phone verification, consented saved addresses, autofill) and Address Intelligence (advisory address quality feedback and merchant review) and CX Risk (explainable order risk with merchant-configured COD and prepaid policies, advisory by default) for Classic Checkout and Checkout Blocks. Normal checkout always continues if ZipSip is unavailable.
- * Version:           0.5.0
+ * Description:       Connects your WooCommerce store to Zipsip, enabling Address Fill through phone-based verification, retrieval of previously saved customer addresses and automatic checkout autofill. Also includes Address Risk, which uses AI to assess address quality, identify potential issues and provide actionable insights for merchant review, and an optional Zipsip-branded checkout that the merchant can switch on in place of the standard WooCommerce checkout.
+ * Version:           0.6.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
- * Author:            ZipSip
+ * Author:            Zipsip
  * License:           Proprietary
  * Text Domain:       zipsip
  * WC requires at least: 8.0
  * WC tested up to:   9.5
  *
- * @package ZipSip
+ * @package Zipsip
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ZIPSIP_VERSION', '0.5.0' );
+define( 'ZIPSIP_VERSION', '0.6.0' );
 define( 'ZIPSIP_FILE', __FILE__ );
 define( 'ZIPSIP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ZIPSIP_MIN_PHP', '7.4' );
@@ -37,6 +37,7 @@ require_once ZIPSIP_DIR . 'includes/modules/class-modules.php';
 require_once ZIPSIP_DIR . 'includes/address-fill/class-address-fill.php';
 require_once ZIPSIP_DIR . 'includes/address-intelligence/class-address-intelligence.php';
 require_once ZIPSIP_DIR . 'includes/cx-risk/class-cx-risk.php';
+require_once ZIPSIP_DIR . 'includes/checkout/class-checkout.php';
 require_once ZIPSIP_DIR . 'includes/core/class-plugin.php';
 
 if ( is_admin() ) {

@@ -115,7 +115,7 @@ async def purge_expired_customer_data(
     * Trusted sessions: deleted 30 days after expiry or revocation.
     * Saved addresses unused for ``address_retention_days``: erased (same wipe as a customer delete) and grants revoked.
     * Address tombstones: deleted 30 days after erasure.
-    * Checkout confirmations (PII-free): deleted after 180 days.
+    * Checkout confirmations: the encrypted address snapshot is cleared at ``snapshot_expires_at``; rows deleted after 180 days.
     """
     now = now or datetime.now(UTC)
     from app.modules.consent.models import AddressGrant
@@ -153,6 +153,11 @@ async def purge_expired_customer_data(
         )
         conf = await session.execute(
             delete(AddressConfirmation).where(AddressConfirmation.created_at < now - confirmation_keep).returning(AddressConfirmation.id)
+        )
+        # The seller-visible address snapshot goes first: cleared at its expiry, the outcome row stays until 180 days.
+        await session.execute(
+            update(AddressConfirmation).where(AddressConfirmation.address_snapshot_enc.is_not(None), AddressConfirmation.snapshot_expires_at <= now)
+            .values(address_snapshot_enc=None)
         )
     return PurgeResult(len(otp.all()), len(sess.all()), len(stale), len(tomb.all()), len(conf.all()))
 

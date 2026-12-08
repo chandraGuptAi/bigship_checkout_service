@@ -5,7 +5,7 @@
  * A module may only attach checkout hooks when (a) the server reports it operational and (b) its implementation
  * ships in this plugin. Since 0.4.0 Address Fill, Address Intelligence and CX Risk all ship.
  *
- * @package ZipSip
+ * @package Zipsip
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -22,7 +22,7 @@ final class ZipSip_Modules {
 				'description' => __( 'Phone and OTP recognition with consented saved-address retrieval and basic address assistance.', 'zipsip' ),
 			),
 			'ADDRESS_INTELLIGENCE' => array(
-				'name'        => __( 'Address Intelligence', 'zipsip' ),
+				'name'        => __( 'Address Risk', 'zipsip' ),
 				'description' => __( 'Advisory address quality feedback at checkout (customer-confirmed suggestions) and order address review for the merchant. Never blocks checkout or holds orders.', 'zipsip' ),
 			),
 			'CX_RISK'              => array(

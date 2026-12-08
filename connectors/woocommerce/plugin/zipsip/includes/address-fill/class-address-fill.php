@@ -3,15 +3,15 @@
  * Address Fill checkout integration (Classic Checkout and Checkout Blocks).
  *
  * Security model (docs/WOOCOMMERCE_ADDRESS_FILL.md):
- * - The shopper's browser talks only to this WordPress site. Every ZipSip call is server-to-server with the store
- *   credential; no ZipSip credential or customer session token ever reaches JavaScript.
- * - The ZipSip customer session lives in an HttpOnly, SameSite=Lax cookie, encrypted with a key derived from this
- *   site's salts. A second HttpOnly cookie identifies the checkout; ZipSip only ever sees an HMAC of it.
+ * - The shopper's browser talks only to this WordPress site. Every Zipsip call is server-to-server with the store
+ *   credential; no Zipsip credential or customer session token ever reaches JavaScript.
+ * - The Zipsip customer session lives in an HttpOnly, SameSite=Lax cookie, encrypted with a key derived from this
+ *   site's salts. A second HttpOnly cookie identifies the checkout; Zipsip only ever sees an HMAC of it.
  * - REST calls need a CSRF token bound to that checkout cookie, plus a same-origin Origin header when present.
  * - Hooks are registered only when the entitlement, server configuration, connector capability and backend health
  *   allow it. Every failure path leaves the normal WooCommerce checkout untouched (fail-open).
  *
- * @package ZipSip
+ * @package Zipsip
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -106,7 +106,7 @@ final class ZipSip_Address_Fill {
 		return preg_match( '/^[A-Za-z0-9_-]{40,64}$/', $v ) ? $v : '';
 	}
 
-	/** What ZipSip receives as the checkout binding: an HMAC of the cookie, never the cookie itself. */
+	/** What Zipsip receives as the checkout binding: an HMAC of the cookie, never the cookie itself. */
 	private static function checkout_binding( $cs ) {
 		return rtrim( strtr( base64_encode( hash_hmac( 'sha256', 'cs|' . $cs, self::key( 'zipsip-af-binding-v1' ), true ) ), '+/', '-_' ), '=' );
 	}
@@ -131,11 +131,24 @@ final class ZipSip_Address_Fill {
 		return $data;
 	}
 
-	private static function store_session( $token, $expires_at_iso, $issued = null ) {
+	/**
+	 * Keyed hash of a 10-digit Indian mobile, or '' when the input is not one. Lets a returning shopper on the same
+	 * device be recognised by number without keeping the number itself anywhere (cookie or transient).
+	 */
+	private static function phone_hash( $phone ) {
+		$digits = substr( preg_replace( '/\D/', '', (string) $phone ), -10 );
+		return preg_match( '/^[6-9]\d{9}$/', $digits ) ? hash_hmac( 'sha256', 'phone|' . $digits, self::key( 'zipsip-af-phone-v1' ) ) : '';
+	}
+
+	private static function store_session( $token, $expires_at_iso, $phone_hash = '', $issued = null ) {
 		$exp   = strtotime( (string) $expires_at_iso );
 		$exp   = $exp ? $exp : time() + 7200;
 		$nonce = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
-		$box   = sodium_crypto_secretbox( wp_json_encode( array( 't' => (string) $token, 'e' => $exp, 'i' => $issued ? $issued : time() ) ), $nonce, self::key( 'zipsip-af-session-v1' ) );
+		$data  = array( 't' => (string) $token, 'e' => $exp, 'i' => $issued ? $issued : time() );
+		if ( '' !== (string) $phone_hash ) {
+			$data['p'] = (string) $phone_hash;
+		}
+		$box   = sodium_crypto_secretbox( wp_json_encode( $data ), $nonce, self::key( 'zipsip-af-session-v1' ) );
 		self::set_cookie( self::SESSION_COOKIE, rtrim( strtr( base64_encode( $nonce . $box ), '+/', '-_' ), '=' ), $exp );
 	}
 
@@ -167,8 +180,8 @@ final class ZipSip_Address_Fill {
 			return false; // no checkout cookie (e.g. page cache served without template_redirect): stay out of the way
 		}
 		$base = plugins_url( 'assets/', ZIPSIP_FILE );
-		wp_enqueue_style( 'zipsip-af', $base . 'address-fill.css', array(), ZIPSIP_VERSION );
-		wp_enqueue_script( 'zipsip-af', $base . 'address-fill.js', 'blocks' === $mode ? array( 'wp-data' ) : array( 'jquery' ), ZIPSIP_VERSION, true );
+		wp_enqueue_style( 'zipsip-af', $base . 'address-fill.css', array(), ZipSip_Plugin::asset_version( 'assets/address-fill.css' ) );
+		wp_enqueue_script( 'zipsip-af', $base . 'address-fill.js', 'blocks' === $mode ? array( 'wp-data' ) : array( 'jquery' ), ZipSip_Plugin::asset_version( 'assets/address-fill.js' ), true );
 		$settings = self::settings();
 		wp_add_inline_script(
 			'zipsip-af',
@@ -188,6 +201,24 @@ final class ZipSip_Address_Fill {
 		return true;
 	}
 
+	/**
+	 * Browser configuration for Zipsip Checkout, which drives the same REST routes with its own UI. Null when Address
+	 * Fill may not run on this request (same gates as the native widget).
+	 */
+	public static function client_config() {
+		$cs = self::should_run() ? self::checkout_id() : '';
+		if ( ! $cs ) {
+			return null;
+		}
+		$settings = self::settings();
+		return array(
+			'rest'       => esc_url_raw( rest_url( self::NS . '/af/' ) ),
+			'token'      => self::csrf_token( $cs ),
+			'hasSession' => null !== self::session(),
+			'retrieval'  => ! empty( $settings['saved_address_retrieval'] ),
+		);
+	}
+
 	private static function container( $mode ) {
 		return '<div id="zipsip-af" class="zipsip-af" data-mode="' . esc_attr( $mode ) . '" hidden></div>';
 	}
@@ -202,11 +233,13 @@ final class ZipSip_Address_Fill {
 		return self::enqueue( 'blocks' ) ? self::container( 'blocks' ) . $content : $content;
 	}
 
-	private static function strings() {
+	public static function strings() {
 		return array(
 			'title'        => __( 'Fill your address faster', 'zipsip' ),
 			'phone'        => __( 'Mobile number', 'zipsip' ),
 			'send'         => __( 'Send code', 'zipsip' ),
+			'continue'     => __( 'Continue', 'zipsip' ),
+			'welcomeBack'  => __( 'Welcome back! Enter your mobile number to fill your saved address.', 'zipsip' ),
 			'code'         => __( 'Enter the 6-digit code', 'zipsip' ),
 			'verify'       => __( 'Verify', 'zipsip' ),
 			'resend'       => __( 'Resend code', 'zipsip' ),
@@ -214,11 +247,12 @@ final class ZipSip_Address_Fill {
 			'sent'         => __( 'We sent a code to your mobile number.', 'zipsip' ),
 			'saved'        => __( 'Your saved addresses', 'zipsip' ),
 			'use'          => __( 'Use this address', 'zipsip' ),
+			'other'        => __( 'Use another saved address', 'zipsip' ),
 			'manual'       => __( 'Enter a different address', 'zipsip' ),
 			'none'         => __( 'No saved addresses yet. Fill in the form below.', 'zipsip' ),
 			'filled'       => __( 'Address filled in. Check it and edit anything below before placing your order.', 'zipsip' ),
 			'save'         => __( 'Save this address for faster checkout at this store', 'zipsip' ),
-			'notice'       => __( 'Your mobile number is verified by ZipSip. The address is stored encrypted, used only to fill checkout at this store, and you can remove it any time.', 'zipsip' ),
+			'notice'       => __( 'We save this address for your next checkout at this store. It is stored encrypted and you can remove it any time.', 'zipsip' ),
 			'signout'      => __( 'Not you? Sign out', 'zipsip' ),
 			'forget'       => __( 'Forget my saved addresses', 'zipsip' ),
 			'forgotten'    => __( 'Your saved addresses were removed.', 'zipsip' ),
@@ -236,6 +270,7 @@ final class ZipSip_Address_Fill {
 		$args = array( 'permission_callback' => array( __CLASS__, 'permission' ) );
 		register_rest_route( self::NS, '/af/otp/send', $args + array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'rest_otp_send' ) ) );
 		register_rest_route( self::NS, '/af/otp/verify', $args + array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'rest_otp_verify' ) ) );
+		register_rest_route( self::NS, '/af/recognize', $args + array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'rest_recognize' ) ) );
 		register_rest_route( self::NS, '/af/addresses', $args + array( 'methods' => 'GET', 'callback' => array( __CLASS__, 'rest_addresses' ) ) );
 		register_rest_route(
 			self::NS,
@@ -330,7 +365,7 @@ final class ZipSip_Address_Fill {
 		$phone = substr( preg_replace( '/[^0-9+\s-]/', '', (string) $r->get_param( 'phone' ) ), 0, 20 );
 		$res   = self::call( 'POST', '/customers/otp/send', array( 'phone' => $phone, 'checkout_session' => self::checkout_binding( $cs ), 'purpose' => 'login' ), false );
 		if ( 202 === $res['status'] ) {
-			self::put_state( $cs, array( 'challenge' => sanitize_text_field( $res['body']['challenge_id'] ) ) );
+			self::put_state( $cs, array( 'challenge' => sanitize_text_field( $res['body']['challenge_id'] ), 'phone_hash' => self::phone_hash( $phone ) ) );
 			return self::reply( array( 'status' => 200 ), array( 'resend_after_s' => (int) $res['body']['resend_after_s'], 'expires_in_s' => (int) $res['body']['expires_in_s'] ) );
 		}
 		return self::reply( $res );
@@ -345,11 +380,26 @@ final class ZipSip_Address_Fill {
 		}
 		$res = self::call( 'POST', '/customers/otp/verify', array( 'challenge_id' => $state['challenge'], 'code' => $code, 'checkout_session' => self::checkout_binding( $cs ) ) );
 		if ( 200 === $res['status'] && ! empty( $res['body']['session_token'] ) ) {
-			self::store_session( $res['body']['session_token'], $res['body']['expires_at'] );
-			self::put_state( $cs, array( 'challenge' => null ) );
+			self::store_session( $res['body']['session_token'], $res['body']['expires_at'], isset( $state['phone_hash'] ) ? $state['phone_hash'] : '' );
+			self::put_state( $cs, array( 'challenge' => null, 'phone_hash' => null ) );
 			return self::reply( $res, array( 'returning_customer' => ! empty( $res['body']['returning_customer'] ) ) );
 		}
 		return self::reply( $res );
+	}
+
+	/**
+	 * Same-device returning shopper: the number they typed matches the one this device verified by OTP, so the
+	 * trusted session can be used without a new OTP. Any other number (or an older cookie without the hash) gets
+	 * match=false and goes through OTP. The number is compared as a keyed hash and never stored.
+	 */
+	public static function rest_recognize( WP_REST_Request $r ) {
+		$s    = self::session();
+		$hash = self::phone_hash( (string) $r->get_param( 'phone' ) );
+		if ( '' === $hash ) {
+			return new WP_REST_Response( array( 'ok' => false, 'code' => 'invalid_input' ), 400 );
+		}
+		$match = $s && ! empty( $s['p'] ) && hash_equals( (string) $s['p'], $hash );
+		return new WP_REST_Response( array( 'ok' => true, 'match' => (bool) $match ), 200 );
 	}
 
 	private static function maybe_refresh_session() {
@@ -357,7 +407,7 @@ final class ZipSip_Address_Fill {
 		if ( $s && isset( $s['i'] ) && time() - (int) $s['i'] > DAY_IN_SECONDS ) {
 			$res = self::call( 'POST', '/customers/session/refresh' );
 			if ( 200 === $res['status'] && ! empty( $res['body']['session_token'] ) ) {
-				self::store_session( $res['body']['session_token'], $res['body']['expires_at'] );
+				self::store_session( $res['body']['session_token'], $res['body']['expires_at'], isset( $s['p'] ) ? $s['p'] : '' );
 			}
 		}
 	}
@@ -377,6 +427,9 @@ final class ZipSip_Address_Fill {
 			array(
 				'notice'     => sanitize_text_field( $res['body']['current_notice_version'] ),
 				'consent_id' => isset( $res['body']['consent']['id'] ) ? sanitize_text_field( $res['body']['consent']['id'] ) : null,
+				// The merchant's plan includes saving: a new or edited address is saved after the order. The checkout shows
+				// the notice next to the address list instead of a checkbox.
+				'save'       => true,
 			)
 		);
 		$items = array();
@@ -385,17 +438,20 @@ final class ZipSip_Address_Fill {
 				'id'         => sanitize_text_field( $it['id'] ),
 				'label'      => isset( $it['label'] ) ? (string) $it['label'] : '',
 				'is_default' => ! empty( $it['is_default'] ),
-				'name'       => (string) $it['name_preview'],
-				'line1'      => (string) $it['line1_preview'],
+				'name'       => (string) ( isset( $it['name'] ) ? $it['name'] : $it['name_preview'] ),
+				'line1'      => (string) ( isset( $it['line1'] ) ? $it['line1'] : $it['line1_preview'] ),
+				'line2'      => isset( $it['line2'] ) ? (string) $it['line2'] : '',
+				'landmark'   => isset( $it['landmark'] ) ? (string) $it['landmark'] : '',
 				'city'       => (string) $it['city'],
 				'state'      => (string) $it['state_code'],
+				'state_name' => isset( $it['state_name'] ) ? (string) $it['state_name'] : '',
 				'postcode'   => (string) $it['pincode'],
 			);
 		}
 		return self::reply( $res, array( 'items' => $items, 'has_consent' => ! empty( $res['body']['consent'] ) ) );
 	}
 
-	/** Map a ZipSip address to WooCommerce checkout field names. */
+	/** Map a Zipsip address to WooCommerce checkout field names. */
 	private static function to_wc( array $a ) {
 		$line2 = trim( implode( ', ', array_filter( array( isset( $a['line2'] ) ? $a['line2'] : '', isset( $a['landmark'] ) ? $a['landmark'] : '' ) ) ) );
 		$phone = isset( $a['phone'] ) ? preg_replace( '/^\+91/', '', (string) $a['phone'] ) : '';
@@ -523,6 +579,10 @@ final class ZipSip_Address_Fill {
 				$source  = hash_equals( (string) $state['selected']['fp'], self::fingerprint( $wc ) ) ? 'saved' : 'edited';
 			}
 			$confirm = array( 'checkout_session' => self::checkout_binding( $cs ), 'source' => $source, 'address' => $address );
+			$number  = preg_replace( '/[^A-Za-z0-9._#\/-]/', '', (string) $order->get_order_number() );
+			if ( '' !== $number ) {
+				$confirm['order_ref'] = substr( $number, 0, 64 ); // lets the seller match the checkout to the order in the console
+			}
 			if ( $addr_id ) {
 				$confirm['address_id'] = $addr_id;
 			}

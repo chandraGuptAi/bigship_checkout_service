@@ -1,7 +1,7 @@
 /**
- * ZipSip Address Intelligence: advisory address feedback on Classic Checkout and Checkout Blocks.
+ * Zipsip Address Intelligence: advisory address feedback on Classic Checkout and Checkout Blocks.
  *
- * - Talks only to this store's REST routes (zipsip/v1/ai/*); no ZipSip credential ever reaches the page.
+ * - Talks only to this store's REST routes (zipsip/v1/ai/*); no Zipsip credential ever reaches the page.
  * - Debounced: one request after the customer pauses typing. Every response carries a sequence number and an older
  *   response is ignored when a newer request was made (stale-response protection); the previous request is aborted.
  * - Never changes a field on its own. A suggestion is applied only when the customer clicks it, and the customer can

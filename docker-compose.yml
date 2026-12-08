@@ -1,4 +1,4 @@
-# Local development only. Host ports are deliberately non-default (45432, 46379, 18100) so this stack does not
+# Local development only. Host ports are deliberately non-default (45432, 46379, 8205) so this stack does not
 # collide with other BigShip projects already using 5432 / 6379 / 8000 on developer machines.
 # Host ports sit below 49152 because Windows (Hyper-V/WinNAT) reserves random blocks of the dynamic range after reboots;
 # 55432 was reserved that way on 2026-11-30. Override with BSC_LOCAL_PG_HOST_PORT / BSC_LOCAL_REDIS_HOST_PORT.
@@ -56,7 +56,14 @@ services:
       BSC_PLUGIN_ARTIFACT_DIR: /srv/var/plugin-artifacts
     volumes:
       - ./var/plugin-artifacts:/srv/var/plugin-artifacts:ro
-    ports: ["127.0.0.1:18100:8000"]
+    ports: ["127.0.0.1:8205:8205"]
+    command: ["uvicorn", "--factory", "app.main:create_app", "--host", "0.0.0.0", "--port", "8205", "--no-server-header"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8205/health/live', timeout=2).status==200 else 1)"]
+      interval: 15s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
     extra_hosts: ["host.docker.internal:host-gateway"]
     depends_on:
       postgres: {condition: service_healthy}

@@ -6,6 +6,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Annotated
 
+import jwt
 from fastapi import Depends, Request
 from redis.exceptions import RedisError
 
@@ -30,6 +31,23 @@ def deny_key(family_id: uuid.UUID | str) -> str:
 
 def _looks_like_jwt(token: str) -> bool:
     return token.count(".") == 2 and token.startswith("eyJ")
+
+
+def _is_store_token(token: str) -> bool:
+    """Routing only: does this JWT claim to be a connector access token?
+
+    Merchant credentials can be JWTs too (this service's signup session JWT, or a BigShip login token), so the shape alone
+    is not enough. The audience is read without verification just to pick the path; that path then verifies the token
+    in full, so a forged claim only reaches a verifier that rejects it.
+    """
+    if not _looks_like_jwt(token):
+        return False
+    try:
+        claims = jwt.decode(token, options={"verify_signature": False})
+    except jwt.PyJWTError:
+        return False
+    aud = claims.get("aud")
+    return aud == CONNECTOR_AUDIENCE or (isinstance(aud, list) and CONNECTOR_AUDIENCE in aud)
 
 
 async def authenticate_store(request: Request, session, container, token: str) -> StorePrincipal:  # type: ignore[no-untyped-def]
@@ -109,7 +127,7 @@ class Actor:
 
 async def require_actor(request: Request, session: SessionDep, container: ContainerDep) -> Actor:
     token = bearer_token(request)
-    if _looks_like_jwt(token):
+    if _is_store_token(token):
         return Actor(store=await authenticate_store(request, session, container, token))
     merchant = await authenticate_merchant(
         session,

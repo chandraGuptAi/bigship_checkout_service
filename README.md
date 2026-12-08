@@ -33,7 +33,7 @@ See [docs/PHASE_3_REPORT.md](docs/PHASE_3_REPORT.md) and [docs/IMPLEMENTATION_PL
 
 ## Local development
 
-Requirements: Python 3.12, Docker. Host ports used: **45432** (PostgreSQL), **46379** (Redis), **18100** (API) and
+Requirements: Python 3.12, Docker. Host ports used: **45432** (PostgreSQL), **46379** (Redis), **8205** (API, standalone: no api-gateway) and
 **18180** (local WordPress). They are chosen so the stack does not clash with other local BigShip stacks.
 
 ```bash
@@ -42,7 +42,7 @@ python -m venv .venv
 pip install -e ".[dev]"
 python scripts/generate_dev_env.py   # writes .env with fresh random local secrets
 docker compose up -d --build         # postgres, redis, migrate (alembic upgrade head), api
-curl http://127.0.0.1:18100/health/ready
+curl http://127.0.0.1:8205/health/ready
 ```
 
 Run the API on the host instead of in Docker:
@@ -50,10 +50,10 @@ Run the API on the host instead of in Docker:
 ```bash
 docker compose up -d postgres redis
 alembic upgrade head
-uvicorn --factory app.main:create_app --reload --port 18100
+uvicorn --factory app.main:create_app --reload --port 8205
 ```
 
-API docs: `http://127.0.0.1:18100/docs`. Only in `local`/`test`; disabled in staging and production.
+API docs: `http://127.0.0.1:8205/docs`. Only in `local`/`test`; disabled in staging and production.
 
 ## Local WooCommerce connector (real WordPress)
 
@@ -69,15 +69,15 @@ python -m scripts.customer_data_maintenance purge|rewrap|count-old-kek  # retent
 
 Manual run: log in to `http://localhost:18180/wp-admin` (password in `connectors/woocommerce/local/.env`). Then upload the
 ZIP under Plugins → Add New → Upload, activate it, and open WooCommerce → BigShip Checkout → **Connect BigShip Account**.
-The consent page is the **MOCK VaaS** page on `http://localhost:18100/dev/mock-vaas/`. Mock subscriptions can be granted
-at `http://localhost:18100/dev/mock-vaas/`.
+The consent page is the **MOCK VaaS** page on `http://localhost:8205/dev/mock-vaas/`. Mock subscriptions can be granted
+at `http://localhost:8205/dev/mock-vaas/`.
 
 ## Environment variables (Phase 2 additions)
 
 | Variable | Purpose |
 |---|---|
 | `BSC_IDENTITY_PROVIDER` | `mock` (local/test only) or `bigship` (Sanctum adapter; needs `BSC_BIGSHIP_IDENTITY_BASE_URL`) |
-| `BSC_VAAS_CONNECT_URL` | Consent screen the plugin redirects to (mock: `http://localhost:18100/dev/mock-vaas/connect`) |
+| `BSC_VAAS_CONNECT_URL` | Consent screen the plugin redirects to (mock: `http://localhost:8205/dev/mock-vaas/connect`) |
 | `BSC_VAAS_WEBHOOK_SECRETS` | JSON list of HMAC secrets for `/webhooks/vaas` (several allowed during rotation) |
 | `BSC_MIGRATION_DATABASE_URL` | Owner role for Alembic (`BSC_DATABASE_URL` is the RLS-restricted runtime role `bsc_app`) |
 | `BSC_ALLOW_HTTP_STORE_URLS` | Local only: accept `http://` store URLs (refused in staging/production) |

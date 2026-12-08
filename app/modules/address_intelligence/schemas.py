@@ -136,6 +136,7 @@ class AssessmentOut(BaseModel):
     replayed: bool = False
     review_id: uuid.UUID | None = None
     deliverability_guaranteed: Literal[False] = False
+    address: dict[str, Any] | None = None  # the address as entered: seller console only, null when not kept (checkout/API) or purged
 
 
 class AssessmentListOut(BaseModel):

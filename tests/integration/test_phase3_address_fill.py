@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from tests.integration.phase2 import V1, Harness
+from tests.integration.phase2 import V1, Harness, mock_merchant
 from tests.integration.phase3 import AfStore, address_fill_available, checkout_session, make_af_store, synthetic_phone
 
 pytestmark = pytest.mark.usefixtures("address_fill_available")
@@ -72,7 +72,9 @@ async def test_save_list_select_and_encryption_at_rest(af: AfStore, owner_engine
     assert len(lst["items"]) == 1 and lst["consent"]["status"] == "active" and lst["current_notice_version"] == NOTICE
     preview = lst["items"][0]
     assert preview["city"] == "Mumbai" and preview["state_code"] == "MH" and preview["pincode"] == "400050"
-    assert "Lotus" not in json.dumps(lst) and "Verma" not in json.dumps(lst)  # masked until selected
+    # The verified customer sees their own addresses in full, so they can pick the right one (no phone in the list).
+    assert preview["line1"] == "Flat 12, Lotus Residency" and preview["name"].endswith("Verma") and preview["state_name"] == "Maharashtra"
+    assert "+919876543210" not in json.dumps(lst)
     full = (await select(af, token, preview["id"])).json()
     assert full["line1"] == "Flat 12, Lotus Residency" and full["last_name"] == "Verma" and full["phone"] == "+919876543210"
     assert full["state_code"] == "MH" and full["state_name"] == "Maharashtra"
@@ -276,6 +278,37 @@ async def test_confirm_manual_saved_and_idempotent(af: AfStore) -> None:
     no_customer = await af.h.c.post(f"{V1}/address-fill/confirm", headers=af.headers,
                                     json={"checkout_session": cs, "source": "saved", "address_id": addr_id, "address": addr()})
     assert no_customer.status_code == 404
+
+
+async def test_merchant_activity_lists_orders_with_their_address(harness: Harness, owner_engine) -> None:  # type: ignore[no-untyped-def]
+    af = await make_af_store(harness, "ACT" + uuid.uuid4().hex[:6].upper())
+    other = await make_af_store(harness, "ACO" + uuid.uuid4().hex[:6].upper())
+    await af.h.c.post(f"{V1}/address-fill/confirm", headers=af.headers,
+                      json={"checkout_session": checkout_session(), "source": "manual", "address": addr(), "order_ref": "WC-1001"})
+    token, _ = await af.login()
+    addr_id = (await save(af, token)).json()["address"]["id"]
+    await af.h.c.post(f"{V1}/address-fill/confirm", headers=af.with_customer(token),
+                      json={"checkout_session": checkout_session(), "source": "saved", "address_id": addr_id, "address": addr(pincode="12")})
+    await other.h.c.post(f"{V1}/address-fill/confirm", json={"checkout_session": checkout_session(), "source": "manual", "address": addr()}, headers=other.headers)
+    r = await af.h.c.get(f"{V1}/address-fill/activity", headers=mock_merchant(af.ref))
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["total"] == 2 and body["by_source"] == {"manual": 1, "saved": 1}  # the other merchant's checkout is not here
+    first = body["items"][0]
+    assert first["source"] == "saved" and first["returning_customer"] is True and first["store_id"] == af.conn.store_id
+    # The seller sees the address each order used (decrypted from the expiring snapshot) and the order number.
+    assert first["address"]["line1"] == "Flat 12, Lotus Residency" and first["address"]["pincode"] == "12"
+    manual_row = body["items"][1]
+    assert manual_row["order_ref"] == "WC-1001" and manual_row["address"]["first_name"] == "Asha"
+    only_manual = (await af.h.c.get(f"{V1}/address-fill/activity", params={"source": "manual"}, headers=mock_merchant(af.ref))).json()
+    assert only_manual["total"] == 1 and only_manual["items"][0]["returning_customer"] is False
+    assert (await af.h.c.get(f"{V1}/address-fill/activity", headers=af.headers)).status_code == 401  # a store token is not a seller
+    async with owner_engine.begin() as conn:  # encrypted at rest
+        raw = (await conn.execute(text("SELECT address_snapshot_enc FROM address_confirmations WHERE order_ref = 'WC-1001'"))).scalar_one()
+        assert raw and "Lotus" not in raw
+        await conn.execute(text("UPDATE address_confirmations SET snapshot_expires_at = now() - interval '1 minute' WHERE order_ref = 'WC-1001'"))
+    expired = (await af.h.c.get(f"{V1}/address-fill/activity", params={"source": "manual"}, headers=mock_merchant(af.ref))).json()
+    assert expired["items"][0]["address"] is None  # past retention the address is no longer shown
 
 
 async def test_markup_is_stored_as_text_and_returned_as_json_only(af: AfStore) -> None:

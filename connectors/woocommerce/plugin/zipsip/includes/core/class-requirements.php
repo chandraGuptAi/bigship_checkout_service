@@ -2,7 +2,7 @@
 /**
  * Runtime compatibility checks (PHP, WordPress, WooCommerce, libsodium, HTTPS).
  *
- * @package ZipSip
+ * @package Zipsip
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -45,7 +45,7 @@ final class ZipSip_Requirements {
 			),
 			'api_configured'       => array(
 				'ok'     => (bool) ZipSip_Api_Client::base_url(),
-				'label'  => 'ZipSip API endpoint configured',
+				'label'  => 'Zipsip API endpoint configured',
 				'detail' => ZipSip_Api_Client::base_url() ? 'configured' : 'define ZIPSIP_API_BASE in wp-config.php',
 			),
 		);
@@ -74,7 +74,7 @@ final class ZipSip_Requirements {
 		return defined( 'WC_VERSION' ) && preg_match( '/^\d+(\.\d+){0,2}/', WC_VERSION, $m ) ? $m[0] : null;
 	}
 
-	/** Connector capabilities reported to ZipSip (support, not usage). */
+	/** Connector capabilities reported to Zipsip (support, not usage). */
 	public static function capabilities() {
 		$hpos = false;
 		if ( class_exists( '\Automattic\WooCommerce\Utilities\OrderUtil' ) ) {

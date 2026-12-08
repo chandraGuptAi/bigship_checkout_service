@@ -91,7 +91,7 @@ def _provider(p: dict[str, Any] | None) -> ProviderOut:
 
 
 def _assessment_out(row: AddressAssessment, reasons: list[Any], *, suggestions: list[dict[str, Any]] | None, replayed: bool = False,
-                    review_id: uuid.UUID | None = None) -> AssessmentOut:
+                    review_id: uuid.UUID | None = None, address: dict[str, Any] | None = None) -> AssessmentOut:
     return AssessmentOut(
         assessment_id=row.id, store_id=row.store_id, source=row.source, order_ref=row.order_ref, quality_score=row.quality_score,
         quality_status=row.quality_status, evidence_confidence=row.evidence_confidence, consistency=row.consistency,
@@ -103,8 +103,15 @@ def _assessment_out(row: AddressAssessment, reasons: list[Any], *, suggestions: 
         suggestion_count=row.suggestion_count, suggestion_fields=row.suggestion_fields, suggestion_outcome=row.suggestion_outcome,
         provider=_provider(row.provider_evidence), snapshot_retained=row.address_snapshot_enc is not None,
         snapshot_expires_at=row.snapshot_expires_at, supersedes_id=row.supersedes_id, created_at=row.created_at, replayed=replayed,
-        review_id=review_id,
+        review_id=review_id, address=address,
     )
+
+
+def _address_of(a: AssessmentService, row: AddressAssessment) -> dict[str, Any] | None:
+    snap = a.snapshot(row)
+    if not snap or not isinstance(snap.get("address"), dict):
+        return None
+    return {k: v for k, v in snap["address"].items() if v not in (None, "")}
 
 
 async def _stored_out(a: AssessmentService, row: AddressAssessment, **kw: Any) -> AssessmentOut:
@@ -351,7 +358,9 @@ async def list_assessments(
     rows = (await session.scalars(stmt.order_by(AddressAssessment.id.desc()).limit(limit + 1))).all()
     a, _ = _services(session, c)
     page = rows[:limit]
-    return AssessmentListOut(items=[_assessment_out(x, await a.reasons(x.id), suggestions=None) for x in page],
+    # The seller sees the address of their own orders (kept encrypted for order/review checks until the snapshot expires).
+    seller = actor.merchant is not None
+    return AssessmentListOut(items=[_assessment_out(x, await a.reasons(x.id), suggestions=None, address=_address_of(a, x) if seller else None) for x in page],
                              next_cursor=str(page[-1].id) if len(rows) > limit else None)
 
 

@@ -1,14 +1,14 @@
 <?php
 /**
- * Server-side HTTP client for the ZipSip API.
+ * Server-side HTTP client for the Zipsip API.
  *
  * - Runs only in PHP on the WordPress server. Store credentials never reach browser JavaScript.
- * - Short timeouts, no redirects, TLS verification on. Callers treat any failure as "ZipSip unavailable" and
+ * - Short timeouts, no redirects, TLS verification on. Callers treat any failure as "Zipsip unavailable" and
  *   keep normal WooCommerce behaviour.
  * - Access tokens are refreshed under a database lock: the backend treats concurrent reuse of a refresh token as
  *   theft and revokes the whole credential family.
  *
- * @package ZipSip
+ * @package Zipsip
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -40,7 +40,7 @@ final class ZipSip_Api_Client {
 		return defined( 'ZIPSIP_ALLOW_HTTP' ) && true === ZIPSIP_ALLOW_HTTP;
 	}
 
-	/** Canonical store identity sent to ZipSip: where wp-admin lives (no trailing slash). */
+	/** Canonical store identity sent to Zipsip: where wp-admin lives (no trailing slash). */
 	public static function site_identity() {
 		return untrailingslashit( site_url() );
 	}
@@ -78,7 +78,7 @@ final class ZipSip_Api_Client {
 		$headers = array(
 			'Accept'         => 'application/json',
 			'X-BigShip-Site' => self::site_identity(),
-			'User-Agent'     => 'ZipSip/' . ZIPSIP_VERSION . '; WordPress/' . ZipSip_Requirements::wp_version(),
+			'User-Agent'     => 'Zipsip/' . ZIPSIP_VERSION . '; WordPress/' . ZipSip_Requirements::wp_version(),
 		);
 		if ( null !== $body ) {
 			$headers['Content-Type'] = 'application/json';
@@ -199,7 +199,7 @@ final class ZipSip_Api_Client {
 		if ( in_array( $code, array( 'token_revoked', 'refresh_token_reused', 'site_mismatch', 'invalid_grant', 'installation_suspended', 'installation_disconnected' ), true ) ) {
 			ZipSip_Store::clear_credentials();
 			ZipSip_Store::update_state( array( 'connection_status' => 'disconnected', 'last_error' => $code ) );
-			ZipSip_Store::notice( 'warning', __( 'ZipSip disconnected this store. Reconnect to restore ZipSip features. Normal checkout is unaffected.', 'zipsip' ) );
+			ZipSip_Store::notice( 'warning', __( 'Zipsip disconnected this store. Reconnect to restore Zipsip features. Normal checkout is unaffected.', 'zipsip' ) );
 		}
 	}
 }

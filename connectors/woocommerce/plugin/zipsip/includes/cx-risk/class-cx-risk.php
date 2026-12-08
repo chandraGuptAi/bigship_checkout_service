@@ -1,20 +1,20 @@
 <?php
 /**
- * CX Risk (connector 0.4.0): order events to ZipSip, risk-based COD policy at checkout, advisory by default.
+ * CX Risk (connector 0.4.0): order events to Zipsip, risk-based COD policy at checkout, advisory by default.
  *
  * Rules (docs/CX_RISK.md):
  * - Runs only when the entitlement is operational, the merchant enabled the module, this build implements it, and
- *   ZipSip answered recently. Address Fill and Address Intelligence are not required.
- * - Advisory by default: nothing at checkout changes. COD is hidden and refused only when ZipSip's decision says
+ *   Zipsip answered recently. Address Fill and Address Intelligence are not required.
+ * - Advisory by default: nothing at checkout changes. COD is hidden and refused only when Zipsip's decision says
  *   cod_allowed = false, which happens only when the merchant explicitly enabled risk-based COD controls. Prepaid is
  *   never restricted.
  * - Enforcement is server-side and does not trust the browser: the payment-method list (Classic and Blocks) and the
- *   final order validation (Classic validation hook / Store API order hook) both ask ZipSip server-to-server.
+ *   final order validation (Classic validation hook / Store API order hook) both ask Zipsip server-to-server.
  * - Fail-open: any error, timeout, outage, disconnect or quota stop leaves normal checkout untouched.
- * - Order events (placed / cancelled) go to ZipSip with an idempotent id and one retry; delivery and RTO are never
- *   sent from here (ZipSip takes them from verified logistics sources).
+ * - Order events (placed / cancelled) go to Zipsip with an idempotent id and one retry; delivery and RTO are never
+ *   sent from here (Zipsip takes them from verified logistics sources).
  *
- * @package ZipSip
+ * @package Zipsip
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -26,7 +26,7 @@ final class ZipSip_Cx_Risk {
 	const CALL_TIMEOUT = 3;
 	const CACHE_TTL    = 60;
 
-	/** Request-local memo so one request asks ZipSip at most once per customer. */
+	/** Request-local memo so one request asks Zipsip at most once per customer. */
 	private static $memo = array();
 
 	public static function settings() {
@@ -56,7 +56,7 @@ final class ZipSip_Cx_Risk {
 		add_action( 'woocommerce_store_api_checkout_order_processed', array( __CLASS__, 'order_placed' ), 40, 1 );
 		add_action( 'woocommerce_order_status_cancelled', array( __CLASS__, 'order_cancelled' ), 10, 1 );
 		$s = self::settings();
-		// The same hooks run in advisory mode so every checkout gets an evaluation for the merchant; ZipSip answers
+		// The same hooks run in advisory mode so every checkout gets an evaluation for the merchant; Zipsip answers
 		// cod_allowed = true unless the merchant explicitly enabled COD controls, so nothing changes at checkout.
 		if ( ! get_transient( self::BACKOFF ) ) {
 			add_filter( 'woocommerce_available_payment_gateways', array( __CLASS__, 'filter_gateways' ), 90, 1 );
@@ -68,7 +68,7 @@ final class ZipSip_Cx_Risk {
 		}
 	}
 
-	// ----------------------------------------------------------------------------------------------- ZipSip call
+	// ----------------------------------------------------------------------------------------------- Zipsip call
 
 	private static function call( $method, $path, $body = null ) {
 		$res = ZipSip_Api_Client::request( $method, $path, $body, array( 'timeout' => self::CALL_TIMEOUT ) );
@@ -88,7 +88,7 @@ final class ZipSip_Cx_Risk {
 		return '' === $id ? '' : 'wc-' . substr( hash_hmac( 'sha256', 'cx|' . $id, wp_salt( 'auth' ) ), 0, 40 );
 	}
 
-	/** Decision for the current checkout customer, or null (unknown customer, ZipSip unavailable, disabled). Never throws. */
+	/** Decision for the current checkout customer, or null (unknown customer, Zipsip unavailable, disabled). Never throws. */
 	public static function decision( $phone = '', $email = '' ) {
 		try {
 			$phone = '' !== $phone ? $phone : ( WC()->customer ? (string) WC()->customer->get_billing_phone() : '' );

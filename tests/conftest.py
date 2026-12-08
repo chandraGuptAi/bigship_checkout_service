@@ -66,6 +66,19 @@ def build_settings(**overrides: Any) -> Settings:
     return Settings(_env_file=None, **base)  # type: ignore[call-arg]
 
 
+def _login_public_key() -> str:
+    """A real RSA public key (the app parses it at start-up), with escaped newlines as it would be on one .env line."""
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    pem = rsa.generate_private_key(public_exponent=65537, key_size=2048).public_key().public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo).decode()
+    return pem.strip().replace("\n", "\\n")
+
+
+TEST_LOGIN_PUBLIC_KEY = _login_public_key()
+
+
 def staging_overrides(**extra: Any) -> dict[str, Any]:
     """Minimum settings a production-like environment accepts (no mock providers, https everywhere)."""
     return {
@@ -73,6 +86,7 @@ def staging_overrides(**extra: Any) -> dict[str, Any]:
         "public_base_url": "https://staging.example.com",
         "identity_provider": "bigship",
         "bigship_identity_base_url": "https://identity.example.com",
+        "bigship_login_public_key": TEST_LOGIN_PUBLIC_KEY,
         "vaas_connect_url": "https://vaas.example.com/checkout/connect",
         "otp_provider": "disabled",
         **extra,

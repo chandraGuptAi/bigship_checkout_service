@@ -172,6 +172,18 @@ async def test_assessment_listing_filters_and_pagination(harness: Harness, posta
     assert one.status_code == 200 and one.json()["reasons"]
 
 
+async def test_seller_sees_order_address_in_listing_store_does_not(harness: Harness, postal_fixture) -> None:  # type: ignore[no-untyped-def]
+    s = await make_ai_store(harness, ref())
+    assert (await s.order(GOOD_ADDRESS)).status_code == 201
+    assert (await s.post("/score", {"address": WEAK_ADDRESS})).status_code == 201  # API check: address is not kept
+    seller = (await s.get("/assessments", as_merchant=True)).json()["items"]
+    by_source = {x["source"]: x for x in seller}
+    assert by_source["order"]["address"]["line1"] == GOOD_ADDRESS["line1"] and by_source["order"]["address"]["pincode"] == "400050"
+    assert by_source["api"]["address"] is None
+    store_view = (await s.get("/assessments")).json()["items"]
+    assert all(x["address"] is None for x in store_view)  # the plugin's store token never gets addresses back
+
+
 async def test_status_reports_reference_and_disabled_providers(harness: Harness, postal_fixture) -> None:  # type: ignore[no-untyped-def]
     s = await make_ai_store(harness, ref())
     st = await s.get("/status")

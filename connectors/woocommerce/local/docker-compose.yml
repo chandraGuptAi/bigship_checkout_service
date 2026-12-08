@@ -1,6 +1,6 @@
 # Local WordPress + WooCommerce for real connector integration tests (separate Compose project "bsc-wp").
 # Ports: WordPress on 127.0.0.1:18180 only; the database has no host port. Nothing here touches other projects.
-# The WordPress container reaches the BigShip API on the host at http://host.docker.internal:18100.
+# The WordPress container reaches the BigShip API on the host at http://host.docker.internal:8205.
 name: bsc-wp
 
 x-wp-env: &wp-env
@@ -11,10 +11,10 @@ x-wp-env: &wp-env
   WORDPRESS_CONFIG_EXTRA: |
     define( 'WP_HOME', 'http://localhost:18180' );
     define( 'WP_SITEURL', 'http://localhost:18180' );
-    define( 'BIGSHIP_CHECKOUT_API_BASE', 'http://host.docker.internal:18100/api/v1' );
-    define( 'BIGSHIP_CHECKOUT_ALLOW_HTTP', true );            /* LOCAL DEVELOPMENT ONLY */
-    define( 'BIGSHIP_CHECKOUT_CONNECT_HOSTS', 'localhost' );  /* mock VaaS consent page host */
-    define( 'BIGSHIP_CHECKOUT_ENVIRONMENT', 'sandbox' );
+    define( 'ZIPSIP_API_BASE', 'http://host.docker.internal:8205/api/checkout/v1' );
+    define( 'ZIPSIP_ALLOW_HTTP', true );            /* LOCAL DEVELOPMENT ONLY */
+    define( 'ZIPSIP_CONNECT_HOSTS', 'localhost' );  /* mock VaaS consent page host */
+    define( 'ZIPSIP_ENVIRONMENT', 'sandbox' );
     define( 'DISABLE_WP_CRON', false );
 
 services:

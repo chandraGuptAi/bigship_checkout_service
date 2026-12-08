@@ -1,7 +1,7 @@
 /**
- * ZipSip Address Fill: checkout widget for Classic Checkout and Checkout Blocks.
+ * Zipsip Address Fill: checkout widget for Classic Checkout and Checkout Blocks.
  *
- * - Talks only to this store's own REST routes (zipsip/v1/af/*). It never sees a ZipSip credential or the
+ * - Talks only to this store's own REST routes (zipsip/v1/af/*). It never sees a Zipsip credential or the
  *   customer session token; those stay server-side in HttpOnly cookies.
  * - All dynamic text is set with textContent (no innerHTML), so shopper or server data can never inject markup.
  * - Any failure hides the widget and leaves the normal WooCommerce form untouched (fail-open).
@@ -73,6 +73,7 @@
 			return true;
 		}
 		if ( res.code === 'session_expired' ) {
+			cfg.hasSession = false;
 			showPhone();
 			return true;
 		}
@@ -144,29 +145,61 @@
 
 	// ------------------------------------------------------------------------------------------------ steps
 
+	function sendOtp() {
+		api( 'POST', 'otp/send', { phone: typedPhone } ).then( function ( res ) {
+			if ( res.ok ) {
+				showCode( res.resend_after_s || 30 );
+			} else if ( res.code === 'rate_limited' ) {
+				showPhone( t.wait );
+			} else if ( res.code === 'invalid_input' ) {
+				showPhone( t.invalidPhone );
+			} else {
+				handleError( res );
+			}
+		} );
+	}
+
+	/**
+	 * Phone step. With a trusted session on this device the shopper is asked for the number only: if it is the
+	 * number this device verified, the saved address fills without OTP. Any other number goes through OTP.
+	 */
 	function showPhone( errorText ) {
+		var recognise = !! ( cfg.hasSession && cfg.retrieval );
 		var input = el( 'input', { type: 'tel', id: 'zipsip-af-phone', inputmode: 'tel', autocomplete: 'tel', maxlength: '16', 'aria-label': t.phone, placeholder: t.phone } );
-		var button = el( 'button', { type: 'button', class: 'button zipsip-af__btn', id: 'zipsip-af-send', text: t.send } );
-		button.addEventListener( 'click', function () {
+		if ( typedPhone ) {
+			input.value = typedPhone;
+		}
+		var button = el( 'button', { type: 'button', class: 'button zipsip-af__btn', id: 'zipsip-af-send', text: recognise ? t['continue'] : t.send } );
+		function submit() {
 			typedPhone = input.value.replace( /\D/g, '' ).slice( -10 );
 			if ( ! /^[6-9]\d{9}$/.test( typedPhone ) ) {
 				showPhone( t.invalidPhone );
 				return;
 			}
 			button.disabled = true;
-			api( 'POST', 'otp/send', { phone: typedPhone } ).then( function ( res ) {
-				if ( res.ok ) {
-					showCode( res.resend_after_s || 30 );
-				} else if ( res.code === 'rate_limited' ) {
-					showPhone( t.wait );
-				} else if ( res.code === 'invalid_input' ) {
-					showPhone( t.invalidPhone );
+			if ( ! recognise ) {
+				sendOtp();
+				return;
+			}
+			api( 'POST', 'recognize', { phone: typedPhone } ).then( function ( res ) {
+				if ( res.ok && res.match ) {
+					loadAddresses( true );
+				} else if ( res.ok || res.code === 'invalid_input' ) {
+					cfg.hasSession = false; // a different number: this device's session is not theirs
+					res.ok ? sendOtp() : showPhone( t.invalidPhone );
 				} else {
 					handleError( res );
 				}
 			} );
+		}
+		button.addEventListener( 'click', submit );
+		input.addEventListener( 'keydown', function ( e ) {
+			if ( e.key === 'Enter' ) {
+				e.preventDefault(); // Enter must not submit the checkout form
+				submit();
+			}
 		} );
-		render( [ el( 'div', { class: 'zipsip-af__row' }, [ input, button ] ), errorText ? message( errorText, 'error' ) : null ] );
+		render( [ recognise ? message( t.welcomeBack ) : null, el( 'div', { class: 'zipsip-af__row' }, [ input, button ] ), errorText ? message( errorText, 'error' ) : null ] );
 	}
 
 	function showCode( resendAfter, errorText ) {
@@ -182,6 +215,8 @@
 					showCode( res.resend_after_s || 30 );
 				} else if ( res.code === 'rate_limited' ) {
 					showCode( res.retry_after || 30, t.wait );
+				} else if ( res.code === 'invalid_input' ) {
+					showPhone( t.invalidPhone );
 				} else {
 					handleError( res );
 				}
@@ -191,7 +226,8 @@
 			verify.disabled = true;
 			api( 'POST', 'otp/verify', { code: input.value } ).then( function ( res ) {
 				if ( res.ok ) {
-					loadAddresses();
+					cfg.hasSession = true;
+					loadAddresses( true );
 				} else if ( res.code === 'invalid_code' ) {
 					showCode( 0, t.invalidCode );
 				} else {
@@ -204,7 +240,8 @@
 	}
 
 	function saveBox() {
-		var box = el( 'input', { type: 'checkbox', id: 'zipsip-af-save' } ); // unticked by default: consent must be explicit
+		var box = el( 'input', { type: 'checkbox', id: 'zipsip-af-save' } );
+		box.checked = true; // saving is part of the merchant's plan and on by default (the server starts with save on); unticking opts out
 		box.addEventListener( 'change', function () {
 			api( 'POST', 'save', { save: box.checked } ).then( function ( res ) {
 				if ( ! res.ok ) {
@@ -222,7 +259,11 @@
 	function footer( hasConsent ) {
 		var signout = el( 'button', { type: 'button', class: 'zipsip-af__link', id: 'zipsip-af-signout', text: t.signout } );
 		signout.addEventListener( 'click', function () {
-			api( 'POST', 'logout' ).then( function () { showPhone(); } );
+			api( 'POST', 'logout' ).then( function () {
+				cfg.hasSession = false;
+				typedPhone = '';
+				showPhone();
+			} );
 		} );
 		var parts = [ signout ];
 		if ( hasConsent ) {
@@ -250,10 +291,27 @@
 		] );
 	}
 
-	function loadAddresses() {
+	/** Fill the form with one saved address. */
+	function applyAddress( id, res, button ) {
+		if ( button ) {
+			button.disabled = true;
+		}
+		api( 'POST', 'addresses/' + encodeURIComponent( id ) + '/select' ).then( function ( r ) {
+			if ( r.ok && fill( r.address ) ) {
+				var other = res.items.length > 1 ? el( 'button', { type: 'button', class: 'zipsip-af__link', id: 'zipsip-af-other', text: t.other, on: { click: function () { loadAddresses( false ); } } } ) : null;
+				render( [ message( t.filled, 'success' ), other ? el( 'div', { class: 'zipsip-af__row' }, [ other ] ) : null, saveBox(), footer( res.has_consent ) ] );
+			} else {
+				handleError( r ) || giveUp();
+			}
+		} );
+	}
+
+	/** autoFill: fill the default (else most recent) saved address straight away instead of waiting for a click. */
+	function loadAddresses( autoFill ) {
 		api( 'GET', 'addresses' ).then( function ( res ) {
 			if ( ! res.ok ) {
 				if ( res.code === 'session_expired' ) {
+					cfg.hasSession = false;
 					showPhone();
 				} else {
 					handleError( res );
@@ -264,22 +322,19 @@
 				render( [ message( t.none ), saveBox(), footer( res.has_consent ) ] );
 				return;
 			}
+			if ( autoFill ) {
+				var pick = res.items.filter( function ( it ) { return it.is_default; } )[ 0 ] || res.items[ 0 ];
+				applyAddress( pick.id, res );
+				return;
+			}
 			var list = el( 'div', { class: 'zipsip-af__list', role: 'radiogroup', 'aria-label': t.saved }, res.items.map( function ( it, i ) { return addressOption( it, i === 0 ); } ) );
 			var use = el( 'button', { type: 'button', class: 'button zipsip-af__btn', id: 'zipsip-af-use', text: t.use } );
 			var manual = el( 'button', { type: 'button', class: 'zipsip-af__link', id: 'zipsip-af-manual', text: t.manual } );
 			use.addEventListener( 'click', function () {
 				var chosen = root.querySelector( 'input[name="zipsip-af-address"]:checked' );
-				if ( ! chosen ) {
-					return;
+				if ( chosen ) {
+					applyAddress( chosen.value, res, use );
 				}
-				use.disabled = true;
-				api( 'POST', 'addresses/' + encodeURIComponent( chosen.value ) + '/select' ).then( function ( r ) {
-					if ( r.ok && fill( r.address ) ) {
-						render( [ message( t.filled, 'success' ), saveBox(), footer( res.has_consent ) ] );
-					} else {
-						handleError( r ) || giveUp();
-					}
-				} );
 			} );
 			manual.addEventListener( 'click', function () {
 				render( [ saveBox(), footer( res.has_consent ) ] );
@@ -288,9 +343,6 @@
 		} );
 	}
 
-	if ( cfg.hasSession && cfg.retrieval ) {
-		loadAddresses();
-	} else {
-		showPhone();
-	}
+	// Same device with a trusted session: number only (no OTP if it matches). Otherwise: number, then OTP.
+	showPhone();
 }() );

@@ -6,23 +6,36 @@ forwards the credentials and normalises the answer; passwords are never stored o
 
 * :class:`BigShipLoginProvider`: contract taken from the BigShip user panel (``authservice.service.ts`` / ``login.component.ts``):
   ``/api/login``, ``/api/send-mfa-otp``, ``/api/verify-login-mfa``. Success is ``{"status": "Success", "data": {"token",
-  "tokenExpiringAt", "userid", ...}}``. Accounts with 2FA answer with ``data.mfa_token`` instead of a token. It has **no live
-  test** (REQUIREMENTS Q2/Q3 still open), so :func:`parse_login_response` is deliberately tolerant and fails closed.
+  "tokenExpiringAt", "userid", ...}}``. Accounts with 2FA answer with ``data.mfa_token`` instead of a token.
+  ``/api/login`` takes the body only as an encrypted envelope (:func:`encrypt_login_envelope`, same as the panel's
+  ``payload-crypto.service.ts``); a plain body is answered ``400 Invalid request``. :func:`parse_login_response` stays
+  tolerant and fails closed.
 * :class:`MockLoginProvider`: development and tests only; refused in staging/production like the mock identity provider.
 """
 
 from __future__ import annotations
 
+import base64
+import json
+import logging
+import os
 import re
+import secrets
+import time
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 
 import httpx
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from app.core.config import Settings
 from app.modules.merchant.interfaces import IdentityUnavailable, InvalidMerchantCredentials
 
 MfaChannel = Literal["email", "sms"]
+
+log = logging.getLogger(__name__)
 
 
 class AccountNotVerified(Exception):
@@ -136,12 +149,31 @@ def parse_login_response(http_status: int, body: Any) -> LoginResult:
     raise InvalidMerchantCredentials()
 
 
+def load_login_public_key(pem: str) -> rsa.RSAPublicKey:
+    """BigShip's login RSA key, from a PEM that may use literal ``\\n`` escapes (one-line .env value)."""
+    key = serialization.load_pem_public_key(pem.strip().replace("\\n", "\n").encode())
+    if not isinstance(key, rsa.RSAPublicKey):
+        raise ValueError("BSC_BIGSHIP_LOGIN_PUBLIC_KEY must be an RSA public key")
+    return key
+
+
+def encrypt_login_envelope(body: dict[str, Any], public_key: rsa.RSAPublicKey) -> dict[str, str]:
+    """The hybrid envelope BigShip ``/api/login`` expects: ``body`` plus ``ts`` (epoch ms) and a single-use ``nonce`` is
+    encrypted with a fresh AES-256-GCM key (``data`` = ciphertext + tag); that key is wrapped with RSA-OAEP (SHA-256)."""
+    aes_key, iv = AESGCM.generate_key(bit_length=256), os.urandom(12)
+    plain = json.dumps({**body, "ts": int(time.time() * 1000), "nonce": secrets.token_hex(16)}).encode()
+    wrapped = public_key.encrypt(aes_key, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+    b64 = lambda b: base64.b64encode(b).decode()  # noqa: E731
+    return {"encryptedKey": b64(wrapped), "iv": b64(iv), "data": b64(AESGCM(aes_key).encrypt(iv, plain, None))}
+
+
 class BigShipLoginProvider:
     name = "bigship"
 
-    def __init__(self, base_url: str, *, timeout_s: float) -> None:
+    def __init__(self, base_url: str, *, timeout_s: float, login_public_key: str) -> None:
         self._base = base_url.rstrip("/")
         self._timeout = httpx.Timeout(timeout_s, connect=min(2.0, timeout_s))
+        self._public_key = load_login_public_key(login_public_key)
 
     async def _post(self, path: str, payload: dict[str, Any]) -> tuple[int, Any]:
         try:
@@ -155,10 +187,14 @@ class BigShipLoginProvider:
             return r.status_code, None
 
     async def login(self, identifier: str, password: str, *, ip_address: str | None) -> LoginResult:
-        payload: dict[str, Any] = {"email": identifier, "password": password}
+        body: dict[str, Any] = {"email": identifier, "password": password}
         if ip_address:
-            payload["ip_address"] = ip_address
-        return parse_login_response(*await self._post("/api/login", payload))
+            body["ip_address"] = ip_address
+        status, answer = await self._post("/api/login", encrypt_login_envelope(body, self._public_key))
+        if status != 200:  # BigShip's own reason ("Credentials do not match.", "Invalid request", ...), never the credentials
+            message = answer.get("message") if isinstance(answer, dict) else None
+            log.info("bigship login rejected", extra={"ctx": {"status": status, "bigship_message": str(message)[:200]}})
+        return parse_login_response(status, answer)
 
     async def send_mfa_otp(self, mfa_token: str, channel: MfaChannel) -> MfaChallenge:
         status, body = await self._post("/api/send-mfa-otp", {"mfa_token": mfa_token, "channel": channel})
@@ -226,4 +262,7 @@ def build_login_provider(settings: Settings) -> LoginProvider:
     if settings.identity_provider == "mock":
         return MockLoginProvider(settings)
     assert settings.bigship_identity_base_url
-    return BigShipLoginProvider(settings.bigship_identity_base_url, timeout_s=settings.outbound_timeout_s)
+    assert settings.bigship_login_public_key
+    return BigShipLoginProvider(
+        settings.bigship_identity_base_url, timeout_s=settings.outbound_timeout_s, login_public_key=settings.bigship_login_public_key
+    )

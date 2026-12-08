@@ -5,7 +5,7 @@
  *
  * Limitation (documented): anyone who can read both wp-config.php and the database can decrypt them.
  *
- * @package ZipSip
+ * @package Zipsip
  */
 
 defined( 'ABSPATH' ) || exit;

@@ -8,7 +8,7 @@
  *
  * The merchant never copies secrets and never shares a WordPress password.
  *
- * @package ZipSip
+ * @package Zipsip
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -17,7 +17,7 @@ final class ZipSip_Connect {
 
 	const TRANSIENT_PREFIX = 'zipsip_connect_';
 
-	/** Console URL to return to after a successful connection started from the ZipSip console (empty otherwise). */
+	/** Console URL to return to after a successful connection started from the Zipsip console (empty otherwise). */
 	public static $return_url = '';
 
 	private static function b64url( $bytes ) {
@@ -60,14 +60,14 @@ final class ZipSip_Connect {
 		}
 		$url = (string) $res['body']['authorize_url'];
 		if ( ! self::is_allowed_authorize_url( $url ) ) {
-			return new WP_Error( 'zipsip_bad_authorize_url', __( 'ZipSip returned an unexpected authorisation address. Connection aborted.', 'zipsip' ) );
+			return new WP_Error( 'zipsip_bad_authorize_url', __( 'Zipsip returned an unexpected authorisation address. Connection aborted.', 'zipsip' ) );
 		}
 		set_transient(
 			self::TRANSIENT_PREFIX . hash( 'sha256', $state ),
 			array(
 				'verifier' => $verifier,
 				'user_id'  => get_current_user_id(),
-				// Where to send the admin after approval: only the ZipSip console host(s), never an arbitrary URL.
+				// Where to send the admin after approval: only the Zipsip console host(s), never an arbitrary URL.
 				'return'   => ( $return_url && self::is_allowed_authorize_url( $return_url ) ) ? $return_url : '',
 			),
 			10 * MINUTE_IN_SECONDS
@@ -75,7 +75,7 @@ final class ZipSip_Connect {
 		return $url;
 	}
 
-	/** Only send admins to the ZipSip consent screen host(s), never to an arbitrary URL. */
+	/** Only send admins to the Zipsip consent screen host(s), never to an arbitrary URL. */
 	private static function is_allowed_authorize_url( $url ) {
 		$parts  = wp_parse_url( $url );
 		$scheme = isset( $parts['scheme'] ) ? $parts['scheme'] : '';
@@ -113,7 +113,7 @@ final class ZipSip_Connect {
 			return new WP_Error( 'zipsip_state', __( 'The connection attempt expired or did not start here. Please try again.', 'zipsip' ) );
 		}
 		if ( $error ) {
-			return new WP_Error( 'zipsip_denied', __( 'The connection was not authorised in ZipSip.', 'zipsip' ) );
+			return new WP_Error( 'zipsip_denied', __( 'The connection was not authorised in Zipsip.', 'zipsip' ) );
 		}
 		$res = ZipSip_Api_Client::request(
 			'POST',
@@ -165,10 +165,10 @@ final class ZipSip_Connect {
 
 	private static function describe_failure( array $res ) {
 		if ( 'not_configured' === $res['error'] ) {
-			return __( 'ZipSip API endpoint is not configured.', 'zipsip' );
+			return __( 'Zipsip API endpoint is not configured.', 'zipsip' );
 		}
 		if ( 'unreachable' === $res['error'] ) {
-			$msg = __( 'ZipSip could not be reached. Your normal checkout is unaffected; try again later.', 'zipsip' );
+			$msg = __( 'Zipsip could not be reached. Your normal checkout is unaffected; try again later.', 'zipsip' );
 			if ( ! empty( $res['detail'] ) ) {
 				/* translators: %s: network error reported by WordPress, e.g. "cURL error 28: Connection timed out". */
 				$msg .= ' ' . sprintf( __( 'Reason: %s', 'zipsip' ), $res['detail'] );
@@ -176,7 +176,7 @@ final class ZipSip_Connect {
 			return $msg;
 		}
 		$code = ZipSip_Api_Client::error_code( $res );
-		/* translators: %s: error code from ZipSip. */
-		return sprintf( __( 'ZipSip returned an error (%s).', 'zipsip' ), $code ? $code : (string) $res['status'] );
+		/* translators: %s: error code from Zipsip. */
+		return sprintf( __( 'Zipsip returned an error (%s).', 'zipsip' ), $code ? $code : (string) $res['status'] );
 	}
 }

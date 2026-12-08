@@ -3,7 +3,7 @@
  * Scheduled, authenticated heartbeat. Technical health facts only: no customer, order or unrelated site data.
  * WP-Cron depends on site traffic, so the backend treats a missed heartbeat as "stale", never as "uninstalled".
  *
- * @package ZipSip
+ * @package Zipsip
  */
 
 defined( 'ABSPATH' ) || exit;

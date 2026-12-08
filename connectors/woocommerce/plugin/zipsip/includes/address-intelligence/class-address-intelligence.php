@@ -5,15 +5,15 @@
  *
  * Rules (docs/ADDRESS_INTELLIGENCE.md):
  * - Runs only when the entitlement is operational, the merchant enabled the module, this build implements it, the
- *   connector capability exists and ZipSip answered recently (backoff otherwise). Address Fill is not required.
- * - The shopper's browser talks only to this site's REST routes. Every ZipSip call is server-to-server with the
+ *   connector capability exists and Zipsip answered recently (backoff otherwise). Address Fill is not required.
+ * - The shopper's browser talks only to this site's REST routes. Every Zipsip call is server-to-server with the
  *   store credential; nothing secret reaches JavaScript. A per-checkout HttpOnly cookie binds the CSRF token, and
- *   ZipSip only sees an HMAC of it.
+ *   Zipsip only sees an HMAC of it.
  * - Never blocks checkout, never holds an order, never changes an address by itself: suggestions are applied only
  *   when the customer clicks them, and the order assessment is recorded as order meta through WC_Order (HPOS-safe).
  * - Every failure leaves WooCommerce untouched (fail-open).
  *
- * @package ZipSip
+ * @package Zipsip
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -100,7 +100,7 @@ final class ZipSip_Address_Intelligence {
 		return preg_match( '/^[A-Za-z0-9_-]{40,64}$/', $v ) ? $v : '';
 	}
 
-	/** What ZipSip receives: an HMAC of the cookie (never the cookie itself). */
+	/** What Zipsip receives: an HMAC of the cookie (never the cookie itself). */
 	private static function checkout_binding( $cs ) {
 		return rtrim( strtr( base64_encode( hash_hmac( 'sha256', 'ai|' . $cs, self::key( 'zipsip-ai-binding-v1' ), true ) ), '+/', '-_' ), '=' );
 	}
@@ -133,8 +133,8 @@ final class ZipSip_Address_Intelligence {
 			return false;
 		}
 		$base = plugins_url( 'assets/', ZIPSIP_FILE );
-		wp_enqueue_style( 'zipsip-ai', $base . 'address-intelligence.css', array(), ZIPSIP_VERSION );
-		wp_enqueue_script( 'zipsip-ai', $base . 'address-intelligence.js', 'blocks' === $mode ? array( 'wp-data' ) : array( 'jquery' ), ZIPSIP_VERSION, true );
+		wp_enqueue_style( 'zipsip-ai', $base . 'address-intelligence.css', array(), ZipSip_Plugin::asset_version( 'assets/address-intelligence.css' ) );
+		wp_enqueue_script( 'zipsip-ai', $base . 'address-intelligence.js', 'blocks' === $mode ? array( 'wp-data' ) : array( 'jquery' ), ZipSip_Plugin::asset_version( 'assets/address-intelligence.js' ), true );
 		wp_add_inline_script(
 			'zipsip-ai',
 			'window.ZipSipAI = ' . wp_json_encode(
@@ -149,6 +149,19 @@ final class ZipSip_Address_Intelligence {
 			'before'
 		);
 		return true;
+	}
+
+	/** Browser configuration for Zipsip Checkout (same REST routes, its own UI). Null when checkout assistance is off. */
+	public static function client_config() {
+		$settings = self::is_available() && ! get_transient( self::BACKOFF ) ? self::settings() : array();
+		$cs       = ! empty( $settings['checkout_assistance'] ) ? self::checkout_id() : '';
+		if ( ! $cs ) {
+			return null;
+		}
+		return array(
+			'rest'  => esc_url_raw( rest_url( self::NS . '/ai/' ) ),
+			'token' => self::csrf_token( $cs ),
+		);
 	}
 
 	private static function container( $mode ) {
@@ -234,7 +247,7 @@ final class ZipSip_Address_Intelligence {
 		return $res;
 	}
 
-	/** WooCommerce field values -> ZipSip address (only the fields we need; no phone or e-mail). */
+	/** WooCommerce field values -> Zipsip address (only the fields we need; no phone or e-mail). */
 	private static function from_wc( array $f ) {
 		$get = static function ( $k, $max ) use ( $f ) {
 			return isset( $f[ $k ] ) && is_scalar( $f[ $k ] ) ? mb_substr( sanitize_text_field( (string) $f[ $k ] ), 0, $max ) : '';
@@ -253,7 +266,7 @@ final class ZipSip_Address_Intelligence {
 		return array_filter( $a, static function ( $v ) { return '' !== $v; } );
 	}
 
-	/** Map ZipSip suggestion field names to WooCommerce field keys. */
+	/** Map Zipsip suggestion field names to WooCommerce field keys. */
 	private static function wc_field( $field ) {
 		$map = array( 'line1' => 'address_1', 'line2' => 'address_2', 'city' => 'city', 'state' => 'state', 'pincode' => 'postcode' );
 		return isset( $map[ $field ] ) ? $map[ $field ] : null;
@@ -300,7 +313,7 @@ final class ZipSip_Address_Intelligence {
 			}
 			$value = (string) $s['suggested'];
 			if ( 'state' === $key ) {
-				$value = self::state_code( $value ); // WooCommerce state fields hold codes, ZipSip suggests names
+				$value = self::state_code( $value ); // WooCommerce state fields hold codes, Zipsip suggests names
 				if ( '' === $value ) {
 					continue; // never offer a value the checkout form cannot hold
 				}
@@ -433,7 +446,7 @@ final class ZipSip_Address_Intelligence {
 			$screens[] = wc_get_page_screen_id( 'shop-order' );
 		}
 		foreach ( array_unique( $screens ) as $screen ) {
-			add_meta_box( 'zipsip-ai-order', __( 'ZipSip address quality', 'zipsip' ), array( __CLASS__, 'render_meta_box' ), $screen, 'normal', 'default' );
+			add_meta_box( 'zipsip-ai-order', __( 'Zipsip address quality', 'zipsip' ), array( __CLASS__, 'render_meta_box' ), $screen, 'normal', 'default' );
 		}
 	}
 
@@ -473,7 +486,7 @@ final class ZipSip_Address_Intelligence {
 		}
 		if ( 200 !== (int) $res['status'] ) {
 			$code = ZipSip_Api_Client::error_code( $res );
-			echo '<p>' . esc_html( 'entitlement_required' === $code ? __( 'Address Intelligence is not active for this store (licence or setting). Existing results are available in ZipSip.', 'zipsip' ) : __( 'Address quality is unavailable right now. The order is not affected.', 'zipsip' ) ) . '</p></div>';
+			echo '<p>' . esc_html( 'entitlement_required' === $code ? __( 'Address Risk is not active for this store (licence or setting). Existing results are available in Zipsip.', 'zipsip' ) : __( 'Address quality is unavailable right now. The order is not affected.', 'zipsip' ) ) . '</p></div>';
 			return;
 		}
 		$b = $res['body'];
@@ -543,7 +556,7 @@ final class ZipSip_Address_Intelligence {
 				echo '</ol></details>';
 			}
 		}
-		echo '<p class="description">' . esc_html__( 'Advisory only: ZipSip never holds or changes this order. Delivery is not guaranteed by a high score.', 'zipsip' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Advisory only: Zipsip never holds or changes this order. Delivery is not guaranteed by a high score.', 'zipsip' ) . '</p>';
 		echo '</div>';
 	}
 
@@ -577,7 +590,7 @@ final class ZipSip_Address_Intelligence {
 		if ( ! $order ) {
 			wp_die( esc_html__( 'Order not found.', 'zipsip' ), 404 );
 		}
-		$msg = __( 'ZipSip could not record this action. Please try again.', 'zipsip' );
+		$msg = __( 'Zipsip could not record this action. Please try again.', 'zipsip' );
 		if ( 'assess' === $action ) {
 			$msg = self::assess_order( $order ) ? __( 'Address checked.', 'zipsip' ) : $msg;
 		} elseif ( in_array( $action, array( 'confirm', 'request_improvement', 'record_correction', 'reassess', 'resolve', 'cancel' ), true ) ) {
@@ -598,7 +611,7 @@ final class ZipSip_Address_Intelligence {
 				$res = ZipSip_Api_Client::request( 'POST', '/address-intelligence/reviews/' . rawurlencode( $review ) . '/actions', $body, array( 'timeout' => self::CALL_TIMEOUT, 'headers' => $headers ) );
 				if ( 200 === (int) $res['status'] ) {
 					$msg = 'request_improvement' === $action
-						? __( 'Recorded. Note: ZipSip does not message the customer; please contact them yourself.', 'zipsip' )
+						? __( 'Recorded. Note: Zipsip does not message the customer; please contact them yourself.', 'zipsip' )
 						: __( 'Review updated.', 'zipsip' );
 				} elseif ( 412 === (int) $res['status'] ) {
 					$msg = __( 'Someone else updated this review. The latest state is shown below.', 'zipsip' );

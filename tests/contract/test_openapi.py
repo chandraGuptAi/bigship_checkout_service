@@ -47,6 +47,7 @@ EXPECTED_ROUTES = {
     ("DELETE", f"{V1}/address-fill/addresses/{{address_id}}"),
     ("POST", f"{V1}/address-fill/addresses/{{address_id}}/default"),
     ("POST", f"{V1}/address-fill/assist"),
+    ("GET", f"{V1}/address-fill/activity"),
     ("POST", f"{V1}/address-fill/confirm"),
     ("POST", f"{V1}/consents"),
     ("GET", f"{V1}/consents"),

@@ -5,7 +5,7 @@
  *
  * The server is the source of truth for entitlements. Local WordPress settings cannot grant or enable anything.
  *
- * @package ZipSip
+ * @package Zipsip
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -54,7 +54,7 @@ final class ZipSip_Sync {
 	}
 
 	/**
-	 * True when every ZipSip callback on a checkout or payment hook belongs to an active, bundled module. A module
+	 * True when every Zipsip callback on a checkout or payment hook belongs to an active, bundled module. A module
 	 * that is not operational (or not bundled) must never touch checkout. Payment availability hooks stay forbidden
 	 * for every module in this release (CX Risk is not implemented), and Address Intelligence may never hook checkout
  * validation (it is advisory and must not block an order).
@@ -77,10 +77,13 @@ final class ZipSip_Sync {
 				foreach ( $callbacks as $cb ) {
 					$fn = $cb['function'];
 					$id = is_array( $fn ) ? ( is_object( $fn[0] ) ? get_class( $fn[0] ) : (string) $fn[0] ) : ( is_string( $fn ) ? $fn : '' );
-					if ( 0 !== stripos( $id, 'ZipSip' ) ) {
+					if ( 0 !== stripos( $id, 'Zipsip' ) ) {
 						continue;
 					}
 					$owners  = array( 'ZipSip_Address_Fill' => 'ADDRESS_FILL', 'ZipSip_Address_Intelligence' => 'ADDRESS_INTELLIGENCE' );
+					if ( 'ZipSip_Checkout' === $id && 'woocommerce_available_payment_gateways' === $hook ) {
+						continue; // merchant's own COD / prepaid switches; inert unless Zipsip Checkout is switched on
+					}
 					$allowed = isset( $owners[ $id ] ) && ZipSip_Modules::is_active( $owners[ $id ] )
 						&& 'woocommerce_available_payment_gateways' !== $hook
 						&& ! ( 'ZipSip_Address_Intelligence' === $id && in_array( $hook, array( 'woocommerce_after_checkout_validation', 'woocommerce_checkout_process' ), true ) );

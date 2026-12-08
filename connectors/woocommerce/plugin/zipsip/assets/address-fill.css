@@ -1,4 +1,4 @@
-/* ZipSip Address Fill widget. Inherits the theme's fonts and button styles; only spacing and states here. */
+/* Zipsip Address Fill widget. Inherits the theme's fonts and button styles; only spacing and states here. */
 .zipsip-af { border: 1px solid rgba(0, 0, 0, .12); border-radius: 6px; padding: 14px 16px; margin: 0 0 20px; }
 .zipsip-af[hidden] { display: none; }
 .zipsip-af__title { font-weight: 600; margin: 0 0 8px; }

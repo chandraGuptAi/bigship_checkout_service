@@ -59,6 +59,7 @@ class ConfirmIn(_In):
     source: Literal["saved", "edited", "manual"]
     address_id: uuid.UUID | None = None
     address: AddressIn
+    order_ref: str | None = Field(default=None, pattern=r"^[A-Za-z0-9._#/-]{1,64}$")
 
 
 class ConsentCreateIn(_In):
@@ -84,7 +85,8 @@ class AssistOut(BaseModel):
 
 
 class AddressPreview(BaseModel):
-    """Masked view for listing. Full fields only through select (after the customer picks one)."""
+    """Masked view of a saved address. The checkout list (``GET /addresses``) also fills the full fields below, so a
+    verified customer can tell their addresses apart, as on Amazon. Other responses leave them empty."""
 
     id: uuid.UUID
     label: str | None
@@ -96,6 +98,11 @@ class AddressPreview(BaseModel):
     pincode: str
     country: str
     last_used_at: datetime | None
+    name: str | None = None
+    line1: str | None = None
+    line2: str | None = None
+    landmark: str | None = None
+    state_name: str | None = None
 
 
 class AddressFull(BaseModel):
@@ -147,3 +154,25 @@ class ConfirmOut(BaseModel):
 class RevokeConsentOut(BaseModel):
     consent_id: uuid.UUID
     addresses_erased: int
+
+
+class ActivityItem(BaseModel):
+    """One checkout where the customer confirmed an address. Outcome only: no customer, phone or address text."""
+
+    id: uuid.UUID
+    created_at: datetime
+    store_id: uuid.UUID
+    store_name: str
+    source: str  # saved | edited | manual
+    validation_status: str
+    issues: list[str]
+    returning_customer: bool
+    order_ref: str | None = None
+    address: dict[str, str] | None = None  # the address the order used (seller console); null once the snapshot expires
+
+
+class ActivityOut(BaseModel):
+    items: list[ActivityItem]
+    total: int
+    by_source: dict[str, int]
+    by_quality: dict[str, int]

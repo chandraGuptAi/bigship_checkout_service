@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.modules.address_fill.router import consent_router
+from app.modules.address_fill.router import merchant_router as address_fill_merchant_router
 from app.modules.address_fill.router import router as address_fill_router
 from app.modules.address_intelligence.router import router as address_intelligence_router
 from app.modules.authentication.router import router as connect_router
@@ -33,6 +34,7 @@ api_router.include_router(webhooks_router)
 api_router.include_router(customer_router)
 api_router.include_router(customer_sessions_merchant_router)
 api_router.include_router(address_fill_router)
+api_router.include_router(address_fill_merchant_router)
 api_router.include_router(consent_router)
 api_router.include_router(usage_router)
 # Phase 4: Address Intelligence

@@ -1,0 +1,490 @@
+{
+  "run": "1796465885",
+  "plugin": "zipsip-v0.6.0.zip",
+  "passed": 69,
+  "failed": 0,
+  "results": [
+    {
+      "step": "fixtures: India zone (Standard \u20b950 / Express \u20b9120), GST 18%, variable product, coupon TEST10, COD + bank transfer",
+      "ok": true,
+      "detail": {
+        "simple": 10,
+        "tee": 246,
+        "tee_m": 248,
+        "checkout": "http://localhost:18180/checkout/",
+        "checkout_page": 7,
+        "hpos": "yes"
+      }
+    },
+    {
+      "step": "HPOS (custom order tables) enabled",
+      "ok": null,
+      "detail": {
+        "value": "yes"
+      }
+    },
+    {
+      "step": "fresh install: zipsip-v0.6.0.zip uploaded through wp-admin",
+      "ok": true
+    },
+    {
+      "step": "plugin activated",
+      "ok": true
+    },
+    {
+      "step": "after activation the native WooCommerce checkout is unchanged",
+      "ok": true
+    },
+    {
+      "step": "admin: Zipsip Checkout section shows 'not connected' and the enable switch is locked",
+      "ok": true
+    },
+    {
+      "step": "merchant login on the Zipsip service (local E2E account)",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": "{\"status\":\"authenticated\",\"token_type\":\"Bearer\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJiaWdzaGlwLWNoZWNrb3V0LXNlcnZpY2UiLCJhdWQiOiJtZXJjaGFudC1zZXNzaW9uIiwic3ViIjoiMDFhMjQ0YWQtNjU0Mi03ZjBkLWI3MGYtYjcxMGE4ZmVjMGI5IiwiaWF0IjoxNzk2NDY1OTE3LCJuYmYiOjE3OTY0NjU5MTcsImV4cCI6MTc5NjQ"
+      }
+    },
+    {
+      "step": "plan purchase (MOCK payment): Address Fill + Address Intelligence",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": "{\"plan\":\"growth\",\"duration_days\":90,\"products\":[{\"code\":\"ADDRESS_FILL\",\"active\":true,\"reason\":\"active\",\"valid_until\":\"2027-03-05T10:18:37.639759Z\",\"days_left\":89},{\"code\":\"ADDRESS_INTELLIGENCE\",\"active\":true,\"reason\":\"active\",\"valid_until\":\"2027-03-05T10:18:37.653340Z\",\"days_left\":89}]}"
+      }
+    },
+    {
+      "step": "Connect redirects the merchant to the Zipsip consent screen",
+      "ok": true,
+      "detail": {
+        "captured": [
+          "http://localhost:4200/checkout/connect?connect_request_id=01a245b6-7f34-77ce-86eb-a3be508bd2e3"
+        ]
+      }
+    },
+    {
+      "step": "merchant approves the store",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": "{\"redirect_to\":\"http://localhost:18180/wp-admin/admin.php?page=zipsip&code=zki_03ActZPEwcEggLoDJDyxvqjVE882GBSscajsF2U&state=VJ0CM9iXHrJpaCPeSbDMLgpecX_4dfmtw4YxHZVdBCc\"}"
+      }
+    },
+    {
+      "step": "store connected (code exchanged server-side)",
+      "ok": true
+    },
+    {
+      "step": "merchant enables Address Fill and Address Intelligence for the store",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": "{\"store_id\":\"01a244b6-b1c1-7fed-86b5-efb31b1f6fff\",\"environment\":\"sandbox\",\"revision\":114,\"etag\":\"W/\\\"cv-114\\\"\",\"connection_status\":\"connected\",\"fallback_policy\":\"allow_all_methods\",\"min_plugin_version\":\"0.1.0\",\"upgrade_required\":false,\"supported_capabilities\":{\"hpos\":true,\"checkout_blocks\":true,\"cl"
+      }
+    },
+    {
+      "step": "integration test passes (existing activation flow, checkout_unaffected)",
+      "ok": true
+    },
+    {
+      "step": "admin: feature switches available for purchased + enabled modules",
+      "ok": true
+    },
+    {
+      "step": "admin: checkout type detected as Checkout block",
+      "ok": true
+    },
+    {
+      "step": "preview: shop manager sees Zipsip Checkout with a preview banner",
+      "ok": true
+    },
+    {
+      "step": "preview does not change the customer checkout",
+      "ok": true
+    },
+    {
+      "step": "merchant enables Zipsip Checkout",
+      "ok": true
+    },
+    {
+      "step": "customer gets Zipsip Checkout on the same checkout URL (no redirect)",
+      "ok": true
+    },
+    {
+      "step": "checkout block scripts are not loaded alongside it",
+      "ok": true
+    },
+    {
+      "step": "Address Fill (OTP) and Address Risk available in Zipsip Checkout",
+      "ok": true
+    },
+    {
+      "step": "shipping rates from WooCommerce zones shown after the PIN code",
+      "ok": true,
+      "detail": {
+        "rates": [
+          "Standard delivery\n\u20b950.00",
+          "Express delivery\n\u20b9120.00"
+        ]
+      }
+    },
+    {
+      "step": "totals: (499 + 50) + 18% GST = 647.82",
+      "ok": true,
+      "detail": {
+        "ui": 647.82
+      }
+    },
+    {
+      "step": "switching to Express recalculates server-side: (499 + 120) \u00d7 1.18 = 730.42",
+      "ok": true,
+      "detail": {
+        "ui": 730.42
+      }
+    },
+    {
+      "step": "payment methods = merchant's enabled WooCommerce gateways",
+      "ok": true,
+      "detail": {
+        "ids": [
+          "bacs",
+          "cod"
+        ]
+      }
+    },
+    {
+      "step": "COD order created by WooCommerce",
+      "ok": true,
+      "detail": {
+        "order": {
+          "status": "processing",
+          "total": "647.82",
+          "payment_method": "cod",
+          "shipping_total": "50",
+          "discount_total": "0",
+          "total_tax": "98.82",
+          "customer_id": 0,
+          "billing_phone": "+919876543210",
+          "shipping_postcode": "400001",
+          "shipping_address_2": "Marine Drive, Landmark: Near Churchgate",
+          "coupons": [],
+          "items": [
+            {
+              "name": "Test Product",
+              "qty": 1,
+              "total": "499",
+              "variation_id": 0
+            }
+          ],
+          "created_via": "store-api",
+          "hpos": true
+        }
+      }
+    },
+    {
+      "step": "order total recalculated by WooCommerce equals what the customer saw",
+      "ok": true,
+      "detail": {
+        "order_total": "647.82",
+        "ui": 647.82
+      }
+    },
+    {
+      "step": "order stored with phone +91, PIN and landmark",
+      "ok": true,
+      "detail": {
+        "order": {
+          "status": "processing",
+          "total": "647.82",
+          "payment_method": "cod",
+          "shipping_total": "50",
+          "discount_total": "0",
+          "total_tax": "98.82",
+          "customer_id": 0,
+          "billing_phone": "+919876543210",
+          "shipping_postcode": "400001",
+          "shipping_address_2": "Marine Drive, Landmark: Near Churchgate",
+          "coupons": [],
+          "items": [
+            {
+              "name": "Test Product",
+              "qty": 1,
+              "total": "499",
+              "variation_id": 0
+            }
+          ],
+          "created_via": "store-api",
+          "hpos": true
+        }
+      }
+    },
+    {
+      "step": "HPOS order storage in use",
+      "ok": true
+    },
+    {
+      "step": "exactly one order created",
+      "ok": true
+    },
+    {
+      "step": "variation shown in the order summary",
+      "ok": true,
+      "detail": {
+        "meta": "Size: M"
+      }
+    },
+    {
+      "step": "quantity change applied through the Store API",
+      "ok": true
+    },
+    {
+      "step": "coupon + quantity + tax: (1498 \u2212 10%) + 50, \u00d71.18 = 1649.88",
+      "ok": true,
+      "detail": {
+        "ui": 1649.88
+      }
+    },
+    {
+      "step": "invalid coupon rejected inline (WooCommerce message)",
+      "ok": true
+    },
+    {
+      "step": "bank-transfer order: coupon, variation and totals stored by WooCommerce",
+      "ok": true,
+      "detail": {
+        "order": {
+          "status": "on-hold",
+          "total": "1649.88",
+          "payment_method": "bacs",
+          "shipping_total": "50",
+          "discount_total": "149.8",
+          "total_tax": "251.68",
+          "customer_id": 0,
+          "billing_phone": "+919123456780",
+          "shipping_postcode": "560001",
+          "shipping_address_2": "MG Road, Landmark: Near Churchgate",
+          "coupons": [
+            "test10"
+          ],
+          "items": [
+            {
+              "name": "Test Tee - M",
+              "qty": 2,
+              "total": "1348.2",
+              "variation_id": 248
+            }
+          ],
+          "created_via": "store-api",
+          "hpos": true
+        }
+      }
+    },
+    {
+      "step": "[mocked gateway] declined payment: customer stays on checkout with the gateway's message",
+      "ok": true,
+      "detail": {
+        "message": "Card declined by the E2E test gateway."
+      }
+    },
+    {
+      "step": "[mocked gateway] place button usable again after a failure",
+      "ok": true
+    },
+    {
+      "step": "retry with another method completes; WooCommerce reused the same order (no duplicate)",
+      "ok": true,
+      "detail": {
+        "orders_added": 1
+      }
+    },
+    {
+      "step": "online method shows the payable amount on the button",
+      "ok": true
+    },
+    {
+      "step": "[mocked gateway] redirect gateway hands off to its WooCommerce order-pay page (Razorpay-style flow kept)",
+      "ok": true,
+      "detail": {
+        "url": "http://localhost:18180/checkout/order-pay/380/?key=wc_order_dgvaJwZ6QRgqu"
+      }
+    },
+    {
+      "step": "inline validation blocks an invalid mobile and empty address",
+      "ok": true
+    },
+    {
+      "step": "rapid double submit creates exactly one order",
+      "ok": true
+    },
+    {
+      "step": "checkout opens with an empty mobile number and address",
+      "ok": true
+    },
+    {
+      "step": "10 digits send the code automatically (no button), six code boxes shown",
+      "ok": true
+    },
+    {
+      "step": "full code verifies by itself (mock SMS inbox)",
+      "ok": true
+    },
+    {
+      "step": "order records Address Fill usage and the address was saved with consent",
+      "ok": true,
+      "detail": {
+        "meta": "manual+saved"
+      }
+    },
+    {
+      "step": "same device: saved addresses offered as a dropdown without a new code",
+      "ok": true
+    },
+    {
+      "step": "choosing a saved address fills the delivery form",
+      "ok": true
+    },
+    {
+      "step": "'new address' clears the form and offers to save it",
+      "ok": true
+    },
+    {
+      "step": "order placed from the saved address (source 'saved')",
+      "ok": true,
+      "detail": {
+        "meta": "saved"
+      }
+    },
+    {
+      "step": "cooldown countdown shown",
+      "ok": null,
+      "detail": {
+        "text": "Sending a new code in 22s\u2026"
+      }
+    },
+    {
+      "step": "another device: code first, then the same saved addresses",
+      "ok": true
+    },
+    {
+      "step": "Address Risk panel shown",
+      "ok": null,
+      "detail": {
+        "text": "Address check\n\nThe city does not match the districts or post offices recorded for this PIN code.\nThis field contains placeholder text, not an address."
+      }
+    },
+    {
+      "step": "registered customer order is linked to the account",
+      "ok": true
+    },
+    {
+      "step": "COD switched off: not offered",
+      "ok": true,
+      "detail": {
+        "ids": [
+          "bacs"
+        ]
+      }
+    },
+    {
+      "step": "tampered request paying by COD is rejected by WooCommerce (server-side)",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "code": "woocommerce_rest_checkout_payment_method_disabled"
+      }
+    },
+    {
+      "step": "07-mobile-390: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "step": "07-mobile-390: order summary collapsed behind a toggle showing the total",
+      "ok": true
+    },
+    {
+      "step": "order placed on a mobile viewport",
+      "ok": true
+    },
+    {
+      "step": "08-tablet-768: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "step": "08-tablet-768: order summary collapsed behind a toggle showing the total",
+      "ok": true
+    },
+    {
+      "step": "admin: checkout type detected as Classic",
+      "ok": true
+    },
+    {
+      "step": "Classic page: Zipsip Checkout replaces the shortcode form",
+      "ok": true
+    },
+    {
+      "step": "Classic page: COD order placed",
+      "ok": true
+    },
+    {
+      "step": "?zipsip_native=1 gives the native classic checkout",
+      "ok": true
+    },
+    {
+      "step": "incompatible checkout page: admin notice explains why the native checkout is kept",
+      "ok": true
+    },
+    {
+      "step": "incompatible checkout page: Zipsip Checkout not injected",
+      "ok": true
+    },
+    {
+      "step": "Zipsip down: the automatic code request shows a friendly message and the form stays usable",
+      "ok": true
+    },
+    {
+      "step": "Zipsip down: order still placed (fail-open)",
+      "ok": true
+    },
+    {
+      "step": "Restore default: native block checkout is back",
+      "ok": true
+    },
+    {
+      "step": "deactivation: native checkout restored",
+      "ok": true
+    },
+    {
+      "step": "reactivation does not re-enable Zipsip Checkout by itself",
+      "ok": true
+    },
+    {
+      "step": "native checkout regression: Address Fill widget container present",
+      "ok": null,
+      "detail": {
+        "present": true
+      }
+    }
+  ],
+  "environment": {
+    "wordpress": "7.1.5",
+    "woocommerce": "11.3.1",
+    "theme": "twentytwentyfive"
+  },
+  "mocked": [
+    "merchant plan purchase (BSC_MOCK_PAYMENTS)",
+    "OTP SMS delivery (dev inbox)",
+    "two test payment gateways (decline; hosted redirect to order-pay) standing in for a real gateway"
+  ],
+  "not_covered": [
+    "real online payment gateway (no test credentials configured)",
+    "payment failure/retry on a real gateway"
+  ]
+}

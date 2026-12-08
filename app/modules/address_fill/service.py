@@ -75,6 +75,14 @@ class AddressVault:
             city=row.city or "", state_code=row.state_code, pincode=row.pincode or "", country=row.country, last_used_at=row.last_used_at,
         )
 
+    def listing(self, row: CustomerAddress) -> AddressPreview:
+        """Preview plus the full address, for the verified customer's own list at checkout."""
+        d = self.decrypt(row)
+        return self.preview(row).model_copy(update={
+            "name": " ".join(p for p in (d["first_name"], d["last_name"]) if p) or None, "line1": d["line1"],
+            "line2": d["line2"], "landmark": d["landmark"], "state_name": IN_STATES.get(row.state_code or ""),
+        })
+
     def full(self, row: CustomerAddress) -> AddressFull:
         d = self.decrypt(row)
         return AddressFull(

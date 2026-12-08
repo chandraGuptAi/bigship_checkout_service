@@ -6,7 +6,7 @@
  * clone, migrated copy), the UID is regenerated and credentials are dropped. A copy can never reuse the original's
  * connection without re-authorisation.
  *
- * @package ZipSip
+ * @package Zipsip
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -44,7 +44,7 @@ final class ZipSip_Installation {
 				'registered' => false,
 			)
 		);
-		ZipSip_Store::notice( 'warning', __( 'This site URL changed (for example a staging copy). ZipSip credentials were removed from this copy; connect it separately if needed.', 'zipsip' ) );
+		ZipSip_Store::notice( 'warning', __( 'This site URL changed (for example a staging copy). Zipsip credentials were removed from this copy; connect it separately if needed.', 'zipsip' ) );
 		return true;
 	}
 

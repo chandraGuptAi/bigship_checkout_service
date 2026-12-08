@@ -67,7 +67,7 @@ class CustomerAddress(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
 
 class AddressConfirmation(UUIDPrimaryKeyMixin, Base):
-    """The customer-confirmed address source for one checkout. PII-free: references and outcome only."""
+    """The customer-confirmed address source for one checkout: outcome, order number and an encrypted, expiring address snapshot."""
 
     __tablename__ = "address_confirmations"
     __table_args__ = (
@@ -86,5 +86,9 @@ class AddressConfirmation(UUIDPrimaryKeyMixin, Base):
     validation_status: Mapped[str] = mapped_column(String(16), nullable=False)
     issue_codes: Mapped[str | None] = mapped_column(String(256))  # comma-separated codes, never values
     provider_status: Mapped[str] = mapped_column(String(24), nullable=False, default="unavailable")
+    order_ref: Mapped[str | None] = mapped_column(String(64))  # the store's order number, for the seller
+    # The confirmed address (encrypted), so the seller sees which address the order used; cleared after expiry.
+    address_snapshot_enc: Mapped[str | None] = mapped_column(Text)
+    snapshot_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("now()"))

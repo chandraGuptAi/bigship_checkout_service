@@ -8,10 +8,13 @@ job (dependency direction: address_fill -> consent).
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
+import json
+from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Depends, Response
-from sqlalchemy import select
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, Response
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import Container, ContainerDep, SessionDep
@@ -22,6 +25,8 @@ from app.modules.address_fill.assist import IN_STATES, assess
 from app.modules.address_fill.interfaces import ProviderAddress
 from app.modules.address_fill.models import AddressConfirmation
 from app.modules.address_fill.schemas import (
+    ActivityItem,
+    ActivityOut,
     AddressFull,
     AddressListOut,
     AddressPreview,
@@ -48,9 +53,23 @@ from app.modules.customer_identity.dependencies import CustomerDep, OptionalCust
 from app.modules.customer_identity.interfaces import CustomerSession
 from app.modules.entitlement.dependencies import require_product
 from app.modules.entitlement.usage import UsageMeter
+from app.modules.merchant.dependencies import MerchantDep
+from app.modules.store.models import Store
 
 router = APIRouter(prefix="/address-fill", tags=["address-fill"], dependencies=[Depends(require_product("ADDRESS_FILL"))])
+# Merchant console (seller login, not a store token): what happened at checkout, without any customer data.
+merchant_router = APIRouter(prefix="/address-fill", tags=["address-fill"])
 consent_router = APIRouter(prefix="/consents", tags=["address-fill"], dependencies=[Depends(require_product("ADDRESS_FILL"))])
+
+
+def confirmation_context(confirmation_id: uuid.UUID) -> str:
+    return f"address_confirmations.address_snapshot_enc|{confirmation_id}"
+
+
+def _confirmed_address(c: Container, row: AddressConfirmation) -> dict[str, str] | None:
+    if not row.address_snapshot_enc or (row.snapshot_expires_at and row.snapshot_expires_at <= datetime.now(UTC)):
+        return None
+    return json.loads(c.cipher.decrypt(row.address_snapshot_enc, context=confirmation_context(row.id)))
 
 
 def _vault(session: AsyncSession, c: Container) -> AddressVault:
@@ -102,13 +121,13 @@ async def _assess_with_provider(c: Container, address: dict[str, str | None], id
 # --------------------------------------------------------------------------------------------------- vault
 
 
-@router.get("/addresses", response_model=AddressListOut, summary="Eligible saved addresses (masked) for this customer at this store")
+@router.get("/addresses", response_model=AddressListOut, summary="Eligible saved addresses for this verified customer at this store")
 async def list_addresses(customer: CustomerDep, session: SessionDep, c: ContainerDep) -> AddressListOut:
     await _require_retrieval(session, customer.store_id)
     vault = _vault(session, c)
     rows = await vault.eligible(customer)
     consent = await ConsentService(session).active(customer_id=customer.customer_id, store_id=customer.store_id)
-    return AddressListOut(items=[vault.preview(r) for r in rows], max_addresses=c.settings.max_saved_addresses,
+    return AddressListOut(items=[vault.listing(r) for r in rows], max_addresses=c.settings.max_saved_addresses,
                           consent=_consent_out(consent), current_notice_version=c.settings.address_save_notice_version)
 
 
@@ -206,7 +225,12 @@ async def confirm(body: ConfirmIn, principal: StoreDep, customer: OptionalCustom
     row.issue_codes = ",".join(sorted({i.code for i in validation.issues}))[:256] or None
     row.provider_status = validation.provider_status
     row.updated_at = datetime.now(UTC)
+    if body.order_ref:
+        row.order_ref = body.order_ref
     await session.flush()
+    snapshot = {k: v for k, v in body.address.model_dump(exclude={"label", "country"}).items() if v}
+    row.address_snapshot_enc = c.cipher.encrypt(json.dumps(snapshot), context=confirmation_context(row.id))
+    row.snapshot_expires_at = row.updated_at + timedelta(days=c.settings.address_assessment_snapshot_days)
     await UsageMeter(session).record(principal, product="ADDRESS_FILL", metric="address_confirmation", idempotency_key=f"address_confirmation:{checkout_ref}")
     return ConfirmOut(confirmation_id=row.id, source=row.source, validation=validation)
 
@@ -245,3 +269,33 @@ async def revoke_consent(consent_id: uuid.UUID, customer: CustomerDep, principal
     ))
     return RevokeConsentOut(consent_id=consent_id, addresses_erased=erased)
 
+
+
+# ----------------------------------------------------------------------------------------------- merchant
+
+
+@merchant_router.get("/activity", response_model=ActivityOut, summary="Recent checkouts that used Address Fill, with the order number and the address the order used (merchant)")
+async def activity(
+    principal: MerchantDep, session: SessionDep, c: ContainerDep, store_id: uuid.UUID | None = None, source: str | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20, offset: Annotated[int, Query(ge=0)] = 0,
+) -> ActivityOut:
+    where = [AddressConfirmation.merchant_id == principal.merchant_id]
+    if store_id is not None:
+        where.append(AddressConfirmation.store_id == store_id)
+    by_source = {k: int(n) for k, n in (await session.execute(
+        select(AddressConfirmation.source, func.count()).where(*where).group_by(AddressConfirmation.source))).all()}
+    by_quality = {k: int(n) for k, n in (await session.execute(
+        select(AddressConfirmation.validation_status, func.count()).where(*where).group_by(AddressConfirmation.validation_status))).all()}
+    if source is not None:
+        where.append(AddressConfirmation.source == source)
+    total = int(await session.scalar(select(func.count()).select_from(AddressConfirmation).where(*where)) or 0)
+    rows = (await session.execute(
+        select(AddressConfirmation, Store.display_name, Store.site_url).join(Store, Store.id == AddressConfirmation.store_id)
+        .where(*where).order_by(AddressConfirmation.created_at.desc()).limit(limit).offset(offset)
+    )).all()
+    items = [ActivityItem(
+        id=r.id, created_at=r.created_at, store_id=r.store_id, store_name=name or url, source=r.source,
+        validation_status=r.validation_status, issues=[i for i in (r.issue_codes or "").split(",") if i],
+        returning_customer=r.customer_id is not None, order_ref=r.order_ref, address=_confirmed_address(c, r),
+    ) for r, name, url in rows]
+    return ActivityOut(items=items, total=total, by_source=by_source, by_quality=by_quality)
