@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Zipsip
  * Plugin URI:        https://bigship.in/
- * Description:       Connects your WooCommerce store to Zipsip, enabling Address Fill through phone-based verification, retrieval of previously saved customer addresses and automatic checkout autofill. Also includes Address Risk, which uses AI to assess address quality, identify potential issues and provide actionable insights for merchant review, and an optional Zipsip-branded checkout that the merchant can switch on in place of the standard WooCommerce checkout.
- * Version:           0.6.0
+ * Description:       Connects your WooCommerce store to Zipsip, bringing smarter checkout and address management capabilities to your store. Currently featuring Address Fill for phone-based verification, saved address retrieval and automatic checkout autofill, and Address Risk for AI-powered address quality assessment and identification of potential delivery issues.
+ * Version:           0.6.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ZIPSIP_VERSION', '0.6.0' );
+define( 'ZIPSIP_VERSION', '0.6.1' );
 define( 'ZIPSIP_FILE', __FILE__ );
 define( 'ZIPSIP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ZIPSIP_MIN_PHP', '7.4' );

@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ZIPSIP_DEFAULT_API_BASE', 'https://voiceai.bigship.direct:8200/api/checkout/v1' );
+define( 'ZIPSIP_DEFAULT_API_BASE', 'https://zipsipapi.bigship.direct/api/checkout/v1' );
 // Extra hosts the merchant's browser may be sent to for approval (the Zipsip console), comma-separated. The API host
 // is always allowed.
 define( 'ZIPSIP_DEFAULT_CONNECT_HOSTS', 'zipsip.bigship.direct' );

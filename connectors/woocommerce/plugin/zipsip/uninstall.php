@@ -12,7 +12,7 @@ require_once __DIR__ . '/includes/core/class-store.php';
 require_once __DIR__ . '/includes/api/class-api-client.php';
 
 if ( ! defined( 'ZIPSIP_VERSION' ) ) {
-	define( 'ZIPSIP_VERSION', '0.6.0' );
+	define( 'ZIPSIP_VERSION', '0.6.1' );
 }
 if ( ZipSip_Store::is_connected() ) {
 	ZipSip_Api_Client::request( 'POST', '/connect/revoke', null, array( 'timeout' => 5 ) );
