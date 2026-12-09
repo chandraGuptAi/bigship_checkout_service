@@ -301,7 +301,7 @@ final class ZipSip_Admin {
 						<?php
 						self::feature_toggle( 'zsc_address_fill', __( 'Address Autofill (saved addresses)', 'zipsip' ), ! empty( $s['address_fill'] ), $af_ok, $not_on );
 						self::feature_toggle( 'zsc_otp', __( 'Mobile OTP verification (optional for the customer; needed for saved addresses)', 'zipsip' ), ! empty( $s['otp'] ), $af_ok, __( 'Part of Address Fill.', 'zipsip' ) . ' ' . $not_on );
-						self::feature_toggle( 'zsc_address_risk', __( 'Address Intelligence (quality check and correction suggestions)', 'zipsip' ), ! empty( $s['address_risk'] ), $ai_ok, $not_on );
+						self::feature_toggle( 'zsc_address_risk', __( 'Address Risk (quality check and correction suggestions)', 'zipsip' ), ! empty( $s['address_risk'] ), $ai_ok, $not_on );
 						?>
 					</p>
 					<h4><?php esc_html_e( 'Payments', 'zipsip' ); ?></h4>

@@ -8,6 +8,7 @@ EXPECTED_ROUTES = {
     ("GET", "/health/ready"),
     # Phase 2: platform and plugin management
     ("GET", f"{V1}/merchants/me"),
+    ("GET", f"{V1}/merchants/me/profile"),
     ("GET", f"{V1}/stores"),
     ("GET", f"{V1}/stores/{{store_id}}"),
     ("POST", f"{V1}/stores/{{store_id}}/disconnect"),

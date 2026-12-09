@@ -19,6 +19,18 @@ class MerchantIdentity:
     roles: frozenset[str] = field(default_factory=frozenset)
 
 
+@dataclass(frozen=True, slots=True)
+class MerchantProfile:
+    """The person behind a merchant token, as the identity provider describes them. Personal data: never logged or cached."""
+
+    first_name: str | None = None
+    last_name: str | None = None
+    email: str | None = None
+    mobile: str | None = None
+    business_name: str | None = None
+    website: str | None = None
+
+
 class InvalidMerchantCredentials(Exception):
     """The token is not valid for any merchant."""
 
@@ -31,3 +43,5 @@ class IdentityProvider(Protocol):
     name: str
 
     async def verify(self, token: str) -> MerchantIdentity: ...
+
+    async def profile(self, token: str) -> MerchantProfile: ...

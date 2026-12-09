@@ -21,6 +21,7 @@ from app.modules.merchant.interfaces import (
     IdentityUnavailable,
     InvalidMerchantCredentials,
     MerchantIdentity,
+    MerchantProfile,
 )
 
 _MOCK_RE = re.compile(r"^mock-merchant:([A-Za-z0-9_-]{2,64})(?::([a-z_,]{1,128}))?$")
@@ -49,6 +50,32 @@ class MockIdentityProvider:
             roles=roles,
         )
 
+    async def profile(self, token: str) -> MerchantProfile:
+        ref = (await self.verify(token)).bigship_merchant_ref
+        return MerchantProfile(first_name="Mock", last_name=f"User {ref}", email=f"{ref.lower()}@example.test",
+                               mobile="9000000000", business_name=f"Mock Merchant {ref}")
+
+
+def _text(profile: dict[str, Any], *keys: str) -> str | None:
+    """First non-empty value among ``keys`` (BigShip fills either the personal or the company field)."""
+    for k in keys:
+        v = profile.get(k)
+        if v is not None and str(v).strip() and str(v).strip().lower() not in ("null", "none"):
+            return str(v).strip()
+    return None
+
+
+def profile_from_bigship(data: dict[str, Any]) -> MerchantProfile:
+    """Map BigShip ``data.user_profile_data`` (same fields Ai_Box_Service reads) to a :class:`MerchantProfile`."""
+    return MerchantProfile(
+        first_name=_text(data, "first_name", "firstName"),
+        last_name=_text(data, "last_name", "lastName"),
+        email=_text(data, "email_id", "EmailID", "email", "company_email_id"),
+        mobile=_text(data, "mobile_no", "mobileNumber", "mobile", "company_mobile_no"),
+        business_name=_text(data, "company_name", "business_name"),
+        website=_text(data, "company_website_url", "website"),
+    )
+
 
 class BigShipSanctumIdentityProvider:
     name = "bigship"
@@ -57,7 +84,7 @@ class BigShipSanctumIdentityProvider:
         self._base = base_url.rstrip("/")
         self._timeout = httpx.Timeout(timeout_s, connect=min(2.0, timeout_s))
 
-    async def verify(self, token: str) -> MerchantIdentity:
+    async def _user_profile(self, token: str) -> dict[str, Any]:
         if not token or len(token) > 512:
             raise InvalidMerchantCredentials()
         try:
@@ -73,9 +100,18 @@ class BigShipSanctumIdentityProvider:
         if r.status_code != 200:
             raise IdentityUnavailable()
         try:
-            data: dict[str, Any] = r.json()["data"]["user_profile_data"]
-            cust_id = str(data["cust_id"])
+            data = r.json()["data"]["user_profile_data"]
+            if not isinstance(data, dict):
+                raise TypeError("user_profile_data")
         except (ValueError, KeyError, TypeError) as exc:
+            raise IdentityUnavailable() from exc
+        return data
+
+    async def verify(self, token: str) -> MerchantIdentity:
+        data = await self._user_profile(token)
+        try:
+            cust_id = str(data["cust_id"])
+        except KeyError as exc:
             raise IdentityUnavailable() from exc
         return MerchantIdentity(
             provider="bigship",
@@ -84,6 +120,9 @@ class BigShipSanctumIdentityProvider:
             display_name=None,
             roles=frozenset({"owner"}),
         )
+
+    async def profile(self, token: str) -> MerchantProfile:
+        return profile_from_bigship(await self._user_profile(token))
 
 
 SESSION_AUDIENCE = "merchant-session"
@@ -117,6 +156,10 @@ class LocalAwareIdentityProvider:
                 roles=frozenset({"owner"}),
             )
         return await self._inner.verify(token)
+
+    async def profile(self, token: str) -> MerchantProfile:
+        """Profiles of this service's own accounts are read from ``merchant_accounts`` by the caller, not here."""
+        return await self._inner.profile(token)
 
 
 def build_identity_provider(settings: Settings) -> IdentityProvider:

@@ -105,3 +105,24 @@ async def test_signup_account_buys_plan_on_its_own_merchant(harness: Harness, ow
         phantom = (await c.execute(text("SELECT count(*) FROM merchants WHERE identity_provider='mock' AND bigship_merchant_ref=:r"),
                                    {"r": j["merchant"]["bigship_merchant_ref"]})).scalar()
     assert phantom == 0
+
+
+async def test_profile_api_for_own_account_and_bigship_account(harness: Harness) -> None:
+    b = body()
+    j = (await harness.c.post(f"{V1}/auth/signup", json=b)).json()
+    r = await harness.c.get(f"{V1}/merchants/me/profile", headers={"Authorization": f"Bearer {j['access_token']}"})
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
+    p = r.json()
+    assert p["account_type"] == "local" and p["full_name"] == "Asha Rao" and p["business_name"] == "Asha Fashions"
+    assert p["email"] == str(b["email"]).lower() and p["mobile"] == b["mobile"] and p["website"] == "https://ashafashions.in"
+    assert p["user_id"] == j["merchant"]["bigship_merchant_ref"]
+
+    # BigShip-type account (mock identity provider here): profile comes from the provider, not from the database.
+    ref = f"PF{uuid.uuid4().hex[:6].upper()}"
+    r = await harness.c.get(f"{V1}/merchants/me/profile", headers={"Authorization": f"Bearer mock-merchant:{ref}"})
+    assert r.status_code == 200, r.text
+    p = r.json()
+    assert p["account_type"] == "mock" and p["user_id"] == ref and p["full_name"] == f"Mock User {ref}"
+    assert p["email"] == f"{ref.lower()}@example.test" and p["business_name"] == f"Mock Merchant {ref}"
+
+    assert (await harness.c.get(f"{V1}/merchants/me/profile")).status_code == 401

@@ -50,6 +50,11 @@ final class ZipSip_Address_Intelligence {
 		if ( is_admin() && ZipSip_Store::is_connected() && in_array( 'ADDRESS_INTELLIGENCE', ZipSip_Modules::IMPLEMENTED, true ) ) {
 			add_action( 'add_meta_boxes', array( __CLASS__, 'register_meta_box' ), 10, 2 );
 			add_action( 'admin_post_' . self::ADMIN_ACTION, array( __CLASS__, 'handle_admin_action' ) );
+			// WooCommerce → Orders list: "Address Risk Score" column (HPOS and legacy post-based orders).
+			add_filter( 'manage_woocommerce_page_wc-orders_columns', array( __CLASS__, 'add_orders_column' ) );
+			add_action( 'manage_woocommerce_page_wc-orders_custom_column', array( __CLASS__, 'render_orders_column' ), 10, 2 );
+			add_filter( 'manage_edit-shop_order_columns', array( __CLASS__, 'add_orders_column' ) );
+			add_action( 'manage_shop_order_posts_custom_column', array( __CLASS__, 'render_orders_column' ), 10, 2 );
 		}
 		if ( ! self::is_available() || get_transient( self::BACKOFF ) ) {
 			return;
@@ -446,8 +451,45 @@ final class ZipSip_Address_Intelligence {
 			$screens[] = wc_get_page_screen_id( 'shop-order' );
 		}
 		foreach ( array_unique( $screens ) as $screen ) {
-			add_meta_box( 'zipsip-ai-order', __( 'Zipsip address quality', 'zipsip' ), array( __CLASS__, 'render_meta_box' ), $screen, 'normal', 'default' );
+			add_meta_box( 'zipsip-ai-order', __( 'Zipsip Address Risk Score', 'zipsip' ), array( __CLASS__, 'render_meta_box' ), $screen, 'normal', 'default' );
 		}
+	}
+
+	/** Adds the Address Risk Score column to the orders list, after the order status. */
+	public static function add_orders_column( $columns ) {
+		$out = array();
+		foreach ( $columns as $key => $name ) {
+			$out[ $key ] = $name;
+			if ( 'order_status' === $key ) {
+				$out['zipsip_address_risk'] = __( 'Address Risk Score', 'zipsip' );
+			}
+		}
+		if ( ! isset( $out['zipsip_address_risk'] ) ) {
+			$out['zipsip_address_risk'] = __( 'Address Risk Score', 'zipsip' );
+		}
+		return $out;
+	}
+
+	/** Prints the stored score (no remote call): "92 · High quality", or a dash when the order was never assessed. */
+	public static function render_orders_column( $column, $post_or_order ) {
+		if ( 'zipsip_address_risk' !== $column ) {
+			return;
+		}
+		$order = $post_or_order instanceof WC_Order ? $post_or_order : wc_get_order( $post_or_order );
+		$m     = $order ? $order->get_meta( self::META ) : null;
+		if ( ! is_array( $m ) || ! isset( $m['score'] ) || null === $m['score'] ) {
+			echo '<span aria-hidden="true">–</span>';
+			return;
+		}
+		$status = strtoupper( (string) ( isset( $m['status'] ) ? $m['status'] : '' ) );
+		$colors = array( 'HIGH_QUALITY' => '#17935a', 'NEEDS_ATTENTION' => '#b26a00', 'INCOMPLETE' => '#c62828' );
+		$color  = isset( $colors[ $status ] ) ? $colors[ $status ] : '#646970';
+		printf(
+			'<b style="color:%1$s">%2$d</b> <small style="color:%1$s">%3$s</small>',
+			esc_attr( $color ),
+			(int) $m['score'],
+			esc_html( '' !== $status ? self::label( $status ) : '' )
+		);
 	}
 
 	private static function label( $status ) {
