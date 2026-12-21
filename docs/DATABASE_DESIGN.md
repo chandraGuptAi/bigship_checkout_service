@@ -254,3 +254,16 @@ merchant-scoped while cross-merchant sharing is disabled (ARCHITECTURE ADR-010).
 | `usage_counters` | entitlement | PK `(merchant_id, product_code, environment, metric, period_key)`; atomic conditional upsert |
 
 `products.ADDRESS_FILL.implementation_status` is `available` from `0005` onwards. Retention jobs: `app/workers/customer_data.py`.
+
+## 11. Schema cleanup (migration `0012`)
+
+Three tables were dropped because they duplicated state held elsewhere. The rows for them in §8 and §10 are historical.
+
+| Dropped | Why | Where the information lives now |
+|---|---|---|
+| `address_scoring_rules` | Second copy of the rule sets in `address_intelligence/rules.py`; only used as an FK target, so every new version had to be released twice | `rules.py` (`RULES`), validated at startup; `address_assessments.rule_version` is a plain column |
+| `plugin_heartbeats` | Insert-only history nothing read; grew one row per heartbeat per store with no retention | Latest heartbeat on `plugin_installations` (`last_heartbeat_at`, `operational_status`, `config_revision`, `last_sync_at`, `last_error_code`, capabilities) and `stores.last_heartbeat_at` |
+| `entitlements` | Every product was assigned on connect and nothing unassigned, so `assigned` was always true | Access is computed from `subscriptions`, store/installation state and `module_configurations` (per-store enable switch). The API still returns `assigned: true` for compatibility |
+
+`0012` downgrade recreates the three tables with RLS, re-seeds rule set `1.0.0` and restores one assignment per store and product.
+Heartbeat history is not restored.

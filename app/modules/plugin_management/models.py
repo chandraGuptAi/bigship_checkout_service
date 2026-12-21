@@ -29,6 +29,8 @@ RELEASE_CHANNELS = ("stable", "beta", "dev")
 RELEASE_STATUSES = ("draft", "published", "yanked")
 DOWNLOAD_PURPOSES = ("merchant_download", "update")
 OPERATIONAL_STATUSES = ("ok", "degraded", "error")
+# Store platforms a connector can run on (same values as app.modules.store.models.PLATFORMS).
+CONNECTOR_PLATFORMS = ("woocommerce", "bagisto", "laravel", "php")
 _BOUND_STATES = "('REGISTERED', 'PENDING_AUTHORIZATION', 'DISCONNECTED')"
 
 
@@ -74,6 +76,7 @@ class PluginInstallation(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             "previous_status IS NULL OR " + check_in("previous_status", INSTALLATION_STATES), name="previous_status"
         ),
         CheckConstraint(check_in("environment", ("sandbox", "production")), name="environment"),
+        CheckConstraint(check_in("platform", CONNECTOR_PLATFORMS), name="platform"),
         # Lifecycle constraint: every state past authorisation must be bound to a merchant and store.
         CheckConstraint(
             f"status IN {_BOUND_STATES} OR (merchant_id IS NOT NULL AND store_id IS NOT NULL)", name="bound_when_authorized"
@@ -94,6 +97,9 @@ class PluginInstallation(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="REGISTERED")
     previous_status: Mapped[str | None] = mapped_column(String(32))
     plugin_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    platform: Mapped[str] = mapped_column(String(16), nullable=False, default="woocommerce", server_default=text("'woocommerce'"))
+    # Version of the store software for non-WordPress platforms (e.g. Bagisto "2.4.1"). WordPress uses wp_version/wc_version.
+    platform_version: Mapped[str | None] = mapped_column(String(16))
     wp_version: Mapped[str | None] = mapped_column(String(16))
     wc_version: Mapped[str | None] = mapped_column(String(16))
     php_version: Mapped[str | None] = mapped_column(String(16))
@@ -131,27 +137,3 @@ class PluginDownload(UUIDPrimaryKeyMixin, Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ip_hash: Mapped[str | None] = mapped_column(String(64))
-
-
-class PluginHeartbeat(UUIDPrimaryKeyMixin, Base):
-    """PII-free connector health report. Never contains customer, order or unrelated site data."""
-
-    __tablename__ = "plugin_heartbeats"
-    __table_args__ = (
-        Index("ix_plugin_heartbeats_installation_id_received_at", "installation_id", text("received_at DESC")),
-        Index("ix_plugin_heartbeats_merchant_id_received_at", "merchant_id", text("received_at DESC")),
-        CheckConstraint(check_in("operational_status", OPERATIONAL_STATUSES), name="operational_status"),
-    )
-
-    installation_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("plugin_installations.id"), nullable=False
-    )
-    merchant_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("merchants.id"), nullable=False)
-    store_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("stores.id"), nullable=False)
-    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), default=utcnow, nullable=False)
-    plugin_version: Mapped[str] = mapped_column(String(32), nullable=False)
-    config_revision: Mapped[int | None] = mapped_column(Integer)
-    operational_status: Mapped[str] = mapped_column(String(16), nullable=False)
-    capabilities: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
-    last_sync_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    error_code: Mapped[str | None] = mapped_column(String(64))

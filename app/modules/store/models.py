@@ -12,7 +12,7 @@ from sqlalchemy.types import Uuid
 from app.core.database import Base, TimestampMixin, UUIDPrimaryKeyMixin, check_in
 
 ENVIRONMENTS = ("sandbox", "production")
-PLATFORMS = ("woocommerce",)
+PLATFORMS = ("woocommerce", "bagisto", "laravel", "php")
 CONNECTION_STATUSES = ("pending", "connected", "disconnected", "suspended")
 FALLBACK_POLICIES = ("allow_all_methods",)  # the only safe default until CX Risk exists (Phase 5)
 

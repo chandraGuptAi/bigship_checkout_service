@@ -289,3 +289,33 @@ usage in the range and the current period's quota position, and how many assessm
 
 New error codes: `idempotency_key_reused` (assessment and review action), `invalid_state_transition`, `snapshot_purged`,
 `role_required`, `no_suggestions`, `outcome_already_recorded`, `precondition_failed` (stale review version).
+
+## Bagisto platform (2026-12-18)
+
+The API now serves Bagisto stores as well as WooCommerce stores. All changes are additive, and omitted fields default
+to WooCommerce:
+
+- `POST /plugins/installations` takes `platform` (`woocommerce` | `bagisto`) and `platform_version`. `wp_version` is
+  now required only for WooCommerce; validation issues are `wp_version_required` and `platform_version_required`.
+- `POST /plugins/heartbeat` takes an optional `platform_version`.
+- `POST /plugins/activation` accepts the check `bagisto_compatible`. The required set depends on the platform.
+- `POST /connect/initiate` accepts the Bagisto callback `<site>/<admin prefix>/zipsip/callback` for Bagisto
+  installations.
+- `GET /plugins/installations` items include `platform` and `platform_version`.
+- New error code: `platform_mismatch` (409).
+
+See [BAGISTO_INTEGRATION](BAGISTO_INTEGRATION.md).
+
+## Laravel and plain PHP platforms (2026-12-18)
+
+Two more platforms, additive like Bagisto. Their connectors live in the Bagisto store's repository next to the Bagisto
+plugin: `Bigship\ZipsipSdk` (framework-free PHP 8.1+) and `Bigship\ZipsipLaravel` (Laravel 10 to 12).
+
+- `platform` also takes `laravel` and `php`. Both send `platform_version`: the Laravel framework version, or for a
+  plain PHP site the PHP version.
+- `POST /plugins/activation`: `laravel` requires `php_compatible`, `laravel_compatible` and the shared checks; `php`
+  requires `php_compatible` and the shared checks. The check `laravel_compatible` is new.
+- `POST /connect/initiate` callbacks, always on the installation's own site and with no query or fragment:
+  - `laravel`: `<site>[/<up to two route prefix segments>]/zipsip/callback`
+  - `php`: `<site>[/<up to three folders>]/zipsip/callback` or `.../zipsip/callback.php`
+- Migration `0014` widens the `platform` check constraints of `stores` and `plugin_installations`.

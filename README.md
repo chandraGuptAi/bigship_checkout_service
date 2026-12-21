@@ -30,6 +30,7 @@ See [docs/PHASE_3_REPORT.md](docs/PHASE_3_REPORT.md) and [docs/IMPLEMENTATION_PL
 | [CONSENT_MANAGEMENT](docs/CONSENT_MANAGEMENT.md) | Purpose-specific, versioned, revocable consent |
 | [USAGE_METERING](docs/USAGE_METERING.md) | Idempotent usage, atomic quotas (no prices) |
 | [WOOCOMMERCE_ADDRESS_FILL](docs/WOOCOMMERCE_ADDRESS_FILL.md) | Address Fill in the plugin (Classic + Blocks) |
+| [BAGISTO_INTEGRATION](docs/BAGISTO_INTEGRATION.md) | Bagisto as a second store platform (`Bigship\Zipsip` plugin) |
 
 ## Local development
 

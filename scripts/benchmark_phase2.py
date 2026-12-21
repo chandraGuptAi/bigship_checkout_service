@@ -154,7 +154,6 @@ async def main(iterations: int) -> None:
 
     db = {
         "stores_rows": db_stat("select count(*) from stores"),
-        "heartbeat_rows": db_stat("select count(*) from plugin_heartbeats"),
         "index_scans_vs_seq_scans_stores": db_stat("select idx_scan || ' idx / ' || seq_scan || ' seq' from pg_stat_user_tables where relname='stores'"),
         "index_scans_vs_seq_scans_plugin_installations": db_stat(
             "select idx_scan || ' idx / ' || seq_scan || ' seq' from pg_stat_user_tables where relname='plugin_installations'"),

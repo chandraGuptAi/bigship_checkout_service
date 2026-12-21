@@ -2,7 +2,7 @@
 
 Sensitive content (the address snapshot with suggestions, and free-text notes) is envelope-encrypted per row. Reasons
 are PII-free codes. The snapshot is purged after the retention period while scores and reasons stay for analytics.
-Scoring rule versions are public, immutable reference rows (read-all RLS like the PIN directory).
+Scoring rule sets are defined in code (``rules.py``); assessments record the version they were scored with.
 """
 
 from __future__ import annotations
@@ -31,16 +31,6 @@ SUGGESTION_OUTCOMES = ("accepted", "partially_accepted", "dismissed")
 # reassessment of a review. Checkout assistance and plain API scoring keep scores, reasons and PII-free suggestion
 # metadata only.
 SNAPSHOT_SOURCES = ("order", "review")
-
-
-class ScoringRuleVersion(Base):
-    __tablename__ = "address_scoring_rules"
-    __table_args__ = (CheckConstraint(check_in("status", ("active", "retired")), name="status"),)
-
-    version: Mapped[str] = mapped_column(String(16), primary_key=True)
-    status: Mapped[str] = mapped_column(String(16), nullable=False)
-    definition: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, server_default=text("now()"))
 
 
 class AddressAssessment(UUIDPrimaryKeyMixin, Base):
@@ -81,7 +71,7 @@ class AddressAssessment(UUIDPrimaryKeyMixin, Base):
     completeness: Mapped[float] = mapped_column(Float, nullable=False)
     address_type: Mapped[str] = mapped_column(String(16), nullable=False)
     recommended_action: Mapped[str] = mapped_column(String(24), nullable=False)
-    rule_version: Mapped[str] = mapped_column(String(16), ForeignKey("address_scoring_rules.version"), nullable=False)
+    rule_version: Mapped[str] = mapped_column(String(16), nullable=False)  # a released rule set in rules.py (RULES)
     reference_dataset_version: Mapped[str | None] = mapped_column(String(64))
     reference_dataset_kind: Mapped[str | None] = mapped_column(String(24))
     provider_status: Mapped[str] = mapped_column(String(24), nullable=False, default="not_configured")

@@ -27,6 +27,7 @@ from app.modules.merchant.dependencies import MerchantDep
 from app.modules.plugin_management.artifacts import ArtifactNotFound
 from app.modules.plugin_management.models import PluginRelease
 from app.modules.plugin_management.schemas import (
+    REQUIRED_ACTIVATION_CHECKS,
     ActivationIn,
     ActivationOut,
     Capabilities,
@@ -146,6 +147,7 @@ async def register_installation(body: InstallationIn, request: Request, session:
     inst = await InstallationService(session).register(
         uid=body.installation_uid, site=site, environment=body.environment,
         info={
+            "platform": body.platform, "platform_version": body.platform_version,
             "plugin_version": body.plugin_version, "wp_version": body.wp_version, "wc_version": body.wc_version,
             "php_version": body.php_version, "supports_classic": body.capabilities.classic_checkout,
             "supports_blocks": body.capabilities.checkout_blocks, "hpos_enabled": body.capabilities.hpos,
@@ -153,7 +155,7 @@ async def register_installation(body: InstallationIn, request: Request, session:
     )
     return InstallationOut(
         installation_uid=inst.installation_uid, status=inst.status, registered_at=inst.registered_at,
-        min_supported_version=await min_supported_connector_version(session),
+        min_supported_version=await min_supported_connector_version(session, inst.platform),
     )
 
 
@@ -161,12 +163,15 @@ async def register_installation(body: InstallationIn, request: Request, session:
 async def list_installations(principal: MerchantDep, session: SessionDep, c: ContainerDep) -> InstallationListOut:
     now = datetime.now(UTC)
     stale = timedelta(hours=c.settings.heartbeat_stale_after_h)
-    min_v = await min_supported_connector_version(session)
+    min_versions: dict[str, str | None] = {}
     items = []
     for inst in await InstallationService(session).list_for_merchant(principal.merchant_id):
+        if inst.platform not in min_versions:
+            min_versions[inst.platform] = await min_supported_connector_version(session, inst.platform)
         items.append(InstallationSummary(
             installation_uid=inst.installation_uid, store_id=inst.store_id, site_url=inst.site_url, environment=inst.environment,
-            status=inst.status, health=installation_health(inst, now=now, stale_after=stale, min_supported=min_v),
+            status=inst.status, health=installation_health(inst, now=now, stale_after=stale, min_supported=min_versions[inst.platform]),
+            platform=inst.platform, platform_version=inst.platform_version,
             plugin_version=inst.plugin_version, wp_version=inst.wp_version, wc_version=inst.wc_version, php_version=inst.php_version,
             capabilities=_caps(inst), last_heartbeat_at=inst.last_heartbeat_at, activated_at=inst.activated_at,
         ))
@@ -192,7 +197,7 @@ async def heartbeat(body: HeartbeatIn, principal: StoreDep, session: SessionDep,
     store.capabilities = body.capabilities.model_dump()
     if before != (inst.status, inst.plugin_version, inst.supports_classic, inst.supports_blocks, inst.hpos_enabled):
         await StoreService(session, c.redis).bump(store)  # status/version changes alter effective access
-    min_v = await min_supported_connector_version(session)
+    min_v = await min_supported_connector_version(session, inst.platform)
     latest = await ReleaseService(session, c.artifact_store).latest(installation=inst)
     upgrade_required = bool(min_v and semver.lt(inst.plugin_version, min_v))
     return HeartbeatOut(
@@ -223,8 +228,7 @@ async def activation(body: ActivationIn, principal: StoreDep, session: SessionDe
         "configuration_fetched": inst.status in ("CONFIGURING", "TESTING", "ACTIVE"),
         "connector_supported": not access.upgrade_required,
     }
-    required = ("php_compatible", "wordpress_compatible", "woocommerce_active", "credentials_valid",
-                "entitlements_synced", "configuration_synced", "heartbeat_sent", "checkout_unaffected")
+    required = REQUIRED_ACTIVATION_CHECKS[inst.platform]
     failed = [k for k in required if not body.checks.get(k, False)] + [f"server:{k}" for k, v in server.items() if not v]
     InstallationService.apply(inst, Event.CHECKS_FAILED if failed else Event.CHECKS_PASSED)
     inst.last_checklist = {"client": body.checks, "server": server, "at": datetime.now(UTC).isoformat()}
@@ -235,7 +239,7 @@ async def activation(body: ActivationIn, principal: StoreDep, session: SessionDe
     return ActivationOut(installation_status=inst.status, activated=not failed, failed_checks=failed, server_checks=server)
 
 
-@router.post("/deactivation", status_code=200, summary="WordPress deactivate hook: INACTIVE, credentials retained")
+@router.post("/deactivation", status_code=200, summary="Connector deactivated (e.g. WordPress deactivate hook): INACTIVE, credentials retained")
 async def deactivation(principal: StoreDep, session: SessionDep, c: ContainerDep) -> dict[str, str]:
     inst = await InstallationService(session).get_for_store(principal.installation_id, principal.store_id)
     InstallationService.apply(inst, Event.DEACTIVATED)
@@ -254,7 +258,7 @@ async def update_check(
     current_version: Annotated[str, Query(pattern=r"^(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})(-[0-9A-Za-z.-]{1,32})?$")],
 ) -> UpdateCheckOut:
     inst = await InstallationService(session).get_for_store(principal.installation_id, principal.store_id)
-    min_v = await min_supported_connector_version(session)
+    min_v = await min_supported_connector_version(session, inst.platform)
     latest = await ReleaseService(session, c.artifact_store).latest(installation=inst)
     available = bool(latest and semver.lt(current_version, latest.version))
     out = UpdateCheckOut(

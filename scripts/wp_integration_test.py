@@ -253,8 +253,8 @@ def main() -> int:
     step("backend: store connected, installation ACTIVE + healthy, capabilities recorded",
          store["connection_status"] == "connected" and inst["status"] == "ACTIVE" and inst["health"] == "healthy",
          capabilities=inst["capabilities"], wp=inst["wp_version"], wc=inst["wc_version"], php=inst["php_version"])
-    hb_rows = int(sql(f"select count(*) from plugin_heartbeats where store_id = '{store['id']}'"))
-    step("backend: heartbeat persisted", hb_rows >= 1, heartbeats=hb_rows)
+    hb_at = sql(f"select coalesce(last_heartbeat_at::text, '') from stores where id = '{store['id']}'")
+    step("backend: heartbeat recorded", bool(hb_at.strip()), last_heartbeat_at=hb_at)
     audit = sql(f"select string_agg(action, ',' order by occurred_at) from audit_logs where store_id = '{store['id']}'")
     step("backend: audit trail recorded", "connect.token_issued" in audit and "plugin.activation" in audit, actions=audit)
 

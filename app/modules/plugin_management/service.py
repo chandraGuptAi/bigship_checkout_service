@@ -17,7 +17,7 @@ from app.core.database import system_context
 from app.core.exceptions import Conflict, Forbidden, Gone, NotFound
 from app.core.security import generate_token, hash_secret
 from app.modules.plugin_management.artifacts import ArtifactStore
-from app.modules.plugin_management.models import PluginDownload, PluginHeartbeat, PluginInstallation, PluginRelease
+from app.modules.plugin_management.models import PluginDownload, PluginInstallation, PluginRelease
 from app.modules.plugin_management.signing import load_private_key, release_message, sign
 from app.modules.plugin_management.state import Event, next_state
 from app.shared import semver
@@ -124,12 +124,16 @@ class ReleaseService:
         for r in await self.published():
             if r.channel not in channels:
                 continue
-            if installation and not (
-                semver.loose_ge(installation.wp_version, r.min_wp)
-                and semver.loose_ge(installation.php_version, r.min_php)
-                and semver.loose_ge(installation.wc_version, r.min_wc)
-            ):
-                continue
+            if installation is not None:
+                # Releases are per platform: a WordPress ZIP is never offered to a Bagisto installation.
+                if r.platform != installation.platform:
+                    continue
+                if not semver.loose_ge(installation.php_version, r.min_php):
+                    continue
+                if installation.platform == "woocommerce" and not (
+                    semver.loose_ge(installation.wp_version, r.min_wp) and semver.loose_ge(installation.wc_version, r.min_wc)
+                ):
+                    continue
             return r
         return None
 
@@ -262,6 +266,8 @@ class InstallationService:
                 self._session.add(inst)
             else:
                 bound = inst.merchant_id is not None and inst.status != "DISCONNECTED"
+                if bound and inst.platform != info.get("platform", inst.platform):
+                    raise Conflict(code="platform_mismatch", message="Disconnect before switching store platform.")
                 if inst.site_url != site.canonical and bound:
                     # Staging clone / copied database: never let the copy take over the original's identity.
                     raise InstallationSiteMismatch()
@@ -302,12 +308,14 @@ class InstallationService:
         inst.status = new
         return new
 
-    async def record_heartbeat(self, inst: PluginInstallation, payload: dict[str, Any]) -> PluginHeartbeat:
+    async def record_heartbeat(self, inst: PluginInstallation, payload: dict[str, Any]) -> None:
+        """Keeps the latest PII-free health report on the installation (no per-heartbeat history is stored)."""
         now = datetime.now(UTC)
         if inst.status == "INACTIVE":
             self.apply(inst, Event.REACTIVATED)  # an authenticated heartbeat proves the plugin is running again
         caps = payload["capabilities"]
         inst.plugin_version = payload["plugin_version"]
+        inst.platform_version = payload.get("platform_version") or inst.platform_version
         inst.wp_version = payload.get("wp_version") or inst.wp_version
         inst.wc_version = payload.get("wc_version") or inst.wc_version
         inst.php_version = payload.get("php_version") or inst.php_version
@@ -319,21 +327,7 @@ class InstallationService:
         inst.last_sync_at = payload.get("last_sync_at")
         inst.last_error_code = payload.get("error_code")
         inst.last_heartbeat_at = now
-        hb = PluginHeartbeat(
-            installation_id=inst.id,
-            merchant_id=inst.merchant_id,
-            store_id=inst.store_id,
-            received_at=now,
-            plugin_version=inst.plugin_version,
-            config_revision=inst.config_revision,
-            operational_status=inst.operational_status,
-            capabilities=caps,
-            last_sync_at=inst.last_sync_at,
-            error_code=inst.last_error_code,
-        )
-        self._session.add(hb)
         await self._session.flush()
-        return hb
 
     async def list_for_merchant(self, merchant_id: uuid.UUID) -> Sequence[PluginInstallation]:
         stmt = select(PluginInstallation).where(PluginInstallation.merchant_id == merchant_id).order_by(

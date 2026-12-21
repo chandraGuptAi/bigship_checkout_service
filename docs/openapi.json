@@ -13,6 +13,8 @@
                 "php_compatible",
                 "wordpress_compatible",
                 "woocommerce_active",
+                "bagisto_compatible",
+                "laravel_compatible",
                 "credentials_valid",
                 "entitlements_synced",
                 "configuration_synced",
@@ -62,6 +64,123 @@
           "server_checks"
         ],
         "title": "ActivationOut",
+        "type": "object"
+      },
+      "ActivityItem": {
+        "description": "One checkout where the customer confirmed an address. Outcome only: no customer, phone or address text.",
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "order_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Ref"
+          },
+          "returning_customer": {
+            "title": "Returning Customer",
+            "type": "boolean"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "store_id": {
+            "format": "uuid",
+            "title": "Store Id",
+            "type": "string"
+          },
+          "store_name": {
+            "title": "Store Name",
+            "type": "string"
+          },
+          "validation_status": {
+            "title": "Validation Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "store_id",
+          "store_name",
+          "source",
+          "validation_status",
+          "issues",
+          "returning_customer"
+        ],
+        "title": "ActivityItem",
+        "type": "object"
+      },
+      "ActivityOut": {
+        "properties": {
+          "by_quality": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Quality",
+            "type": "object"
+          },
+          "by_source": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Source",
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "by_source",
+          "by_quality"
+        ],
+        "title": "ActivityOut",
         "type": "object"
       },
       "AddressFull": {
@@ -389,7 +508,7 @@
         "type": "object"
       },
       "AddressPreview": {
-        "description": "Masked view for listing. Full fields only through select (after the customer picks one).",
+        "description": "Masked view of a saved address. The checkout list (``GET /addresses``) also fills the full fields below, so a\nverified customer can tell their addresses apart, as on Amazon. Other responses leave them empty.",
         "properties": {
           "city": {
             "title": "City",
@@ -419,6 +538,17 @@
             ],
             "title": "Label"
           },
+          "landmark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landmark"
+          },
           "last_used_at": {
             "anyOf": [
               {
@@ -431,6 +561,17 @@
             ],
             "title": "Last Used At"
           },
+          "line1": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line1"
+          },
           "line1_preview": {
             "anyOf": [
               {
@@ -441,6 +582,28 @@
               }
             ],
             "title": "Line1 Preview"
+          },
+          "line2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line2"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
           },
           "name_preview": {
             "anyOf": [
@@ -467,6 +630,17 @@
               }
             ],
             "title": "State Code"
+          },
+          "state_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Name"
           }
         },
         "required": [
@@ -653,6 +827,18 @@
       },
       "AssessmentOut": {
         "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
           "address_type": {
             "title": "Address Type",
             "type": "string"
@@ -1140,6 +1326,19 @@
             "pattern": "^[A-Za-z0-9_-]{16,128}$",
             "title": "Checkout Session",
             "type": "string"
+          },
+          "order_ref": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9._#/-]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Ref"
           },
           "source": {
             "enum": [
@@ -1690,6 +1889,18 @@
             ],
             "title": "Php Version"
           },
+          "platform_version": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{1,4}(\\.[0-9]{1,4}){0,3}([-+][0-9A-Za-z.-]{1,32})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Version"
+          },
           "plugin_version": {
             "pattern": "^(0|[1-9]\\d{0,3})\\.(0|[1-9]\\d{0,3})\\.(0|[1-9]\\d{0,3})(-[0-9A-Za-z.-]{1,32})?$",
             "title": "Plugin Version",
@@ -1858,7 +2069,7 @@
       },
       "InstallationIn": {
         "additionalProperties": false,
-        "description": "Only technical facts about the plugin runtime. No customer, order or unrelated site data.",
+        "description": "Only technical facts about the plugin runtime. No customer, order or unrelated site data.\n\n``platform`` defaults to ``woocommerce``, so existing WordPress connectors keep working unchanged. A WooCommerce\nconnector must send ``wp_version``; the other connectors send ``platform_version`` instead: the Bagisto version, the\nLaravel framework version, or for a plain PHP site the PHP version.",
         "properties": {
           "capabilities": {
             "$ref": "#/components/schemas/Capabilities"
@@ -1881,6 +2092,29 @@
             "pattern": "^[0-9]{1,4}(\\.[0-9]{1,4}){0,3}([-+][0-9A-Za-z.-]{1,32})?$",
             "title": "Php Version",
             "type": "string"
+          },
+          "platform": {
+            "default": "woocommerce",
+            "enum": [
+              "woocommerce",
+              "bagisto",
+              "laravel",
+              "php"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "platform_version": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{1,4}(\\.[0-9]{1,4}){0,3}([-+][0-9A-Za-z.-]{1,32})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Version"
           },
           "plugin_version": {
             "pattern": "^(0|[1-9]\\d{0,3})\\.(0|[1-9]\\d{0,3})\\.(0|[1-9]\\d{0,3})(-[0-9A-Za-z.-]{1,32})?$",
@@ -1905,16 +2139,22 @@
             "title": "Wc Version"
           },
           "wp_version": {
-            "pattern": "^[0-9]{1,4}(\\.[0-9]{1,4}){0,3}([-+][0-9A-Za-z.-]{1,32})?$",
-            "title": "Wp Version",
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{1,4}(\\.[0-9]{1,4}){0,3}([-+][0-9A-Za-z.-]{1,32})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wp Version"
           }
         },
         "required": [
           "installation_uid",
           "site_url",
           "plugin_version",
-          "wp_version",
           "php_version",
           "capabilities"
         ],
@@ -2038,6 +2278,21 @@
             ],
             "title": "Php Version"
           },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "platform_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Version"
+          },
           "plugin_version": {
             "title": "Plugin Version",
             "type": "string"
@@ -2092,7 +2347,9 @@
           "environment",
           "status",
           "health",
+          "platform",
           "plugin_version",
+          "platform_version",
           "wp_version",
           "wc_version",
           "php_version",
@@ -2730,6 +2987,114 @@
           "checkout_session"
         ],
         "title": "OtpVerifyIn",
+        "type": "object"
+      },
+      "ProfileOut": {
+        "description": "The signed-in person. Read live from BigShip (or this service's own account table); nothing is stored.",
+        "properties": {
+          "account_type": {
+            "title": "Account Type",
+            "type": "string"
+          },
+          "business_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "first_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Name"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "kyc_status": {
+            "title": "Kyc Status",
+            "type": "string"
+          },
+          "last_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Name"
+          },
+          "mobile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mobile"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "user_id",
+          "full_name",
+          "first_name",
+          "last_name",
+          "email",
+          "mobile",
+          "business_name",
+          "website",
+          "kyc_status",
+          "account_type"
+        ],
+        "title": "ProfileOut",
         "type": "object"
       },
       "ProviderOut": {
@@ -4540,6 +4905,95 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/address-fill/activity": {
+      "get": {
+        "operationId": "activity_api_v1_address_fill_activity_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "store_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Store Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recent checkouts that used Address Fill, with the order number and the address the order used (merchant)",
+        "tags": [
+          "address-fill"
+        ]
+      }
+    },
     "/api/v1/address-fill/addresses": {
       "get": {
         "operationId": "list_addresses_api_v1_address_fill_addresses_get",
@@ -4555,7 +5009,7 @@
             "description": "Successful Response"
           }
         },
-        "summary": "Eligible saved addresses (masked) for this customer at this store",
+        "summary": "Eligible saved addresses for this verified customer at this store",
         "tags": [
           "address-fill"
         ]
@@ -6780,6 +7234,27 @@
         ]
       }
     },
+    "/api/v1/merchants/me/profile": {
+      "get": {
+        "operationId": "my_profile_api_v1_merchants_me_profile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Profile of the signed-in user (name, email, mobile, business)",
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
     "/api/v1/onboarding/status": {
       "get": {
         "operationId": "status_api_v1_onboarding_status_get",
@@ -6940,7 +7415,7 @@
             "description": "Successful Response"
           }
         },
-        "summary": "WordPress deactivate hook: INACTIVE, credentials retained",
+        "summary": "Connector deactivated (e.g. WordPress deactivate hook): INACTIVE, credentials retained",
         "tags": [
           "connector"
         ]

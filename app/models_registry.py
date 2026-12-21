@@ -10,7 +10,6 @@ from app.modules.configuration import models as configuration_models  # noqa: F4
 from app.modules.consent import models as consent_models  # noqa: F401
 from app.modules.customer_identity import models as customer_identity_models  # noqa: F401
 from app.modules.cx_risk import models as cx_risk_models  # noqa: F401
-from app.modules.entitlement import models as entitlement_models  # noqa: F401
 from app.modules.entitlement import usage_models  # noqa: F401
 from app.modules.merchant import models as merchant_models  # noqa: F401
 from app.modules.order_events import models as order_events_models  # noqa: F401

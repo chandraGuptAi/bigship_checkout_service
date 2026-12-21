@@ -38,7 +38,9 @@ class StoreService:
             stmt = stmt.where(Store.id > after)
         return (await self._session.scalars(stmt)).all()
 
-    async def find_or_create_for_approval(self, *, merchant_id: uuid.UUID, environment: str, site: SiteUrl) -> Store:
+    async def find_or_create_for_approval(
+        self, *, merchant_id: uuid.UUID, environment: str, site: SiteUrl, platform: str = "woocommerce"
+    ) -> Store:
         """Ownership verification before issuing a code: a live store belongs to exactly one merchant."""
         async with system_context(self._session, reason="store ownership check across merchants"):
             owner = await self._session.scalar(
@@ -61,11 +63,16 @@ class StoreService:
                 environment=environment,
                 site_url=site.canonical,
                 site_host=site.host,
-                platform="woocommerce",
+                platform=platform,
                 connection_status="pending",
                 config_version=1,
             )
             self._session.add(store)
+            await self._session.flush()
+        elif store.platform != platform:
+            if store.connection_status in ("connected", "suspended"):
+                raise Conflict(code="platform_mismatch", message="Disconnect the store before connecting it from another platform.")
+            store.platform = platform  # the site moved to another shop system (e.g. WooCommerce -> Bagisto)
             await self._session.flush()
         return store
 

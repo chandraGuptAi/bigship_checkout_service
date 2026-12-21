@@ -26,8 +26,7 @@ from app.modules.audit.service import AuditService
 from app.modules.authentication.dependencies import ACCESS_TOKEN_TYPE, CONNECTOR_AUDIENCE, deny_key
 from app.modules.authentication.models import AuthorizationCode, AuthorizationRequest, RefreshTokenFamily, StoreCredential
 from app.modules.customer_identity.sessions import SessionService
-from app.modules.entitlement.service import EntitlementService
-from app.modules.plugin_management.models import PluginInstallation
+from app.modules.plugin_management.models import CONNECTOR_PLATFORMS, PluginInstallation
 from app.modules.plugin_management.service import InstallationService
 from app.modules.plugin_management.state import Event
 from app.modules.store.models import Store
@@ -40,6 +39,14 @@ CONNECTOR_SCOPES = "connector"
 CALLBACK_PATH = "/wp-admin/admin.php"
 # The connector's admin page. "page=zipsip" since 0.5.0 (ZipSip); "page=bigship-checkout" for connectors up to 0.4.x.
 CALLBACK_QUERIES = frozenset({"page=zipsip", "page=bigship-checkout"})
+# Bagisto: "<site path>/<admin prefix>/zipsip/callback" with no query. The admin prefix is configurable in Bagisto
+# (config('app.admin_url'), "admin" by default), so it is the only variable part: one URL-safe path segment.
+BAGISTO_CALLBACK_RE = re.compile(r"^/[A-Za-z0-9_-]{1,64}/zipsip/callback$")
+# Laravel (any app, Bigship\ZipsipLaravel): "<site path>[/<up to two route prefix segments>]/zipsip/callback", no query.
+LARAVEL_CALLBACK_RE = re.compile(r"^(?:/[A-Za-z0-9_-]{1,64}){0,2}/zipsip/callback$")
+# Plain PHP (Bigship\ZipsipSdk): the kit's callback script, "<site path>[/<up to three folders>]/zipsip/callback[.php]".
+PHP_CALLBACK_RE = re.compile(r"^(?:/[A-Za-z0-9_-]{1,64}){0,3}/zipsip/callback(?:\.php)?$")
+_PATH_CALLBACKS = {"bagisto": BAGISTO_CALLBACK_RE, "laravel": LARAVEL_CALLBACK_RE, "php": PHP_CALLBACK_RE}
 _STATE_RE = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
 _AUTHORIZE_ROLES = frozenset({"owner", "admin"})
 
@@ -62,22 +69,39 @@ class IssuedTokens:
     webhook_secret: str | None = None
 
 
-def validate_redirect_uri(redirect_uri: str, site: SiteUrl) -> None:
-    """Only the fixed WordPress admin callback on the very same site is acceptable (no open redirects)."""
+def _is_platform_callback(path: str, query: str, site: SiteUrl, platform: str) -> bool:
+    if not path.startswith(site.path + "/"):
+        return False
+    rest = path[len(site.path):]
+    if platform == "woocommerce":
+        return rest == CALLBACK_PATH and query in CALLBACK_QUERIES
+    pattern = _PATH_CALLBACKS.get(platform)
+    return pattern is not None and bool(pattern.match(rest)) and query == ""
+
+
+def validate_redirect_uri(redirect_uri: str, site: SiteUrl, platform: str | None = None) -> None:
+    """Only the platform's fixed admin callback on the very same site is acceptable (no open redirects).
+
+    ``platform=None`` accepts the callback of any supported platform (used before the installation is loaded).
+    """
     parts = urlsplit(redirect_uri)
     try:
         origin_site = normalise_site_url(f"{parts.scheme}://{parts.netloc}", allow_http=site.scheme == "http")
     except UnsafeUrlError as exc:
         raise BadRequest(code="invalid_redirect_uri", message="redirect_uri is not allowed.") from exc
+    platforms = (platform,) if platform else CONNECTOR_PLATFORMS
     if (
         origin_site.origin != site.origin
-        or parts.path != site.path + CALLBACK_PATH
-        or parts.query not in CALLBACK_QUERIES
+        or not any(_is_platform_callback(parts.path, parts.query, site, p) for p in platforms)
         or parts.fragment
         or parts.username
         or parts.password
     ):
         raise BadRequest(code="invalid_redirect_uri", message="redirect_uri is not allowed.")
+
+
+def _with_params(uri: str, params: dict[str, str]) -> str:
+    return f"{uri}{'&' if '?' in uri else '?'}{urlencode(params)}"
 
 
 class ConnectService:
@@ -114,6 +138,7 @@ class ConnectService:
                 raise Conflict(code="installation_site_mismatch", message="site_url does not match the registered installation.")
             if inst.environment != environment:
                 raise Conflict(code="environment_mismatch", message="environment does not match the registered installation.")
+            validate_redirect_uri(redirect_uri, site, inst.platform)
             InstallationService.apply(inst, Event.INITIATE_CONNECT)
             await self._s.execute(
                 update(AuthorizationRequest)
@@ -160,12 +185,12 @@ class ConnectService:
                 req.status, req.decided_at = "denied", now
                 InstallationService.apply(inst, Event.CONNECT_DENIED)
                 await self._audit_entry("connect.denied", principal.merchant_id, None, "success", principal.user_ref, str(req.id))
-                return f"{req.redirect_uri}&{urlencode({'error': 'access_denied', 'state': req.state})}"
+                return _with_params(req.redirect_uri, {"error": "access_denied", "state": req.state})
 
         await tenant_scope(self._s, principal.merchant_id)
         site = self._site(req.site_url)
         store = await StoreService(self._s, self._c.redis).find_or_create_for_approval(
-            merchant_id=principal.merchant_id, environment=req.environment, site=site
+            merchant_id=principal.merchant_id, environment=req.environment, site=site, platform=inst.platform
         )
         if store_name:
             store.display_name = store_name[:200]
@@ -184,7 +209,7 @@ class ConnectService:
             req.status, req.decided_at, req.merchant_id, req.store_id = "approved", now, principal.merchant_id, store.id
             await self._s.flush()
         await self._audit_entry("connect.approved", principal.merchant_id, store.id, "success", principal.user_ref, str(req.id))
-        return f"{req.redirect_uri}&{urlencode({'code': code, 'state': req.state})}"
+        return _with_params(req.redirect_uri, {"code": code, "state": req.state})
 
     # ---- 4. token exchange (plugin server) --------------------------------------------------------------------
     async def exchange(self, *, code: str, code_verifier: str, installation_uid: uuid.UUID, redirect_uri: str) -> IssuedTokens:
@@ -249,7 +274,6 @@ class ConnectService:
                 store, installation_id=inst.id, family_id=family.id,
                 capabilities={"classic_checkout": inst.supports_classic, "checkout_blocks": inst.supports_blocks, "hpos": bool(inst.hpos_enabled)},
             )
-            await EntitlementService(self._s, self._c.redis, cache_ttl_s=self._cfg.entitlement_cache_ttl_s).ensure_assignments(store)
             req.status = "exchanged"
             auth_code.family_id = family.id
             tokens = await self._issue(store, inst, family, webhook_secret=webhook_secret)

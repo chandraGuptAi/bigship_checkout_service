@@ -5,12 +5,12 @@ Each product's state is reported as separate facts:
     available        product exists in the catalogue
     purchased        a subscription exists for the merchant in this environment
     licence_valid    that subscription is active (or in an explicitly configured grace period)
-    assigned         the product is assigned to this store
+    assigned         kept for API compatibility: every catalogue product is available to every connected store (always true)
     configured       the merchant saved settings for it on this store
     enabled          the merchant switched it on for this store
     implementation_ready   the business module exists (all "pending" in Phase 2)
 
-``licensed`` = purchased ∧ licence_valid ∧ assigned ∧ store connected ∧ installation connected.
+``licensed`` = purchased ∧ licence_valid ∧ store connected ∧ installation connected.
 ``operational`` = licensed ∧ enabled ∧ implementation_ready ∧ connector not below the minimum version.
 Configuration can never grant a licence. Paid capabilities are gated on ``licensed`` or ``operational``.
 """
@@ -30,7 +30,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.configuration.models import ModuleConfiguration
 from app.modules.entitlement.cache import access_key
-from app.modules.entitlement.models import Entitlement
 from app.modules.plugin_management.models import PluginInstallation, PluginRelease
 from app.modules.plugin_management.state import is_connected
 from app.modules.store.models import Store
@@ -86,10 +85,14 @@ class StoreAccess:
         return cls(**d)
 
 
-async def min_supported_connector_version(session: AsyncSession) -> str | None:
+async def min_supported_connector_version(session: AsyncSession, platform: str = "woocommerce") -> str | None:
+    """Highest minimum version among the published releases for ``platform``. Connector versions of different
+    platforms are independent, so a WordPress release never forces a Bagisto connector to upgrade."""
     rows = (
         await session.scalars(
-            select(PluginRelease.min_supported_connector_version).where(PluginRelease.status == "published")
+            select(PluginRelease.min_supported_connector_version).where(
+                PluginRelease.status == "published", PluginRelease.platform == platform
+            )
         )
     ).all()
     valid = [v for v in rows if semver.is_valid(v)]
@@ -101,19 +104,6 @@ class EntitlementService:
         self._session = session
         self._redis = redis
         self._ttl = cache_ttl_s
-
-    async def ensure_assignments(self, store: Store) -> None:
-        """On connect, assign every catalogue product to the store (assignment alone grants nothing)."""
-        existing = set(
-            (await self._session.scalars(select(Entitlement.product_code).where(Entitlement.store_id == store.id))).all()
-        )
-        now = datetime.now(UTC)
-        for code in (await self._session.scalars(select(Product.code))).all():
-            if code not in existing:
-                self._session.add(
-                    Entitlement(merchant_id=store.merchant_id, store_id=store.id, product_code=code, assigned=True, assigned_at=now)
-                )
-        await self._session.flush()
 
     async def access(self, store: Store) -> StoreAccess:
         key = access_key(store.id, store.config_version)
@@ -144,17 +134,15 @@ class EntitlementService:
                 )
             )
         ).all()
-        assignments = {
-            e.product_code: e
-            for e in (await self._session.scalars(select(Entitlement).where(Entitlement.store_id == store.id))).all()
-        }
         configs = {
             c.product_code: c
             for c in (
                 await self._session.scalars(select(ModuleConfiguration).where(ModuleConfiguration.store_id == store.id))
             ).all()
         }
-        min_supported = await min_supported_connector_version(self._session)
+        min_supported = await min_supported_connector_version(
+            self._session, installation.platform if installation else store.platform
+        )
         plugin_version = installation.plugin_version if installation else None
         upgrade_required = bool(
             min_supported and plugin_version and semver.is_valid(plugin_version) and semver.lt(plugin_version, min_supported)
@@ -178,20 +166,16 @@ class EntitlementService:
                 valid_until_dt = best.grace_until if sub_reason == "grace" else best.current_period_end
                 if valid_until_dt:
                     ttl = min(ttl, max(1, int((valid_until_dt - now).total_seconds())))
-            assignment = assignments.get(p.code)
-            assigned = bool(assignment and assignment.assigned)
             cfg = configs.get(p.code)
             configured = cfg is not None
             enabled = bool(cfg and cfg.enabled)
             ready = p.implementation_status == "available"
-            licensed = purchased and licence_valid and assigned and store_ok and inst_ok
+            licensed = purchased and licence_valid and store_ok and inst_ok
             operational = licensed and enabled and ready and not upgrade_required
             if not purchased:
                 reason = "not_purchased"
             elif not licence_valid:
                 reason = sub_reason
-            elif not assigned:
-                reason = "not_assigned_to_store"
             elif not store_ok:
                 reason = "store_not_connected"
             elif not inst_ok:
@@ -212,7 +196,7 @@ class EntitlementService:
                 subscription_status=best.status if best else None,
                 licence_valid=licence_valid,
                 valid_until=valid_until_dt.isoformat() if valid_until_dt else None,
-                assigned=assigned,
+                assigned=True,
                 configured=configured,
                 enabled=enabled,
                 implementation_ready=ready,

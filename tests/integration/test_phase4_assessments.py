@@ -403,18 +403,6 @@ async def test_review_rows_carry_merchant_and_store(ctx: Ctx) -> None:
     assert review.store_id == assessment.store_id == ctx.store_id and review.order_ref == assessment.order_ref
 
 
-async def test_scoring_rules_are_read_only_reference_data(ctx: Ctx) -> None:
-    async with ctx.session() as s, s.begin():
-        await tenant_scope(s, ctx.merchant_id)
-        rows = (await s.execute(text("SELECT version, definition->'weights'->>'pin' FROM address_scoring_rules"))).all()
-        assert [tuple(r) for r in rows] == [("1.0.0", "20")]
-        with pytest.raises(DBAPIError, match="row-level security"):
-            async with s.begin_nested():
-                await s.execute(text("INSERT INTO address_scoring_rules (version, status, definition) VALUES ('9.9.9', 'active', '{}')"))
-        updated = await s.execute(text("UPDATE address_scoring_rules SET status = 'retired' WHERE version = '1.0.0'"))
-        assert updated.rowcount == 0  # invisible to UPDATE without the maintenance bypass
-
-
 async def test_key_rotation_rewraps_snapshots_and_notes_without_breaking_append_only(ctx: Ctx, owner_engine) -> None:  # type: ignore[no-untyped-def]
     import json
 

@@ -46,5 +46,6 @@ async def test_0007_downgrade_and_upgrade_preserve_existing_data(migrated_db: st
     assert up.returncode == 0, up.stderr
     assert await counts() == before
     async with owner_engine.connect() as c:
-        seeded = (await c.execute(text("SELECT version, status FROM address_scoring_rules"))).all()
-    assert [tuple(r) for r in seeded] == [("1.0.0", "active")]
+        dropped = (await c.execute(text("SELECT count(*) FROM pg_class WHERE relkind = 'r' AND relname IN "
+                                        "('address_scoring_rules', 'plugin_heartbeats', 'entitlements')"))).scalar()
+    assert dropped == 0  # removed again by 0012

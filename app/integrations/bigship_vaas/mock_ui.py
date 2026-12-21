@@ -69,14 +69,22 @@ async def connect_page(connect_request_id: uuid.UUID, session: SessionDep, c: Co
         return _page("Connect", f"<div class=card><h2>Cannot continue</h2><p>{html.escape(exc.message)}</p></div>")
     csrf = secrets.token_urlsafe(24)
     e = html.escape
-    body = f"""<h1>Connect a WooCommerce store</h1>
+    if inst.platform == "bagisto":
+        platform_name, runtime = "Bagisto", f"Bagisto {e(inst.platform_version or '?')}"
+    elif inst.platform == "laravel":
+        platform_name, runtime = "Laravel", f"Laravel {e(inst.platform_version or '?')}"
+    elif inst.platform == "php":
+        platform_name, runtime = "PHP", "Plain PHP site"
+    else:
+        platform_name, runtime = "WooCommerce", f"WordPress {e(inst.wp_version or '?')} · WooCommerce {e(inst.wc_version or '?')}"
+    body = f"""<h1>Connect a {platform_name} store</h1>
 <div class=card><dl><dt>Store</dt><dd>{e(req.site_url)}</dd><dt>Environment</dt><dd>{e(req.environment)}</dd>
-<dt>Connector</dt><dd>v{e(inst.plugin_version)} · WordPress {e(inst.wp_version or '?')} · WooCommerce {e(inst.wc_version or '?')} · PHP {e(inst.php_version or '?')}</dd>
+<dt>Connector</dt><dd>v{e(inst.plugin_version)} · {runtime} · PHP {e(inst.php_version or '?')}</dd>
 <dt>Requested access</dt><dd>connector (store configuration, entitlements, heartbeat)</dd></dl></div>
 <form method=post action="/dev/mock-vaas/connect" class=card>
 <input type=hidden name=csrf value="{csrf}"><input type=hidden name=connect_request_id value="{e(str(req.id))}">
 <label for=ref>Mock merchant reference</label><input id=ref name=merchant_ref value="DEMO001" pattern="[A-Za-z0-9_-]{{2,64}}" required>
-<label for=sn>Store name</label><input id=sn name=store_name value="Local WooCommerce" maxlength=200>
+<label for=sn>Store name</label><input id=sn name=store_name value="Local {platform_name}" maxlength=200>
 <button class=ok name=decision value=approve>Authorize store</button><button class=no name=decision value=deny>Deny</button></form>"""
     return _page("Connect store (MOCK VaaS)", body, csrf)
 

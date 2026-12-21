@@ -119,6 +119,7 @@ async def authorize_view(connect_request_id: uuid.UUID, principal: MerchantDep, 
         environment=req.environment,
         requested_scopes=["connector"],
         installation={
+            "platform": inst.platform, "platform_version": inst.platform_version,
             "plugin_version": inst.plugin_version, "wp_version": inst.wp_version, "wc_version": inst.wc_version,
             "php_version": inst.php_version, "classic_checkout": inst.supports_classic,
             "checkout_blocks": inst.supports_blocks, "hpos": inst.hpos_enabled,
