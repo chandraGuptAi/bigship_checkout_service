@@ -1,0 +1,56 @@
+name: zipsip  # project/container names: zipsip-api-1, zipsip-redis-1
+
+# Server setup (aiuser VM), loaded automatically by `docker compose up`.
+# The API joins the Ai_box_backend network (ai-box_default) as "zipsip-api", so the backend gateway forwards
+# https://voiceai.bigship.direct:8200/api/checkout/* to http://zipsip-api:8203/api/checkout/*.
+# Port 8203 (host and container) follows the gateway sequence: 8200 nginx, 8201 gateway, 8202 WhatsApp.
+# 172.20.0.0/16 = ai-box_default: the gateway's X-Forwarded-For is trusted, so per-IP limits see the real caller.
+#
+# Database (since 2026-12-08): database "zipsip" inside the AI Box Postgres (ai-box-postgres-1, PostgreSQL 17,
+# compose project ai-box). Roles there: bsc (owner, runs Alembic, not superuser) and bsc_app (API, RLS applies).
+# Address it by its container name: ai-box_default also has a bare host "postgres".
+# The repo's own postgres service is kept out (profile standalone-db); its old volume zipsip_pgdata is a backup.
+# Redis stays in this stack, addressed by the alias zipsip-redis.
+
+services:
+  postgres:
+    profiles: ["standalone-db"]
+  redis:
+    restart: unless-stopped
+    networks:
+      default:
+        aliases: [zipsip-redis]
+  migrate:
+    environment:
+      BSC_MIGRATION_DATABASE_URL: postgresql+asyncpg://bsc:${BSC_LOCAL_DB_PASSWORD}@ai-box-postgres-1:5432/zipsip
+    depends_on: !reset {}
+    networks:
+      default: {}
+      ai-box: {}
+  api:
+    restart: unless-stopped
+    environment:
+      BSC_DATABASE_URL: postgresql+asyncpg://bsc_app:${BSC_LOCAL_APP_DB_PASSWORD}@ai-box-postgres-1:5432/zipsip
+      BSC_MIGRATION_DATABASE_URL: postgresql+asyncpg://bsc:${BSC_LOCAL_DB_PASSWORD}@ai-box-postgres-1:5432/zipsip
+      BSC_REDIS_URL: redis://:${BSC_LOCAL_REDIS_PASSWORD}@zipsip-redis:6379/0
+    depends_on: !override
+      redis: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+    ports: !override ["127.0.0.1:8203:8203"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8203/health/live', timeout=2).status==200 else 1)"]
+      interval: 15s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+    command: ["uvicorn", "--factory", "app.main:create_app", "--host", "0.0.0.0", "--port", "8203", "--proxy-headers",
+              "--forwarded-allow-ips", "127.0.0.1,172.20.0.0/16", "--no-server-header"]
+    networks:
+      default: {}
+      ai-box:
+        aliases: [zipsip-api, bsc-api]  # bsc-api kept until the backend gateway restarts
+
+networks:
+  ai-box:
+    external: true
+    name: ai-box_default

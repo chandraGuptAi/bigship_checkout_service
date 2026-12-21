@@ -4,7 +4,7 @@ Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 7.4
 WC requires at least: 8.0
-Stable tag: 0.6.1
+Stable tag: 1.0.0
 License: Proprietary
 
 Connects your WooCommerce store to Zipsip, bringing smarter checkout and address management capabilities to your store. Currently featuring Address Fill for phone-based verification, saved address retrieval and automatic checkout autofill, and Address Risk for AI-powered address quality assessment and identification of potential delivery issues.
@@ -47,6 +47,9 @@ Add to wp-config.php:
     // define( 'ZIPSIP_ENVIRONMENT', 'sandbox' );
 
 == Changelog ==
+
+= 1.0.0 =
+* First live release (v1), connects to the live Zipsip API (zipsipapi.bigship.direct).
 
 = 0.6.1 =
 * Connects to the live Zipsip API (zipsipapi.bigship.direct).
